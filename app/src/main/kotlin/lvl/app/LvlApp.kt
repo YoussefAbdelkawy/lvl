@@ -25,11 +25,12 @@ import lvl.app.debug.HealthDebugScreen
 import lvl.core.designsystem.LvlColors
 import lvl.feature.hunter.HunterScreen
 import lvl.feature.today.TodayScreen
-import lvl.feature.train.TrainScreen
+import lvl.feature.train.TrainRoutes
+import lvl.feature.train.trainGraph
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Today("today", "Today", Icons.Filled.Home),
-    Train("train", "Train", Icons.Filled.DateRange),
+    Train(TrainRoutes.HOME, "Train", Icons.Filled.DateRange),
     Hunter("hunter", "Hunter", Icons.Filled.Person),
     Gates("gates", "Gates", Icons.Filled.Star),
 }
@@ -49,7 +50,7 @@ fun LvlApp() {
             NavigationBar(containerColor = LvlColors.Panel) {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
-                        selected = current == tab.route,
+                        selected = current?.substringBefore("/")?.substringBefore("?") == tab.route,
                         onClick = {
                             nav.navigate(tab.route) {
                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -73,7 +74,7 @@ fun LvlApp() {
     ) { padding ->
         NavHost(nav, startDestination = Tab.Today.route, modifier = Modifier.padding(padding)) {
             composable(Tab.Today.route) { TodayScreen() }
-            composable(Tab.Train.route) { TrainScreen() }
+            trainGraph(nav)
             composable(Tab.Hunter.route) { HunterScreen() }
             composable(Tab.Gates.route) { GatesScreen(onHealthCheck = { nav.navigate(Routes.HEALTH_DEBUG) }) }
             composable(Routes.HEALTH_DEBUG) { HealthDebugScreen() }
