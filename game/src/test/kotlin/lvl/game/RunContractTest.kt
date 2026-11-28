@@ -1,0 +1,32 @@
+package lvl.game
+
+import android.app.Activity
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RunContractTest {
+    private val contract = RunContract()
+
+    @Test
+    fun configSurvivesTheIntent() {
+        val config = RunConfig(seed = 42, str = 1, vit = 2, agi = 3, sta = 4, sense = 5)
+        val intent = contract.createIntent(ApplicationProvider.getApplicationContext(), config)
+        assertThat(intent.component?.className).isEqualTo(GameActivity::class.java.name)
+        assertThat(RunConfig.from(intent)).isEqualTo(config)
+    }
+
+    @Test
+    fun resultSurvivesTheIntent() {
+        val result = RunResult(cleared = true, durationMillis = 1234, seed = 42)
+        assertThat(contract.parseResult(Activity.RESULT_OK, result.toIntent())).isEqualTo(result)
+    }
+
+    @Test
+    fun backPressCountsAsNotCleared() {
+        assertThat(contract.parseResult(Activity.RESULT_CANCELED, null).cleared).isFalse()
+    }
+}
