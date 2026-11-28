@@ -3,6 +3,7 @@ plugins {
 }
 
 android {
+    buildFeatures { buildConfig = true }
     namespace = "lvl.app"
     defaultConfig {
         applicationId = "io.github.youssefabdelkawy.lvl"

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">lvl</string>
+    <string name="privacy_summary">lvl has no account, no server, no analytics and no ads. Steps, workouts and heart rate are read from Health Connect only to raise your STA stat and fill your daily quests. Nothing is uploaded or shared. You can revoke access any time in Health Connect, and delete all data in Settings.</string>
 </resources>

@@ -21,7 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import lvl.core.designsystem.EmptyState
+import lvl.app.debug.HealthDebugScreen
 import lvl.core.designsystem.LvlColors
 import lvl.feature.hunter.HunterScreen
 import lvl.feature.today.TodayScreen
@@ -32,6 +32,10 @@ enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Train("train", "Train", Icons.Filled.DateRange),
     Hunter("hunter", "Hunter", Icons.Filled.Person),
     Gates("gates", "Gates", Icons.Filled.Star),
+}
+
+object Routes {
+    const val HEALTH_DEBUG = "debug/health"
 }
 
 @Composable
@@ -71,9 +75,8 @@ fun LvlApp() {
             composable(Tab.Today.route) { TodayScreen() }
             composable(Tab.Train.route) { TrainScreen() }
             composable(Tab.Hunter.route) { HunterScreen() }
-            composable(Tab.Gates.route) {
-                EmptyState("Gates", "Dungeon runs arrive in Phase 2. Your training is already powering your hunter.")
-            }
+            composable(Tab.Gates.route) { GatesScreen(onHealthCheck = { nav.navigate(Routes.HEALTH_DEBUG) }) }
+            composable(Routes.HEALTH_DEBUG) { HealthDebugScreen() }
         }
     }
 }
