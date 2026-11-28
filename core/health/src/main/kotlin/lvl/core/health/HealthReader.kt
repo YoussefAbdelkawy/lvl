@@ -1,0 +1,131 @@
+package lvl.core.health
+
+import android.content.Context
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.Period
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+
+data class DaySteps(val date: LocalDate, val steps: Long)
+
+data class Session(
+    val start: Instant,
+    val end: Instant,
+    val exerciseType: Int,
+    val title: String?,
+    val source: String,
+) {
+    val minutes: Long get() = Duration.between(start, end).toMinutes()
+}
+
+data class DayHeartRate(val date: LocalDate, val avgBpm: Long, val maxBpm: Long, val samples: Int)
+
+data class HealthWeek(
+    val steps: List<DaySteps>,
+    val sessions: List<Session>,
+    val heartRate: List<DayHeartRate>,
+    /** Package names that wrote the data, e.g. com.fitbit.FitbitMobile. */
+    val sources: Set<String>,
+)
+
+sealed interface HealthAvailability {
+    data object Available : HealthAvailability
+    data object NeedsUpdate : HealthAvailability
+    data object NotSupported : HealthAvailability
+}
+
+/**
+ * Reads steps, exercise sessions and heart rate from Health Connect.
+ * Reads every data origin, so a Fitbit (or any watch) that syncs into Health Connect shows up here.
+ * Nothing read here ever leaves the phone.
+ */
+@Singleton
+class HealthReader @Inject constructor(@ApplicationContext private val context: Context) {
+
+    val permissions = setOf(
+        HealthPermission.getReadPermission(StepsRecord::class),
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(HeartRateRecord::class),
+    )
+
+    fun availability(): HealthAvailability = when (HealthConnectClient.getSdkStatus(context)) {
+        HealthConnectClient.SDK_AVAILABLE -> HealthAvailability.Available
+        HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HealthAvailability.NeedsUpdate
+        else -> HealthAvailability.NotSupported
+    }
+
+    private val client by lazy { HealthConnectClient.getOrCreate(context) }
+
+    suspend fun grantedPermissions(): Set<String> = client.permissionController.getGrantedPermissions()
+
+    suspend fun readDays(days: Long, zone: ZoneId = ZoneId.systemDefault()): HealthWeek {
+        val granted = grantedPermissions()
+        val today = LocalDate.now(zone)
+        val startDate = today.minusDays(days - 1)
+        val startLocal = startDate.atStartOfDay()
+        val endLocal = LocalDateTime.now(zone)
+        val start = startLocal.atZone(zone).toInstant()
+        val end = endLocal.atZone(zone).toInstant()
+        val sources = mutableSetOf<String>()
+
+        val steps = if (HealthPermission.getReadPermission(StepsRecord::class) in granted) {
+            // Aggregation dedupes overlapping phone + watch step counts.
+            client.aggregateGroupByPeriod(
+                AggregateGroupByPeriodRequest(
+                    metrics = setOf(StepsRecord.COUNT_TOTAL),
+                    timeRangeFilter = TimeRangeFilter.between(startLocal, endLocal),
+                    timeRangeSlicer = Period.ofDays(1),
+                ),
+            ).map { DaySteps(it.startTime.toLocalDate(), it.result[StepsRecord.COUNT_TOTAL] ?: 0L) }
+        } else emptyList()
+
+        val sessions = if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) in granted) {
+            readAll<ExerciseSessionRecord>(start, end).map {
+                sources += it.metadata.dataOrigin.packageName
+                Session(it.startTime, it.endTime, it.exerciseType, it.title, it.metadata.dataOrigin.packageName)
+            }
+        } else emptyList()
+
+        val heartRate = if (HealthPermission.getReadPermission(HeartRateRecord::class) in granted) {
+            readAll<HeartRateRecord>(start, end)
+                .onEach { sources += it.metadata.dataOrigin.packageName }
+                .flatMap { it.samples }
+                .groupBy { it.time.atZone(zone).toLocalDate() }
+                .map { (date, s) ->
+                    DayHeartRate(date, s.sumOf { it.beatsPerMinute } / s.size, s.maxOf { it.beatsPerMinute }, s.size)
+                }
+                .sortedBy { it.date }
+        } else emptyList()
+
+        return HealthWeek(steps, sessions, heartRate, sources)
+    }
+
+    private suspend inline fun <reified T : androidx.health.connect.client.records.Record> readAll(
+        start: Instant,
+        end: Instant,
+    ): List<T> {
+        val out = mutableListOf<T>()
+        var token: String? = null
+        do {
+            val page = client.readRecords(
+                ReadRecordsRequest(T::class, TimeRangeFilter.between(start, end), pageToken = token),
+            )
+            out += page.records
+            token = page.pageToken
+        } while (token != null)
+        return out
+    }
+}
