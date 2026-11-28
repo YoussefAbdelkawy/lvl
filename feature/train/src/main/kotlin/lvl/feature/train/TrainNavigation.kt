@@ -11,7 +11,12 @@ object TrainRoutes {
     const val ROUTINE = "train/routine/{id}"
     const val LIBRARY = "train/exercises?pick={pick}"
     const val EXERCISE = "train/exercise/{id}"
+    const val HISTORY = "train/history"
+    const val WORKOUT = "train/workout/{id}"
+    const val RECORDS = "train/records"
     const val PICKED = "picked_exercise"
+
+    fun workout(id: String) = "train/workout/$id"
 
     fun routine(id: Long) = "train/routine/$id"
     fun library(pick: Boolean = false) = "train/exercises?pick=$pick"
@@ -24,8 +29,14 @@ fun NavGraphBuilder.trainGraph(nav: NavController) {
         TrainScreen(
             onOpenRoutine = { nav.navigate(TrainRoutes.routine(it)) },
             onOpenLibrary = { nav.navigate(TrainRoutes.library()) },
+            onOpen = { nav.navigate(it) },
         )
     }
+    composable(TrainRoutes.HISTORY) { HistoryScreen(onOpenWorkout = { nav.navigate(TrainRoutes.workout(it)) }) }
+    composable(TrainRoutes.WORKOUT, listOf(navArgument("id") { type = NavType.StringType })) {
+        WorkoutDetailScreen(onDone = { nav.popBackStack() })
+    }
+    composable(TrainRoutes.RECORDS) { RecordsScreen(onOpenExercise = { nav.navigate(TrainRoutes.exercise(it)) }) }
     composable(TrainRoutes.ROUTINE, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
         val picked = entry.savedStateHandle.getStateFlow<String?>(TrainRoutes.PICKED, null)
         RoutineEditorScreen(

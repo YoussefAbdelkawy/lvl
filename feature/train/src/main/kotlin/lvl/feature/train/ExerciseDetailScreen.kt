@@ -28,6 +28,16 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import lvl.core.data.ExerciseRepository
+import lvl.core.data.HistoryRepository
+import lvl.core.data.ProgressPoint
+import lvl.core.data.SettingsRepository
+import lvl.core.designsystem.LineChart
+import lvl.core.designsystem.Panel
+import lvl.core.designsystem.formatNumber
+import lvl.core.model.WeightUnit
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.SectionLabel
 import lvl.core.model.Equipment
@@ -40,9 +50,14 @@ import lvl.core.model.Tracking
 class ExerciseDetailViewModel @Inject constructor(
     handle: SavedStateHandle,
     private val repo: ExerciseRepository,
+    history: HistoryRepository,
+    settings: SettingsRepository,
 ) : ViewModel() {
     private val id: String = handle["id"] ?: "new"
     val exercise = MutableStateFlow<Exercise?>(null)
+    val progress = history.observeWorkouts().map { HistoryRepository.progress(it, id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val unit = settings.settings.map { it.unit }.stateIn(viewModelScope, SharingStarted.Eagerly, WeightUnit.KG)
 
     init {
         viewModelScope.launch {
@@ -67,6 +82,8 @@ class ExerciseDetailViewModel @Inject constructor(
 @Composable
 fun ExerciseDetailScreen(onDone: () -> Unit, vm: ExerciseDetailViewModel = hiltViewModel()) {
     val e by vm.exercise.collectAsStateWithLifecycle()
+    val progress by vm.progress.collectAsStateWithLifecycle()
+    val unit by vm.unit.collectAsStateWithLifecycle()
     val ex = e ?: return
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -78,10 +95,12 @@ fun ExerciseDetailScreen(onDone: () -> Unit, vm: ExerciseDetailViewModel = hiltV
             Text("Main: " + ex.primary.joinToString { it.label })
             if (ex.secondary.isNotEmpty()) Text("Also: " + ex.secondary.joinToString { it.label }, color = LvlColors.Muted)
             if (ex.description.isNotBlank()) Text(ex.description)
+            ProgressSection(progress, unit)
             ex.instructions.forEachIndexed { i, step -> Text("${i + 1}. $step", style = MaterialTheme.typography.bodyMedium) }
             return@Column
         }
         Text(if (ex.id.isBlank()) "New exercise" else "Edit exercise", style = MaterialTheme.typography.headlineSmall)
+        ProgressSection(progress, unit)
         OutlinedTextField(ex.name, { v -> vm.edit { it.copy(name = v) } }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         SectionLabel("Equipment")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,5 +135,26 @@ private fun List<Muscle>.toggle(m: Muscle) = if (m in this) this - m else this +
 private fun MuscleChips(selected: List<Muscle>, onToggle: (Muscle) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Muscle.entries.forEach { m -> FilterChip(m in selected, { onToggle(m) }, { Text(m.label) }) }
+    }
+}
+
+@Composable
+private fun ProgressSection(points: List<ProgressPoint>, unit: WeightUnit) {
+    if (points.isEmpty()) return
+    val best = points.maxBy { it.bestE1rm }
+    SectionLabel("Estimated 1RM")
+    Panel(Modifier.fillMaxWidth()) {
+        Text(
+            "Best ${formatNumber(Math.round(unit.fromKg(best.bestE1rm) * 10) / 10.0)} ${unit.label} " +
+                "(${formatNumber(unit.fromKg(best.topWeightKg))} × ${best.topReps})",
+            color = LvlColors.Gold,
+        )
+        LineChart(
+            points = points.map { it.at.toDouble() to unit.fromKg(it.bestE1rm) },
+            label = { "${formatNumber(Math.round(it * 10) / 10.0)} ${unit.label}" },
+            describe = "Estimated 1RM over ${points.size} workouts, from " +
+                "${formatNumber(Math.round(unit.fromKg(points.first().bestE1rm)).toDouble())} to " +
+                "${formatNumber(Math.round(unit.fromKg(points.last().bestE1rm)).toDouble())} ${unit.label}",
+        )
     }
 }
