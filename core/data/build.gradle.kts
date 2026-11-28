@@ -8,6 +8,8 @@ plugins {
 
 android {
     namespace = "lvl.core.data"
+    // Migration tests read the exported schemas as assets.
+    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
 }
 
 room {
