@@ -249,6 +249,9 @@ class SessionRepository @Inject constructor(
 
     suspend fun discard(workoutId: String) = db.withTransaction { record(Event.WorkoutDiscarded(workoutId)) }
 
+    /** Removes a finished workout from history (its sets go with it). Kept in the log as a fact of its own. */
+    suspend fun delete(workoutId: String) = db.withTransaction { record(Event.WorkoutDeleted(workoutId)) }
+
     /**
      * "Did it as planned": one tap logs the whole day after the fact, prefilled like a live session.
      * Source PLANNED: full quest credit, 90% stat XP, never a PR. Returns the workout id.
@@ -296,6 +299,7 @@ class SessionRepository @Inject constructor(
                 dao.upsertWorkout(w.copy(status = WorkoutStatus.FINISHED.name, endedAt = e.endedAt, restEndsAt = null))
             }
             is Event.WorkoutDiscarded -> dao.workout(e.workoutId)?.let { dao.upsertWorkout(it.copy(status = WorkoutStatus.DISCARDED.name, restEndsAt = null)) }
+            is Event.WorkoutDeleted -> dao.deleteWorkout(e.workoutId)
         }
     }
 

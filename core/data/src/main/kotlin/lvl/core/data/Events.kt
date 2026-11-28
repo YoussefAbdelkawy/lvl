@@ -43,6 +43,10 @@ sealed interface Event {
 
     @Serializable @SerialName("workout_discarded")
     data class WorkoutDiscarded(val workoutId: String) : Event
+
+    /** A finished workout the user removed from their history. */
+    @Serializable @SerialName("workout_deleted")
+    data class WorkoutDeleted(val workoutId: String) : Event
 }
 
 internal val Event.typeName: String
@@ -52,6 +56,7 @@ internal val Event.typeName: String
         is Event.SetUnlogged -> "set_unlogged"
         is Event.WorkoutFinished -> "workout_finished"
         is Event.WorkoutDiscarded -> "workout_discarded"
+        is Event.WorkoutDeleted -> "workout_deleted"
     }
 
 /** Events say which kind they are under "event", because set_logged has a field named "type". */
