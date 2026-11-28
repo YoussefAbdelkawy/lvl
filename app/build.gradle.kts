@@ -31,3 +31,8 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.compose.material.icons)
 }
+
+dependencies {
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.compiler)
+}
