@@ -62,6 +62,9 @@ class SessionRepository @Inject constructor(
         if (w == null) flowOf(null) else dao.observeSets(w.id).map { sets -> ActiveSession(w.toModel(), sets.map { it.toModel() }) }
     }
 
+    /** Finished workouts, newest first. */
+    fun observeHistory(): Flow<List<Workout>> = dao.observeFinished().map { list -> list.map { it.toModel() } }
+
     suspend fun active(): ActiveSession? = dao.active()?.let { w -> ActiveSession(w.toModel(), dao.sets(w.id).map { it.toModel() }) }
 
     /** Today's day of the active routine: a day pinned to today, else the next unpinned one in rotation. */
