@@ -1,0 +1,5274 @@
+[
+ {
+  "id": "og:0025",
+  "name": "Barbell Bench Press",
+  "equipment": "BARBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The classic flat bench press. Lower the bar to your chest and press it up to build the chest, shoulders and triceps.",
+  "instructions": [
+   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+   "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+   "Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.",
+   "Lower the barbell slowly towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment when the barbell touches your chest.",
+   "Push the barbell back up to the starting position by extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0047",
+  "name": "Barbell Incline Bench Press",
+  "equipment": "BARBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A barbell press on an incline bench, favouring the upper chest and front delts.",
+  "instructions": [
+   "Set up an incline bench at a 45-degree angle.",
+   "Lie down on the bench with your feet flat on the ground.",
+   "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your chest, keeping your elbows at a 45-degree angle.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0033",
+  "name": "Barbell Decline Bench Press",
+  "equipment": "BARBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A bench press performed on a decline bench, which emphasises the lower chest.",
+  "instructions": [
+   "Lie on a decline bench with your feet secured and your head lower than your hips.",
+   "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0030",
+  "name": "Barbell Close-grip Bench Press",
+  "equipment": "BARBELL",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "CHEST",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A bench press with a narrower grip that shifts more of the work to the triceps while still working the chest.",
+  "instructions": [
+   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+   "Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your chest, keeping your elbows close to your body.",
+   "Pause for a moment when the barbell touches your chest.",
+   "Push the barbell back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0289",
+  "name": "Dumbbell Bench Press",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The classic dumbbell press on a flat bench. It builds the chest, shoulders and triceps with a good range of motion.",
+  "instructions": [
+   "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+   "Hold a dumbbell in each hand, with your palms facing forward and your arms extended above your chest.",
+   "Lower the dumbbells slowly to the sides of your chest, keeping your elbows at a 90-degree angle.",
+   "Pause for a moment, then push the dumbbells back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0314",
+  "name": "Dumbbell Incline Bench Press",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "An incline dumbbell bench press. The raised bench shifts the work toward the upper chest.",
+  "instructions": [
+   "Set up an incline bench at a 45-degree angle.",
+   "Sit on the bench with your feet flat on the ground and your back pressed firmly against the bench.",
+   "Hold a dumbbell in each hand, palms facing forward, and lift them to shoulder height.",
+   "Slowly lower the dumbbells to the sides of your chest, keeping your elbows at a 90-degree angle.",
+   "Push the dumbbells back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0301",
+  "name": "Dumbbell Decline Bench Press",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A dumbbell press on a decline bench. The angle emphasises the lower chest.",
+  "instructions": [
+   "Lie down on a decline bench with your feet secured and your head lower than your hips.",
+   "Hold a dumbbell in each hand and extend your arms straight up above your chest, palms facing forward.",
+   "Lower the dumbbells slowly to the sides of your chest, keeping your elbows at a 90-degree angle.",
+   "Push the dumbbells back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0308",
+  "name": "Dumbbell Fly",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The classic flat bench dumbbell fly. The arms open in an arc to stretch and squeeze the chest.",
+  "instructions": [
+   "Lie flat on a bench with a dumbbell in each hand, palms facing each other.",
+   "Extend your arms straight up over your chest, with a slight bend in your elbows.",
+   "Keeping a slight bend in your elbows, lower your arms out to the sides in a wide arc until you feel a stretch in your chest.",
+   "Pause for a moment, then reverse the movement and bring the dumbbells back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0319",
+  "name": "Dumbbell Incline Fly",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A dumbbell fly on an incline bench. The arms open in an arc to work the upper chest.",
+  "instructions": [
+   "Set an incline bench to a 45-degree angle.",
+   "Sit on the bench with a dumbbell in each hand, palms facing each other.",
+   "Lie back on the bench and press the dumbbells up to the starting position, directly above your chest.",
+   "Lower the dumbbells out to the sides in a wide arc until you feel a stretch in your chest.",
+   "Pause for a moment, then squeeze your chest muscles to bring the dumbbells back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:8141",
+  "name": "Cable Standing Crossover",
+  "equipment": "CABLE",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A standing cable fly where your hands cross in front of the chest. It focuses on squeezing the pecs.",
+  "instructions": [
+   "Set the pulleys at a high position and grab a handle in each hand.",
+   "Step forward with a slight lean.",
+   "Bring your hands together in a wide arc.",
+   "Squeeze your chest as your hands cross.",
+   "Return slowly to a stretch."
+  ]
+ },
+ {
+  "id": "og:0188",
+  "name": "Cable Middle Fly",
+  "equipment": "CABLE",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A standing cable fly at chest height. You bring the handles together in front of you to squeeze the chest.",
+  "instructions": [
+   "Attach cables to both sides of a cable machine at chest height.",
+   "Stand in the center of the machine with one foot slightly in front of the other.",
+   "Grasp the handles with an overhand grip and extend your arms out to the sides.",
+   "Keep a slight bend in your elbows and maintain a slight forward lean.",
+   "Engage your chest muscles and bring your arms forward in a sweeping motion.",
+   "Pause for a moment at the center, then slowly return your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0179",
+  "name": "Cable Low Fly",
+  "equipment": "CABLE",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A cable fly from low pulleys, sweeping the arms up and together in front of you. It emphasises the upper chest with constant tension.",
+  "instructions": [
+   "Attach the handles to the low pulleys of a cable machine and select an appropriate weight.",
+   "Stand in the middle of the machine with your feet shoulder-width apart and a slight bend in your knees.",
+   "Grasp the handles with an overhand grip and extend your arms out to the sides, keeping a slight bend in your elbows.",
+   "Maintaining control, slowly bring your arms forward in a sweeping motion, crossing them in front of your body.",
+   "Pause for a moment at the peak of the movement, feeling the stretch in your chest muscles.",
+   "Reverse the motion and slowly return your arms to the starting position, keeping tension on your chest muscles throughout.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0576",
+  "name": "Lever Chest Press",
+  "equipment": "MACHINE",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A machine press where you push the handles forward from your chest. Works the chest, front shoulders and triceps.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the machine with your back flat against the pad.",
+   "Grasp the handles with an overhand grip and position your elbows at a 90-degree angle.",
+   "Push the handles forward until your arms are fully extended, exhaling during the movement.",
+   "Pause briefly at the end of the movement, then slowly return to the starting position, inhaling as you do so.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0596",
+  "name": "Lever Seated Fly",
+  "equipment": "MACHINE",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "TRAPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated on a machine, you bring the handles together in front of you with arms nearly straight. Isolates the chest.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the handles with a pronated grip and keep your elbows slightly bent.",
+   "Exhale and push the handles forward, bringing them together in front of your chest.",
+   "Pause for a moment, squeezing your chest muscles.",
+   "Inhale and slowly return to the starting position, allowing your chest muscles to stretch.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0748",
+  "name": "Smith Bench Press",
+  "equipment": "SMITH",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lying on a bench, you press a smith machine bar up from your chest. Works the chest, shoulders and triceps.",
+  "instructions": [
+   "Adjust the height of the smith machine bar to chest level.",
+   "Lie flat on the bench with your feet firmly planted on the ground.",
+   "Grip the bar with an overhand grip slightly wider than shoulder-width apart.",
+   "Unrack the bar and lower it towards your chest, keeping your elbows tucked in.",
+   "Pause for a moment when the bar touches your chest.",
+   "Push the bar back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0757",
+  "name": "Smith Incline Bench Press",
+  "equipment": "SMITH",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "On an incline bench, you press the smith machine bar up. Works the upper chest, shoulders and triceps.",
+  "instructions": [
+   "Adjust the bench to a 30-45 degree incline.",
+   "Sit on the bench with your back flat against the pad and feet firmly on the ground.",
+   "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+   "Unrack the barbell and lower it slowly towards your upper chest, keeping your elbows slightly tucked in.",
+   "Pause for a moment at the bottom, then push the barbell back up to the starting position, fully extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0662",
+  "name": "Push-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "The classic push-up from a high plank. Works the chest, shoulders, triceps and core in one move.",
+  "instructions": [
+   "Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.",
+   "Engage your core and lower your body towards the ground by bending your elbows, keeping your body in a straight line.",
+   "Pause for a moment when your chest is just above the ground, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0493",
+  "name": "Incline Push-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "You perform a push-up with hands elevated. It makes the push-up easier and trains the chest, shoulders and triceps.",
+  "instructions": [
+   "Place your hands on an elevated surface, such as a bench or step, slightly wider than shoulder-width apart.",
+   "Extend your legs behind you, resting on the balls of your feet, creating a straight line from your head to your heels.",
+   "Lower your chest towards the elevated surface by bending your elbows, keeping your body in a straight line.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0279",
+  "name": "Decline Push-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A push-up with the feet raised on a surface. The incline puts more load on the upper chest and shoulders.",
+  "instructions": [
+   "Place your hands on the ground slightly wider than shoulder-width apart, with your feet elevated on a stable surface.",
+   "Keep your body in a straight line from head to toe, engaging your core muscles.",
+   "Lower your chest towards the ground by bending your elbows, keeping them close to your body.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0283",
+  "name": "Diamond Push-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "CHEST",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A push-up with the hands forming a diamond under the chest. It puts heavy focus on the triceps.",
+  "instructions": [
+   "Start in a high plank position with your hands close together, forming a diamond shape with your thumbs and index fingers.",
+   "Keep your body in a straight line from head to toe, engaging your core and glutes.",
+   "Lower your chest towards the diamond shape formed by your hands, keeping your elbows close to your body.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1311",
+  "name": "Wide Hand Push Up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A push-up with your hands placed wider than your shoulders. It puts more emphasis on the chest and less on the triceps.",
+  "instructions": [
+   "Start in a high plank position with your hands wider than shoulder-width apart.",
+   "Keep your body in a straight line from head to toe.",
+   "Lower your chest towards the ground by bending your elbows, keeping them close to your sides.",
+   "Push through your palms to extend your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0251",
+  "name": "Chest Dip",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A bodyweight dip with a forward lean on parallel bars. It targets the lower chest, triceps and shoulders.",
+  "instructions": [
+   "Position yourself on parallel bars with your arms fully extended and your body straight.",
+   "Lower your body by bending your elbows until your shoulders are below your elbows.",
+   "Push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1755",
+  "name": "Weighted Tricep Dips",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "CHEST",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A weighted dip off a bench or chair with legs extended. Loads the triceps harder than the bodyweight version.",
+  "instructions": [
+   "Sit on the edge of a bench or chair with your hands gripping the edge next to your hips.",
+   "Slide your butt off the front of the bench with your legs extended in front of you.",
+   "Keep your back close to the bench and your elbows slightly bent.",
+   "Lower your body by bending your elbows until your upper arms are parallel to the floor.",
+   "Push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0375",
+  "name": "Dumbbell Pullover",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "UPPER_BACK",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lying across or along a bench, you lower one dumbbell behind your head and pull it back over your chest. It works the chest and lats with a deep stretch.",
+  "instructions": [
+   "Lie flat on a bench with your head at one end and your feet on the floor.",
+   "Hold a dumbbell with both hands and extend your arms straight above your chest.",
+   "Keeping a slight bend in your elbows, slowly lower the dumbbell behind your head until you feel a stretch in your chest and shoulders.",
+   "Pause for a moment, then raise the dumbbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0032",
+  "name": "Barbell Deadlift",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lift the bar from the floor by driving the hips and legs until you stand tall. Trains the glutes, hamstrings and back.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and the barbell on the ground in front of you.",
+   "Bend your knees and hinge at the hips to lower your torso and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Keep your back straight and chest lifted as you drive through your heels to lift the barbell off the ground, extending your hips and knees.",
+   "As you stand up straight, squeeze your glutes and keep your core engaged.",
+   "Lower the barbell back down to the ground by bending at the hips and knees, keeping your back straight.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0117",
+  "name": "Barbell Sumo Deadlift",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "QUADS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A deadlift with a wide stance and narrow grip. Works the glutes, hamstrings and inner thighs.",
+  "instructions": [
+   "Stand with your feet wider than shoulder-width apart, toes pointing outwards.",
+   "Place a barbell on the ground in front of you, centered between your feet.",
+   "Bend your knees and lower your hips, keeping your back straight and chest up, to grip the barbell with an overhand grip.",
+   "Engage your core and drive through your heels to lift the barbell off the ground, extending your hips and knees simultaneously.",
+   "As you lift, keep your chest up and back straight, and push your hips forward to fully engage your glutes.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position, maintaining control throughout the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0085",
+  "name": "Barbell Romanian Deadlift",
+  "equipment": "BARBELL",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Hinge at the hips with the bar close to your legs to feel a hamstring stretch, then stand tall. Trains the hamstrings and glutes.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and your toes pointing forward.",
+   "Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Bend at the hips, keeping your back straight and your knees slightly bent.",
+   "Lower the barbell towards the ground, keeping it close to your body.",
+   "Feel the stretch in your hamstrings as you lower the barbell.",
+   "Once you feel a stretch in your hamstrings, push your hips forward and stand up straight.",
+   "Squeeze your glutes at the top of the movement.",
+   "Lower the barbell back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0811",
+  "name": "Trap Bar Deadlift",
+  "equipment": "TRAP_BAR",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "QUADS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A deadlift standing inside a hex bar, lifting by extending the hips and knees. It builds the glutes, quads and back with a friendly lifting position.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and the trap bar on the ground in front of you.",
+   "Bend at the hips and knees to lower yourself down and grip the handles of the trap bar with an overhand grip.",
+   "Keep your back straight and chest up as you begin to lift the trap bar off the ground by extending your hips and knees.",
+   "As you lift, focus on driving through your heels and squeezing your glutes at the top of the movement.",
+   "Lower the trap bar back down to the ground by bending at the hips and knees, keeping your back straight throughout the movement.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0027",
+  "name": "Barbell Bent Over Row",
+  "equipment": "BARBELL",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A hip-hinged row pulling the bar to your lower chest. A staple for the upper back and lats.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Bend forward at the hips while keeping your back straight and chest up.",
+   "Grasp the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Pull the barbell towards your lower chest by retracting your shoulder blades and squeezing your back muscles.",
+   "Pause for a moment at the top, then slowly lower the barbell back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:3017",
+  "name": "Barbell Pendlay Row",
+  "equipment": "BARBELL",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A pendlay row from the floor, pulling the barbell to your upper abdomen. Builds the upper back and lats.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and your knees slightly bent.",
+   "Bend forward at the hips, keeping your back straight and your chest up.",
+   "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+   "Pull the barbell towards your upper abdomen, squeezing your shoulder blades together.",
+   "Lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0293",
+  "name": "Dumbbell Bent Over Row",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A two-arm dumbbell row done bent over. You pull the weights to the chest to build the upper back.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, knees slightly bent, and hold a dumbbell in each hand with your palms facing your body.",
+   "Bend forward at the hips, keeping your back straight and your core engaged.",
+   "Let your arms hang straight down towards the floor, with your elbows slightly bent.",
+   "Pull the dumbbells up towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0292",
+  "name": "Dumbbell One Arm Bent-over Row",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A one-arm dumbbell row from a hinged stance. It trains the upper back one side at a time.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in one hand with your palm facing your body.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and your core engaged.",
+   "Let the dumbbell hang straight down towards the floor, with your arm fully extended.",
+   "Pull the dumbbell up towards your chest, keeping your elbow close to your body and squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower the dumbbell back down to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "og:0861",
+  "name": "Cable Seated Row",
+  "equipment": "CABLE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A seated cable row, pulling the handles toward the torso. It trains the back and biceps.",
+  "instructions": [
+   "Sit on the cable row machine with your feet flat on the footrests and your knees slightly bent.",
+   "Grasp the handles with an overhand grip, keeping your back straight and your shoulders relaxed.",
+   "Pull the handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0150",
+  "name": "Cable Bar Lateral Pulldown",
+  "equipment": "CABLE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A lat pulldown on the cable machine with a straight bar. Builds the lats.",
+  "instructions": [
+   "Adjust the cable pulley to a high position and attach a straight bar.",
+   "Sit facing the cable machine with your feet flat on the ground and your knees slightly bent.",
+   "Grasp the bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lean back slightly and keep your chest up, maintaining a slight arch in your lower back.",
+   "Pull the bar down towards your chest, leading with your elbows and squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the movement, then slowly return the bar to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0198",
+  "name": "Cable Pulldown",
+  "equipment": "CABLE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A classic seated cable pulldown with a wide bar. You pull to the chest to train the lats and the muscles around the shoulder blades.",
+  "instructions": [
+   "Adjust the cable pulldown machine so that the seat is at a comfortable height and the knee pad is secured.",
+   "Sit on the seat with your back straight and your feet flat on the ground.",
+   "Grasp the cable bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lean back slightly and engage your core.",
+   "Pull the cable bar down towards your chest, squeezing your shoulder blades together.",
+   "Pause for a moment at the bottom of the movement, then slowly release the bar back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1047",
+  "name": "Cable Close Grip Front Lat Pulldown",
+  "equipment": "CABLE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A lat pulldown with a narrow grip, pulling the bar to your upper chest. It trains the lats and biceps.",
+  "instructions": [
+   "Sit at the pulldown station and secure your thighs under the pads.",
+   "Grab the bar with a close grip.",
+   "Lean back slightly and pull the bar down to your upper chest.",
+   "Drive your elbows down and squeeze your lats.",
+   "Let the bar rise slowly until your arms are straight."
+  ]
+ },
+ {
+  "id": "og:0238",
+  "name": "Cable Straight Arm Pulldown",
+  "equipment": "CABLE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A straight-arm pulldown with a bar on a high pulley. Sweeping the bar to the thighs isolates the lats.",
+  "instructions": [
+   "Attach a straight bar to the high pulley of a cable machine.",
+   "Stand facing the machine with your feet shoulder-width apart.",
+   "Grasp the bar with an overhand grip, keeping your arms straight and your palms facing down.",
+   "Engage your lats and pull the bar down towards your thighs, keeping your arms straight throughout the movement.",
+   "Pause for a moment at the bottom, then slowly return the bar to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1351",
+  "name": "Lever T-bar Reverse Grip Row",
+  "equipment": "MACHINE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A T-bar style machine row done standing bent over with a reverse grip. It works the upper back, lats and biceps.",
+  "instructions": [
+   "Stand on the platform with your feet hip-width apart and your knees slightly bent.",
+   "Hinge forward with a flat back and grip the handles underhand.",
+   "Pull the handles toward your lower ribs, keeping your elbows close to your body.",
+   "Squeeze your shoulder blades at the top.",
+   "Lower slowly until your arms are straight."
+  ]
+ },
+ {
+  "id": "og:1350",
+  "name": "Lever Seated Row",
+  "equipment": "MACHINE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A seated row on a lever machine with chest support. It works the upper back and lats with minimal lower back strain.",
+  "instructions": [
+   "Adjust the seat height and footrests to a comfortable position.",
+   "Sit on the machine with your chest against the pad and your feet on the footrests.",
+   "Grasp the handles with an overhand grip, shoulder-width apart.",
+   "Keep your back straight and your core engaged.",
+   "Pull the handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement.",
+   "Slowly release the handles and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0581",
+  "name": "Lever High Row",
+  "equipment": "MACHINE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "On a machine, you pull the handles down and back from a high position. Targets the lats and upper back.",
+  "instructions": [
+   "Adjust the seat height and foot platform to a comfortable position.",
+   "Sit on the machine with your chest against the pad and your feet flat on the foot platform.",
+   "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Keep your back straight and engage your core.",
+   "Pull the handles towards your body, squeezing your shoulder blades together.",
+   "Pause for a moment at the peak of the movement, then slowly release the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0652",
+  "name": "Pull-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "You hang from a bar with an overhand grip and pull your chin above it. A classic builder for the lats and upper back.",
+  "instructions": [
+   "Hang from a pull-up bar with your palms facing away from you and your arms fully extended.",
+   "Engage your core and squeeze your shoulder blades together.",
+   "Pull your body up towards the bar by bending your elbows and bringing your chest towards the bar.",
+   "Pause at the top of the movement, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1326",
+  "name": "Chin-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "Hang from a bar with an underhand grip and pull until your chin clears it. A classic builder of the lats and biceps.",
+  "instructions": [
+   "Hang from a pull-up bar with your palms facing towards you and your hands shoulder-width apart.",
+   "Engage your core and pull your body up towards the bar, leading with your chest.",
+   "Continue pulling until your chin is above the bar.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0841",
+  "name": "Weighted Pull-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A pull-up with added weight on a belt or vest. It builds the lats and biceps and increases strength.",
+  "instructions": [
+   "Grab the pull-up bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Hang from the bar with your arms fully extended and your body straight.",
+   "Engage your back muscles and pull your body up towards the bar, keeping your elbows close to your body.",
+   "Continue pulling until your chin is above the bar.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:4102",
+  "name": "Weighted Chin Up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A chin up with added load, building pulling strength in your lats and biceps.",
+  "instructions": [
+   "Attach the weight with a belt and grip the bar with palms facing you.",
+   "Hang with arms straight.",
+   "Pull your chest toward the bar by driving your elbows down.",
+   "Pause with your chin above the bar.",
+   "Lower under control to full extension."
+  ]
+ },
+ {
+  "id": "og:5473",
+  "name": "Shoulder Width Neutral Grip Pull Up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "Pull-up with palms facing each other at shoulder width, a joint-friendly grip that builds the lats and arms.",
+  "instructions": [
+   "Grab neutral-grip handles about shoulder width apart and hang with arms straight.",
+   "Brace your core and pull your shoulder blades down.",
+   "Pull your chest toward your hands until your chin clears the bar.",
+   "Lower yourself slowly to a full hang.",
+   "Avoid swinging or kicking."
+  ]
+ },
+ {
+  "id": "og:0017",
+  "name": "Assisted Pull-up",
+  "equipment": "MACHINE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A pull-up on an assisted machine that takes some of your weight, so you can build up to full pull-ups.",
+  "instructions": [
+   "Adjust the machine to your desired weight and height settings.",
+   "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Hang with your arms fully extended and your feet off the ground.",
+   "Engage your back muscles and pull your body up towards the handles, keeping your elbows close to your body.",
+   "Continue pulling until your chin is above the handles.",
+   "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0499",
+  "name": "Inverted Row",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "Lying beneath a bar with a straight body, you pull your chest to the bar. It builds the upper back and biceps.",
+  "instructions": [
+   "Set up a bar at waist height or use a suspension trainer.",
+   "Stand facing the bar or suspension trainer, with your feet shoulder-width apart.",
+   "Grab the bar or handles with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lean back, keeping your body straight and your heels on the ground.",
+   "Pull your chest towards the bar or handles, squeezing your shoulder blades together.",
+   "Pause for a moment at the top, then slowly lower yourself back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0074",
+  "name": "Barbell Rack Pull",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A partial deadlift from a rack at knee height. Overloads the upper back, glutes and hips.",
+  "instructions": [
+   "Set up a barbell on a rack at knee height.",
+   "Stand with your feet shoulder-width apart, toes pointing slightly outwards.",
+   "Bend at the hips and knees to lower yourself down and grip the barbell with an overhand grip, hands shoulder-width apart.",
+   "Engage your core and lift the barbell by extending your hips and knees, pulling your shoulders back and squeezing your glutes at the top.",
+   "Lower the barbell back down to the starting position by bending at the hips and knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0489",
+  "name": "Hyperextension",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "Using a hyperextension bench, you lower and raise your torso. It strengthens the lower back, glutes and hamstrings.",
+  "instructions": [
+   "Adjust the hyperextension bench so that your upper thighs are resting on the pad and your feet are secured.",
+   "Cross your arms over your chest or place your hands behind your head.",
+   "Lower your upper body towards the ground while keeping your back straight.",
+   "Pause for a moment at the bottom, then raise your upper body back up until it is in line with your legs.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5035",
+  "name": "Weighted Hyperextension",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Back extension holding a weight at your chest. It trains the lower back, glutes and hamstrings.",
+  "instructions": [
+   "Set the pad at hip level on a hyperextension bench with your feet secured.",
+   "Hold a weight plate or dumbbell against your chest.",
+   "Lower your torso with a straight back.",
+   "Raise it until your body forms a straight line.",
+   "Do not overarch at the top."
+  ]
+ },
+ {
+  "id": "og:1513",
+  "name": "Band Good Morning",
+  "equipment": "BAND",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "LOWER_BACK",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A hip hinge with a band across your shoulders. It strengthens the hamstrings, glutes and lower back.",
+  "instructions": [
+   "Stand on the band and loop it behind your neck across your shoulders.",
+   "Keep your knees softly bent and your back flat.",
+   "Push your hips back and lean your torso forward.",
+   "Stop when you feel a stretch in the hamstrings.",
+   "Drive your hips forward to stand tall again."
+  ]
+ },
+ {
+  "id": "og:0044",
+  "name": "Barbell Good Morning",
+  "equipment": "BARBELL",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Hinge forward at the hips with the bar on your upper back and return by driving the hips forward. Trains the hamstrings and glutes.",
+  "instructions": [
+   "Start by standing with your feet shoulder-width apart and the barbell resting on your upper back.",
+   "Keeping your back straight and your core engaged, hinge forward at the hips, pushing your buttocks back as if you were trying to touch the wall behind you with your glutes.",
+   "Lower your torso until it is parallel to the ground, feeling a stretch in your hamstrings.",
+   "Pause for a moment, then return to the starting position by squeezing your glutes and pushing your hips forward.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0095",
+  "name": "Barbell Shrug",
+  "equipment": "BARBELL",
+  "primary": [
+   "TRAPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Shrug the shoulders toward your ears while holding the bar. Builds the upper traps.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and hold a barbell in front of you with an overhand grip.",
+   "Keep your arms straight and your back straight throughout the exercise.",
+   "Lift your shoulders up towards your ears as high as possible, squeezing your traps at the top.",
+   "Hold for a moment, then slowly lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0406",
+  "name": "Dumbbell Shrug",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "TRAPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Standing tall with dumbbells at your sides, you lift your shoulders toward your ears. It builds the upper traps and grip.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand with your palms facing your body.",
+   "Keep your arms straight and let the dumbbells hang by your sides.",
+   "Raise your shoulders as high as possible, as if you are trying to touch your ears with your shoulders.",
+   "Hold the contraction for a second, then slowly lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5609",
+  "name": "Cable Standing Face Pull",
+  "equipment": "CABLE",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Cable face pull to build the rear delts and strengthen the upper back.",
+  "instructions": [
+   "Set a cable at upper chest height with a handle.",
+   "Stand tall and pull toward your face.",
+   "Spread your hands apart at the end.",
+   "Squeeze your shoulder blades.",
+   "Return slowly."
+  ]
+ },
+ {
+  "id": "og:5607",
+  "name": "Band Face Pull",
+  "equipment": "BAND",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "UPPER_BACK"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "Face pull using a band to train the rear delts and upper back.",
+  "instructions": [
+   "Anchor a band at head height and hold the ends.",
+   "Step back to create tension.",
+   "Pull the band toward your face, elbows high.",
+   "Squeeze your shoulder blades.",
+   "Return slowly."
+  ]
+ },
+ {
+  "id": "og:10329",
+  "name": "Dumbbell Kroc Row",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "FOREARMS",
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A heavy, high rep one-arm row with a little body momentum, great for lat and grip strength.",
+  "instructions": [
+   "Stand beside a bench with one hand and knee supported on it and hold a heavy dumbbell.",
+   "Let the weight hang with a stretch in the lat.",
+   "Row the dumbbell to your hip using controlled momentum.",
+   "Lower slowly to a full stretch.",
+   "Keep your back flat. Finish the reps, then switch arms."
+  ]
+ },
+ {
+  "id": "og:9698",
+  "name": "Dumbbell Chest Supported Row",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A two-arm dumbbell row with your chest on an incline bench. It isolates the back without strain on the lower spine.",
+  "instructions": [
+   "Lie face down on an incline bench with a dumbbell in each hand.",
+   "Let your arms hang straight down.",
+   "Row the weights toward your ribs.",
+   "Squeeze your shoulder blades together.",
+   "Lower slowly."
+  ]
+ },
+ {
+  "id": "og:1162",
+  "name": "Barbell Standing Military Press",
+  "equipment": "BARBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "CHEST",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A strict standing overhead press with a barbell. It builds shoulder and triceps strength.",
+  "instructions": [
+   "Unrack the bar at shoulder height, hands just outside your shoulders.",
+   "Stand tall with feet hip-width apart and squeeze your glutes.",
+   "Press the bar straight up, moving your head slightly back then through.",
+   "Lock out overhead with the bar over your mid-foot.",
+   "Lower the bar back to your collarbone with control."
+  ]
+ },
+ {
+  "id": "og:0091",
+  "name": "Barbell Seated Overhead Press",
+  "equipment": "BARBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A seated overhead press with the barbell. Builds the shoulders and triceps.",
+  "instructions": [
+   "Sit on a bench with your back straight and feet flat on the ground.",
+   "Hold the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lift the barbell off the rack and bring it to shoulder level, with your elbows bent and palms facing forward.",
+   "Press the barbell overhead by extending your arms fully.",
+   "Pause for a moment at the top, then slowly lower the barbell back to shoulder level.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0405",
+  "name": "Dumbbell Seated Shoulder Press",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated with back support, you press dumbbells from shoulder height to overhead. It builds the shoulders and triceps.",
+  "instructions": [
+   "Sit on a bench with a dumbbell in each hand, resting on your thighs.",
+   "Raise the dumbbells to shoulder height, palms facing forward.",
+   "Press the dumbbells upward until your arms are fully extended overhead.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back to shoulder height.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0426",
+  "name": "Dumbbell Standing Overhead Press",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Standing, you press dumbbells from your shoulders to overhead. It builds the shoulders, triceps and trunk stability.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand at shoulder level with your palms facing forward.",
+   "Press the dumbbells upward until your arms are fully extended overhead.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back down to shoulder level.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:2137",
+  "name": "Dumbbell Arnold Press",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "CHEST"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A seated dumbbell press that rotates the palms from facing you to facing forward as you lift. Hits all three heads of the shoulder.",
+  "instructions": [
+   "Sit on a bench with back support and hold a dumbbell in each hand at shoulder level, palms facing your body and elbows bent.",
+   "Press the dumbbells upward until your arms are fully extended and your palms are facing forward.",
+   "Rotate your wrists as you lift, so that your palms are facing forward at the top of the movement.",
+   "Pause for a moment at the top, then slowly lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0603",
+  "name": "Lever Shoulder Press",
+  "equipment": "MACHINE",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "CHEST"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated at a lever machine, you press the handles overhead. Builds the shoulders and triceps.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the machine with your back against the backrest.",
+   "Grasp the handles with an overhand grip and position your hands at shoulder level.",
+   "Push the handles upward until your arms are fully extended, but do not lock your elbows.",
+   "Pause for a moment at the top, then slowly lower the handles back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0766",
+  "name": "Smith Shoulder Press",
+  "equipment": "SMITH",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "An overhead press using the smith bar, pressed from shoulder height to full extension. It builds strong shoulders and triceps.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the smith machine with your feet shoulder-width apart.",
+   "Grasp the bar with an overhand grip, slightly wider than shoulder-width apart.",
+   "Lift the bar off the rack and position it at shoulder level, with your elbows bent and palms facing forward.",
+   "Press the bar upward until your arms are fully extended overhead.",
+   "Pause for a moment at the top, then slowly lower the bar back down to shoulder level.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0334",
+  "name": "Dumbbell Lateral Raise",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRAPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The standard standing dumbbell lateral raise. Lifting the arms out to the sides builds the side delts.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
+   "Keep your back straight and engage your core.",
+   "Raise your arms out to the sides until they are parallel to the floor, keeping a slight bend in your elbows.",
+   "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0178",
+  "name": "Cable Lateral Raise",
+  "equipment": "CABLE",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRAPS",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Standing cable lateral raise: arms lift out to the sides against constant cable tension. It targets the side delts for broader shoulders.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and grasp the cable handles with an overhand grip.",
+   "Keep your arms straight and your core engaged.",
+   "Raise your arms out to the sides until they are parallel to the floor.",
+   "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0584",
+  "name": "Lever Lateral Raise",
+  "equipment": "MACHINE",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRAPS",
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "On a lever machine, you raise your arms out to the sides against resistance. Isolates the side delts.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the handles with an overhand grip and keep your arms straight.",
+   "Exhale and raise your arms out to the sides until they are parallel to the floor.",
+   "Pause for a moment at the top, then inhale and slowly lower your arms back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0310",
+  "name": "Dumbbell Front Raise",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "TRAPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A standing dumbbell front raise. You lift the weights to shoulder height to train the front delts.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your thighs.",
+   "Keeping your arms straight, exhale and lift the dumbbells in front of you until they are at shoulder level.",
+   "Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0162",
+  "name": "Cable Front Raise",
+  "equipment": "CABLE",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A cable front raise. Works the front delts.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and grasp the cable handle with an overhand grip.",
+   "Keep your back straight and your core engaged.",
+   "Raise the cable handle in front of you, keeping your arms straight and your palms facing down.",
+   "Continue lifting until your arms are parallel to the floor.",
+   "Pause for a moment at the top, then slowly lower the cable handle back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:2487",
+  "name": "Dumbbell Rear Delt Fly",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A bent-over fly that targets the rear of the shoulders.",
+  "instructions": [
+   "Hinge forward with a flat back, holding dumbbells below your chest.",
+   "Keep a slight bend in your elbows.",
+   "Raise the dumbbells out to the sides.",
+   "Squeeze your shoulder blades together.",
+   "Lower slowly to the start.",
+   "Keep your neck neutral."
+  ]
+ },
+ {
+  "id": "og:0602",
+  "name": "Lever Seated Reverse Fly",
+  "equipment": "MACHINE",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRAPS",
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Chest against the pad, you pull the handles back and out in a wide arc. Targets the rear delts and upper back.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the machine with your chest against the pad and your feet flat on the floor.",
+   "Grasp the handles with an overhand grip and keep your arms slightly bent.",
+   "Exhale and squeeze your shoulder blades together as you pull the handles back and outward, away from your body.",
+   "Pause for a moment at the peak contraction, then inhale and slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:3914",
+  "name": "Cable Rear Delt Row",
+  "equipment": "CABLE",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "UPPER_BACK",
+   "TRAPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A row with wide elbows on the cable machine that targets the rear delts.",
+  "instructions": [
+   "Set a cable at chest height with a handle or rope.",
+   "Hold it with your arms extended.",
+   "Step back and lean slightly.",
+   "Pull the handle toward your upper chest with your elbows flared out.",
+   "Squeeze your rear delts.",
+   "Return slowly."
+  ]
+ },
+ {
+  "id": "og:0120",
+  "name": "Barbell Upright Row",
+  "equipment": "BARBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRAPS",
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "An upright row with the barbell pulled toward the chin. Works the delts and traps.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and hold a barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+   "Let the barbell hang in front of your thighs, arms fully extended.",
+   "Keeping your back straight and core engaged, exhale and lift the barbell straight up towards your chin, leading with your elbows.",
+   "Pause for a moment at the top, then inhale and slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0437",
+  "name": "Dumbbell Upright Row",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRAPS",
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Standing, you pull dumbbells up along your body toward chin height. It builds the side shoulders and upper traps.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.",
+   "Let the dumbbells hang in front of your thighs, with your arms fully extended.",
+   "Keeping your back straight and your core engaged, exhale and lift the dumbbells straight up towards your chin, leading with your elbows.",
+   "Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5074",
+  "name": "Landmine Press",
+  "equipment": "OTHER",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "CHEST",
+   "TRICEPS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Press the end of an angled barbell up and forward. The arc is friendly to the shoulder and trains pressing and trunk stability.",
+  "instructions": [
+   "Anchor one end of a barbell and hold the other end at your shoulder with both hands.",
+   "Stand with feet staggered and core braced.",
+   "Press the bar up and forward until your arms are straight.",
+   "Lower it back to your shoulder under control.",
+   "Keep your ribs down and avoid leaning back."
+  ]
+ },
+ {
+  "id": "og:3662",
+  "name": "Pike-to-cobra Push-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "GLUTES",
+   "ABS",
+   "DELTOIDS",
+   "TRICEPS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A push-up flow that moves from pike position down and through to a cobra. It trains the shoulders, chest and spine mobility.",
+  "instructions": [
+   "Start in a push-up position with your hands slightly wider than shoulder-width apart and your feet together.",
+   "Engage your core and lift your hips up towards the ceiling, forming an inverted V shape with your body.",
+   "Lower your upper body towards the ground by bending your elbows, keeping them close to your body.",
+   "As you lower down, shift your weight forward and transition into a cobra pose by straightening your arms and lifting your chest up.",
+   "Reverse the movement by bending your elbows and lowering your chest back down towards the ground.",
+   "Push through your hands to return to the inverted V position.",
+   "Continue the movement by lowering your hips back down towards the ground, returning to the starting push-up position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0471",
+  "name": "Handstand Push-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "CHEST",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "You press your body upward while inverted against a wall. It builds the shoulders and triceps.",
+  "instructions": [
+   "Find a wall and face away from it, standing a few feet away.",
+   "Place your hands on the ground shoulder-width apart and kick your feet up against the wall, coming into a handstand position.",
+   "Bend your elbows and lower your head towards the ground, keeping your body in a straight line.",
+   "Push through your hands and extend your arms to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:4857",
+  "name": "Barbell Behind The Back Push Press",
+  "equipment": "BARBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "QUADS",
+   "CHEST",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A push press with the bar behind the neck. It builds overhead power.",
+  "instructions": [
+   "Hold a barbell on your upper back with a wide grip.",
+   "Dip your knees slightly.",
+   "Drive up explosively and press overhead.",
+   "Lock out your arms.",
+   "Lower the bar back to your shoulders."
+  ]
+ },
+ {
+  "id": "og:0031",
+  "name": "Barbell Curl",
+  "equipment": "BARBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The standard standing barbell curl. A simple and effective way to build the biceps.",
+  "instructions": [
+   "Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.",
+   "Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.",
+   "Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale as you slowly begin to lower the bar back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0447",
+  "name": "Ez Barbell Curl",
+  "equipment": "EZ_BAR",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Standing, you curl an EZ bar to your shoulders. The angled grip is easier on the wrists while working the biceps.",
+  "instructions": [
+   "Stand up straight with your feet shoulder-width apart and hold the ez barbell with an underhand grip, palms facing up.",
+   "Keep your elbows close to your torso and your upper arms stationary throughout the movement.",
+   "Exhale as you curl the barbell up towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top, then inhale as you slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0294",
+  "name": "Dumbbell Biceps Curl",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The standard standing dumbbell biceps curl. You curl both weights up while keeping the upper arms still.",
+  "instructions": [
+   "Stand up straight with a dumbbell in each hand, palms facing forward and arms fully extended.",
+   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0313",
+  "name": "Dumbbell Hammer Curl",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The standard hammer curl with the palms facing in. It trains the brachialis, biceps and forearms.",
+  "instructions": [
+   "Stand up straight with a dumbbell in each hand, palms facing your torso.",
+   "Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.",
+   "This will be your starting position.",
+   "Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Then, inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ {
+  "id": "og:0318",
+  "name": "Dumbbell Incline Curl",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The incline dumbbell curl. You sit back on an inclined bench and curl up, stretching the biceps at the start.",
+  "instructions": [
+   "Set an incline bench to a 45-degree angle and sit on it with a dumbbell in each hand, palms facing forward.",
+   "Rest your upper arms on the incline bench and let your elbows hang down, fully extending your arms.",
+   "Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+   "Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly begin to lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0297",
+  "name": "Dumbbell Concentration Curl",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A seated one-arm curl with the elbow braced on the inner thigh. The brace stops cheating and focuses on the biceps.",
+  "instructions": [
+   "Sit on a bench with your legs spread apart and a dumbbell in one hand, resting your elbow on the inside of your thigh.",
+   "Fully extend your arm and hold the dumbbell with an underhand grip.",
+   "Keeping your upper arm stationary, exhale and curl the weight up towards your shoulder while contracting your biceps.",
+   "Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale and slowly lower the dumbbell back to the starting position.",
+   "Repeat for the desired number of repetitions, then switch arms."
+  ]
+ },
+ {
+  "id": "og:0070",
+  "name": "Barbell Preacher Curl",
+  "equipment": "BARBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A curl with the upper arms resting on a preacher pad, which keeps the focus on the biceps.",
+  "instructions": [
+   "Sit on a preacher bench with your upper arms resting on the pad and your chest against the support.",
+   "Grasp the barbell with an underhand grip, slightly wider than shoulder-width apart.",
+   "Keeping your upper arms stationary, exhale and curl the barbell up towards your shoulders.",
+   "Pause for a moment at the top, squeezing your biceps.",
+   "Inhale and slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:6406",
+  "name": "Ez Barbell Preacher Curl",
+  "equipment": "EZ_BAR",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Curling an EZ bar over a preacher pad, which keeps your upper arms still so your biceps do the work.",
+  "instructions": [
+   "Sit at a preacher bench with your upper arms resting on the pad.",
+   "Hold an EZ bar with an underhand grip.",
+   "Curl the bar up toward your shoulders.",
+   "Squeeze your biceps at the top.",
+   "Lower slowly until your arms are almost straight and repeat."
+  ]
+ },
+ {
+  "id": "og:0868",
+  "name": "Cable Curl",
+  "equipment": "CABLE",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A standing curl using a cable and an underhand grip. It keeps constant tension on the biceps.",
+  "instructions": [
+   "Stand facing the cable machine with your feet shoulder-width apart.",
+   "Grasp the cable attachment with an underhand grip, palms facing up.",
+   "Keep your elbows close to your sides and your upper arms stationary.",
+   "Exhale and curl the cable attachment towards your shoulders, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the cable attachment back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0166",
+  "name": "Cable Hammer Curl",
+  "equipment": "CABLE",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A hammer-grip curl using a low cable. The neutral grip works the biceps and the forearm muscles together.",
+  "instructions": [
+   "Attach a rope or handle to a low pulley and hold it with palms facing each other.",
+   "Stand tall with your elbows at your sides.",
+   "Curl the handles up toward your shoulders.",
+   "Squeeze at the top.",
+   "Lower slowly until your arms are straight.",
+   "Keep your upper arms still and avoid swinging."
+  ]
+ },
+ {
+  "id": "og:0592",
+  "name": "Lever Preacher Curl",
+  "equipment": "MACHINE",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "With your arms on a preacher pad, you curl the handles up. Isolates the biceps with no swinging.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the leverage machine.",
+   "Place your upper arms on the pad and grip the handles with an underhand grip.",
+   "Keep your back straight and your elbows positioned on the pad.",
+   "Exhale and curl your forearms towards your upper arms, contracting your biceps.",
+   "Pause for a moment at the top of the movement, squeezing your biceps.",
+   "Inhale and slowly lower the handles back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0439",
+  "name": "Dumbbell Zottman Curl",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "You curl up with palms up, rotate the palms down, and lower slowly. It works the biceps on the way up and the forearms on the way down.",
+  "instructions": [
+   "Stand up straight with a dumbbell in each hand, palms facing your body.",
+   "Keep your elbows close to your torso and rotate your palms to face forward.",
+   "Curl the dumbbells up to your shoulders while keeping your upper arms stationary.",
+   "At the top of the movement, rotate your wrists so that your palms are facing away from your body.",
+   "Slowly lower the dumbbells back to the starting position, rotating your palms back to facing your body.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0080",
+  "name": "Barbell Reverse Curl",
+  "equipment": "BARBELL",
+  "primary": [
+   "BICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A curl with an overhand grip. Trains the biceps, brachialis and forearms.",
+  "instructions": [
+   "Stand up straight with your feet shoulder-width apart and hold a barbell with an overhand grip, palms facing down.",
+   "Keep your upper arms stationary and exhale as you curl the barbell upward, contracting your biceps.",
+   "Continue to raise the barbell until your biceps are fully contracted and the barbell is at shoulder level.",
+   "Hold the contracted position for a brief pause as you squeeze your biceps.",
+   "Inhale as you slowly lower the barbell back to the starting position, keeping your upper arms stationary.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0201",
+  "name": "Cable Pushdown",
+  "equipment": "CABLE",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The classic triceps pushdown on a high pulley with a straight bar. Elbows stay at your sides while the forearms drive down.",
+  "instructions": [
+   "Attach a straight bar to a high pulley cable machine.",
+   "Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.",
+   "Grasp the bar with an overhand grip, hands shoulder-width apart.",
+   "Keep your elbows close to your sides and your upper arms stationary.",
+   "Exhale and push the bar down until your elbows are fully extended.",
+   "Pause for a moment, then inhale and slowly return the bar to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0200",
+  "name": "Cable Pushdown (with Rope Attachment)",
+  "equipment": "CABLE",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A triceps pushdown with a rope. Splitting the rope at the bottom gives the triceps a strong squeeze.",
+  "instructions": [
+   "Attach a rope attachment to a high pulley on a cable machine.",
+   "Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.",
+   "Grasp the rope with an overhand grip, palms facing each other.",
+   "Keep your elbows close to your sides and your upper arms stationary throughout the exercise.",
+   "Exhale and push the rope downward by extending your elbows until your arms are fully extended.",
+   "Pause for a moment, then inhale and slowly return to the starting position by allowing your elbows to flex.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0194",
+  "name": "Cable Overhead Triceps Extension (rope Attachment)",
+  "equipment": "CABLE",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Overhead triceps extension with a rope on a high pulley. Extending the arms against the cable loads the triceps through a long range.",
+  "instructions": [
+   "Attach a rope to a cable machine at a high position.",
+   "Stand facing away from the machine with your feet shoulder-width apart.",
+   "Grasp the rope with both hands, palms facing each other, and bring your hands above your head.",
+   "Keep your upper arms close to your head and your elbows pointing forward.",
+   "Slowly lower the rope behind your head by bending your elbows.",
+   "Pause for a moment, then extend your arms back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0061",
+  "name": "Barbell Lying Triceps Extension",
+  "equipment": "BARBELL",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A lying triceps extension with the bar, bending only at the elbows. A staple triceps exercise.",
+  "instructions": [
+   "Lie flat on a bench with your feet flat on the ground and your head at the end of the bench.",
+   "Hold the barbell with an overhand grip, hands shoulder-width apart, and extend your arms straight up over your chest.",
+   "Keeping your upper arms stationary, slowly lower the barbell towards your forehead by bending your elbows.",
+   "Pause for a moment at the bottom, then extend your arms back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5873",
+  "name": "Ez Barbell Lying Triceps Extension",
+  "equipment": "EZ_BAR",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lie on a bench and lower an EZ bar toward your forehead, then press back up. It builds the triceps with minimal wrist strain.",
+  "instructions": [
+   "Lie on a bench holding an EZ bar above your chest.",
+   "Keep your upper arms vertical.",
+   "Bend your elbows to lower the bar toward your forehead.",
+   "Extend your arms back to the start.",
+   "Keep your elbows from flaring."
+  ]
+ },
+ {
+  "id": "og:0351",
+  "name": "Dumbbell Lying Triceps Extension",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lying on a bench, you bend and straighten the elbows to lower dumbbells toward your forehead and press back up. A classic triceps builder.",
+  "instructions": [
+   "Lie flat on a bench with a dumbbell in each hand, palms facing each other.",
+   "Extend your arms straight up over your chest, keeping your elbows close to your body.",
+   "Lower the dumbbells down towards your forehead, bending your elbows.",
+   "Pause for a moment, then extend your arms back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:2188",
+  "name": "Dumbbell Seated Triceps Extension",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A seated overhead extension with one dumbbell held in both hands. Builds the back of the upper arms.",
+  "instructions": [
+   "Sit on a bench with your back straight and feet flat on the ground.",
+   "Hold a dumbbell with both hands and extend your arms straight up overhead.",
+   "Bend your elbows and lower the dumbbell behind your head, keeping your upper arms close to your ears.",
+   "Pause for a moment, then straighten your arms and return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0333",
+  "name": "Dumbbell Kickback",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A dumbbell kickback done in a hinged position. You extend the arms back to isolate the triceps.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and hold a dumbbell in each hand.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Bring your upper arms close to your sides, with your elbows bent at a 90-degree angle.",
+   "Extend your arms straight back, squeezing your triceps at the top of the movement.",
+   "Pause for a moment, then slowly lower the dumbbells back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1399",
+  "name": "Bench Dip On Floor",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "CHEST",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "With your hands on a bench behind you and your feet on the floor, you bend and straighten your elbows. It builds the triceps, chest and shoulders.",
+  "instructions": [
+   "Sit on the edge of a bench or chair with your hands gripping the edge, fingers pointing forward.",
+   "Slide your butt off the bench, supporting your weight with your hands.",
+   "Lower your body by bending your elbows until your upper arms are parallel to the floor.",
+   "Push yourself back up to the starting position by straightening your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0814",
+  "name": "Triceps Dip",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "CHEST",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A triceps dip using the edge of a bench or chair, lowering the body and pressing back up. It builds the triceps.",
+  "instructions": [
+   "Sit on the edge of a bench or chair with your hands gripping the edge, fingers pointing forward.",
+   "Slide your butt off the bench, supporting your weight with your hands.",
+   "Bend your elbows and lower your body towards the ground, keeping your back close to the bench.",
+   "Pause for a moment at the bottom, then push yourself back up to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0607",
+  "name": "Lever Triceps Extension",
+  "equipment": "MACHINE",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated on a machine, you press the handles down by extending your elbows. Isolates the triceps.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the machine with your back against the pad.",
+   "Grasp the handles with an overhand grip and fully extend your arms in front of you.",
+   "Keeping your upper arms stationary, slowly lower the handles towards your forehead by bending your elbows.",
+   "Pause for a moment at the bottom, then push the handles back up to the starting position by extending your arms.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0126",
+  "name": "Barbell Wrist Curl",
+  "equipment": "BARBELL",
+  "primary": [
+   "FOREARMS"
+  ],
+  "secondary": [
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A seated wrist curl with palms up. Builds the forearm flexors.",
+  "instructions": [
+   "Sit on a bench with your feet flat on the ground and your forearms resting on your thighs, holding a barbell with an underhand grip.",
+   "Allow the barbell to roll down to your fingertips, keeping your wrists straight.",
+   "Slowly curl the barbell up towards your forearms by flexing your wrists.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0082",
+  "name": "Barbell Reverse Wrist Curl",
+  "equipment": "BARBELL",
+  "primary": [
+   "FOREARMS"
+  ],
+  "secondary": [
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A wrist curl with an overhand grip, which trains the extensors on the top of the forearm.",
+  "instructions": [
+   "Sit on a bench with your feet flat on the ground and hold a barbell with an overhand grip, palms facing down.",
+   "Rest your forearms on your thighs, allowing your wrists to hang off the edge.",
+   "Slowly curl your wrists upward, bringing the barbell towards your body.",
+   "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0369",
+  "name": "Dumbbell Over Bench Wrist Curl",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "FOREARMS"
+  ],
+  "secondary": [
+   "BICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Forearms rest over a bench with palms up, and you curl the dumbbells with your wrists. A direct move for forearm size and grip.",
+  "instructions": [
+   "Sit on a bench with your forearms resting on the bench and your palms facing up, holding a dumbbell in each hand.",
+   "Allow your wrists to hang over the edge of the bench.",
+   "Slowly curl your wrists upward, squeezing your forearms at the top of the movement.",
+   "Pause for a moment, then slowly lower your wrists back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:2133",
+  "name": "Farmers Walk",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "FOREARMS"
+  ],
+  "secondary": [
+   "QUADS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "DISTANCE",
+  "feeds": "STRENGTH",
+  "description": "A loaded carry holding a dumbbell in each hand while walking tall. Builds grip, core and total-body strength.",
+  "instructions": [
+   "Stand up straight with a dumbbell in each hand, palms facing your sides.",
+   "Keep your back straight and your shoulders back.",
+   "Take small, controlled steps forward, maintaining an upright posture.",
+   "Continue walking for the desired distance or time.",
+   "To finish, stop walking and carefully lower the dumbbells to your sides."
+  ]
+ },
+ {
+  "id": "og:0043",
+  "name": "Barbell Full Squat",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A deep back squat with the bar across the upper back. Builds the quads, glutes and overall leg strength.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Hold the barbell across your upper back, resting it on your traps or rear delts.",
+   "Engage your core and keep your chest up as you begin to lower your body down.",
+   "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.",
+   "Lower yourself until your thighs are parallel to the ground or slightly below.",
+   "Keep your knees in line with your toes and your weight in your heels.",
+   "Drive through your heels to stand back up, extending your hips and knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0042",
+  "name": "Barbell Front Squat",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The barbell front squat with the bar resting on the front of the shoulders. Heavy on the quads and core.",
+  "instructions": [
+   "Start by standing with your feet shoulder-width apart, toes slightly turned out.",
+   "Hold the barbell in front of your shoulders, resting it on your collarbone and shoulders.",
+   "Engage your core and keep your chest up as you lower your body down into a squat position, pushing your hips back and bending your knees.",
+   "Lower until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1436",
+  "name": "Barbell High Bar Squat",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "The classic back squat with the bar sitting high on the traps and a more upright torso. It is a staple for quad and glute strength.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Place the barbell on your upper back, resting it on your traps.",
+   "Engage your core and keep your chest up as you begin to squat down, pushing your hips back and bending your knees.",
+   "Lower yourself until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Drive through your heels to stand back up, extending your hips and knees.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1435",
+  "name": "Barbell Low Bar Squat",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A squat with the bar resting low across the rear delts, which leans you forward a bit more. It loads the glutes, hamstrings and lower back heavily.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and the barbell resting on your upper back.",
+   "Keeping your chest up and core engaged, slowly lower your body by bending your knees and pushing your hips back.",
+   "Continue lowering until your thighs are parallel to the ground or slightly below.",
+   "Pause for a moment, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:4962",
+  "name": "Barbell Box Squat",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A squat to a box behind you. It trains the hips and legs while teaching depth control.",
+  "instructions": [
+   "Place a box behind you and a barbell on your upper back.",
+   "Push your hips back and sit onto the box.",
+   "Pause briefly without relaxing.",
+   "Drive through your feet to stand.",
+   "Keep your chest up.",
+   "Keep your knees tracking over your toes."
+  ]
+ },
+ {
+  "id": "og:5701",
+  "name": "Barbell Pin Squat",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "ABS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A squat that starts each rep from a dead stop on safety pins. It removes the bounce and builds strength out of the bottom.",
+  "instructions": [
+   "Set the safety pins at the depth you want and place the bar on them.",
+   "Duck under the bar and lift it onto your upper back.",
+   "Squat down until the bar rests on the pins.",
+   "Pause briefly while staying tight.",
+   "Drive up through your whole foot to stand."
+  ]
+ },
+ {
+  "id": "og:1760",
+  "name": "Dumbbell Goblet Squat",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A squat holding one dumbbell at your chest. Trains the quads and glutes while keeping your torso upright.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell vertically against your chest with both hands.",
+   "Keeping your chest up and core engaged, lower your body down into a squat position by pushing your hips back and bending your knees.",
+   "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0534",
+  "name": "Kettlebell Goblet Squat",
+  "equipment": "KETTLEBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Hold a kettlebell close to your chest and squat down between your hips. A friendly squat variation for legs, glutes and core.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell close to your chest with both hands.",
+   "Keeping your chest up and core engaged, lower your body down into a squat position by bending at the knees and hips.",
+   "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
+   "Pause for a moment at the bottom, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0770",
+  "name": "Smith Squat",
+  "equipment": "SMITH",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A back squat with the bar guided by the smith machine. It builds the thighs and glutes with extra stability.",
+  "instructions": [
+   "Set up the smith machine with the barbell at an appropriate height for your squat.",
+   "Stand with your feet shoulder-width apart, toes slightly turned out.",
+   "Position yourself under the barbell, resting it on your upper traps and shoulders.",
+   "Grip the barbell with a wide grip, slightly wider than shoulder-width apart.",
+   "Engage your core and unrack the barbell, stepping back to clear the rack.",
+   "Keeping your chest up and back straight, initiate the squat by bending at the hips and knees.",
+   "Lower your body until your thighs are parallel to the ground or slightly below.",
+   "Pause for a moment at the bottom, then drive through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5516",
+  "name": "Lever Hack Squat",
+  "equipment": "MACHINE",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "ADDUCTORS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Plate-loaded hack squat machine that lets you load the quads and glutes with back support.",
+  "instructions": [
+   "Set your shoulders under the pads and feet shoulder width on the platform.",
+   "Release the safety handles.",
+   "Lower until your thighs are at least parallel to the platform.",
+   "Press through your whole foot to stand.",
+   "Do not lock your knees hard at the top."
+  ]
+ },
+ {
+  "id": "og:2224",
+  "name": "Sled 45 Degrees Leg Press",
+  "equipment": "MACHINE",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "ADDUCTORS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "A leg press on a 45 degree sled that loads the thighs and hips while your back stays supported.",
+  "instructions": [
+   "Sit in the seat with your back and head flat against the pad.",
+   "Place your feet shoulder-width apart in the middle of the platform.",
+   "Release the safety handles and lower the sled until your knees are bent to about 90 degrees.",
+   "Keep your lower back pressed into the pad as you descend.",
+   "Push through your whole foot to extend your legs without locking your knees.",
+   "Lower under control and repeat."
+  ]
+ },
+ {
+  "id": "og:0585",
+  "name": "Lever Leg Extension",
+  "equipment": "MACHINE",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated on a machine, you straighten your legs against a pad. A simple quad builder.",
+  "instructions": [
+   "Adjust the seat height and backrest of the machine to fit your body.",
+   "Sit on the machine with your back against the backrest and your feet on the footpad.",
+   "Grasp the handles or sidebars for stability.",
+   "Extend your legs forward by straightening your knees, lifting the weight.",
+   "Pause for a moment at the top, then slowly lower the weight back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0586",
+  "name": "Lever Lying Leg Curl",
+  "equipment": "MACHINE",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lying face down on a machine, you curl your heels toward your glutes. Isolates the hamstrings.",
+  "instructions": [
+   "Adjust the machine to fit your body and select the desired weight.",
+   "Lie face down on the machine with your legs straight and your heels against the padded lever.",
+   "Grasp the handles or the sides of the machine for stability.",
+   "Keeping your upper body stationary, exhale and curl your legs up as far as possible without lifting your hips off the pad.",
+   "Hold the contracted position for a brief pause as you squeeze your hamstrings.",
+   "Inhale and slowly lower the lever back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0599",
+  "name": "Lever Seated Leg Curl",
+  "equipment": "MACHINE",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated on a machine, you curl your lower legs back and down against a pad. Isolates the hamstrings.",
+  "instructions": [
+   "Adjust the machine to fit your body and sit on it with your back against the backrest.",
+   "Place your lower legs under the padded lever, just above your ankles.",
+   "Grasp the handles on the sides of the machine for support.",
+   "Keeping your upper legs stationary, exhale and curl your legs up as far as possible.",
+   "Hold the contracted position for a brief pause as you squeeze your hamstrings.",
+   "Inhale and slowly lower the lever back to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0054",
+  "name": "Barbell Lunge",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A walking-style lunge with the bar on the upper back. Works the glutes and quads, one leg at a time.",
+  "instructions": [
+   "Start by standing with your feet shoulder-width apart and a barbell resting on your upper back.",
+   "Take a step forward with your right foot, keeping your torso upright.",
+   "Lower your body by bending your right knee until your thigh is parallel to the ground.",
+   "Push through your right heel to return to the starting position.",
+   "Repeat with your left leg, alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0336",
+  "name": "Dumbbell Lunge",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A dumbbell lunge stepping forward with each leg in turn. It trains the glutes, quads and hamstrings.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand.",
+   "Take a step forward with your right foot, lowering your body into a lunge position.",
+   "Keep your back straight and your chest up as you lower your body.",
+   "Push through your right heel to return to the starting position.",
+   "Repeat with your left leg.",
+   "Alternate legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:4295",
+  "name": "Dumbbell Walking Lunge",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lunging forward step after step with a dumbbell in each hand. It builds leg and glute strength and balance.",
+  "instructions": [
+   "Stand tall holding a dumbbell in each hand at your sides.",
+   "Step forward with one leg and lower until both knees are about 90 degrees.",
+   "Keep your torso upright and your front knee over your ankle.",
+   "Push through the front foot and bring the back leg forward into the next step.",
+   "Alternate legs for the desired number of steps."
+  ]
+ },
+ {
+  "id": "og:7326",
+  "name": "Dumbbell Reverse Lunge From Deficit",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Reverse lunge with the front foot raised for a deeper range, hitting the glutes and quads.",
+  "instructions": [
+   "Stand with your front foot on a low platform, holding dumbbells at your sides.",
+   "Step one foot back and lower until the back knee nearly touches the floor.",
+   "Keep your torso upright and front knee steady.",
+   "Push through the front heel to return.",
+   "Finish reps and switch legs."
+  ]
+ },
+ {
+  "id": "og:2290",
+  "name": "Dumbbell Bulgarian Split Squat",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "ADDUCTORS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A single-leg squat with the back foot raised, building leg strength and balance.",
+  "instructions": [
+   "Stand a stride length in front of a bench holding a dumbbell in each hand.",
+   "Rest the top of your back foot on the bench.",
+   "Lower straight down until your front thigh is about parallel to the floor.",
+   "Keep your torso upright and your front knee tracking over your toes.",
+   "Drive through your front heel to stand back up.",
+   "Finish all reps, then switch legs."
+  ]
+ },
+ {
+  "id": "og:7552",
+  "name": "Barbell Zercher Bulgarian Split Squat",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "ABS",
+   "HAMSTRINGS",
+   "UPPER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Rear-foot elevated split squat with the barbell in your elbow crooks.",
+  "instructions": [
+   "Rest the barbell in the crooks of your elbows.",
+   "Put your rear foot on a bench.",
+   "Lower your back knee toward the floor.",
+   "Keep your chest up.",
+   "Drive up and switch legs."
+  ]
+ },
+ {
+  "id": "og:0431",
+  "name": "Dumbbell Step-up",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Holding dumbbells, you step up onto a bench or box and step down. It builds the glutes and thighs, one leg at a time.",
+  "instructions": [
+   "Stand in front of a bench or step with a dumbbell in each hand, palms facing your body.",
+   "Place your right foot on the bench or step, ensuring your entire foot is in contact with the surface.",
+   "Push through your right heel and lift your body up onto the bench or step, straightening your right leg.",
+   "Bring your left foot up onto the bench or step, standing fully upright.",
+   "Step back down with your left foot, followed by your right foot, returning to the starting position.",
+   "Repeat for the desired number of repetitions, then switch legs."
+  ]
+ },
+ {
+  "id": "og:0114",
+  "name": "Barbell Step-up",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Step up onto a box with the bar on your back. Works the glutes and quads, one leg at a time.",
+  "instructions": [
+   "Stand in front of a bench or step with a barbell resting on your upper back.",
+   "Place one foot on the bench or step, ensuring your entire foot is in contact with the surface.",
+   "Push through your heel and step up onto the bench or step, fully extending your hip and knee.",
+   "Pause briefly at the top, then lower yourself back down to the starting position.",
+   "Repeat with the opposite leg.",
+   "Continue alternating legs for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1459",
+  "name": "Dumbbell Romanian Deadlift",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A hip hinge with dumbbells that lowers them down the legs while your back stays flat. It trains the hamstrings and glutes.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.",
+   "Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing your knees to bend slightly.",
+   "Lower the dumbbells until you feel a stretch in your hamstrings, then push through your heels and engage your glutes to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0432",
+  "name": "Dumbbell Stiff Leg Deadlift",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "With soft knees, you lower dumbbells down your legs and stand back up. It trains the hamstrings, glutes and lower back.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand with an overhand grip.",
+   "Keeping your back straight and your core engaged, hinge at the hips and lower the dumbbells towards the ground, allowing a slight bend in your knees.",
+   "Lower the dumbbells until you feel a stretch in your hamstrings, then squeeze your glutes and push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1757",
+  "name": "Dumbbell Single Leg Deadlift",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A one-leg hip hinge holding a dumbbell. Works the glutes and hamstrings and improves balance.",
+  "instructions": [
+   "Stand with your feet hip-width apart, holding a dumbbell in your right hand.",
+   "Shift your weight onto your left leg and lift your right foot slightly off the ground.",
+   "Keeping your back straight, hinge forward at the hips and lower the dumbbell towards the ground.",
+   "At the same time, extend your right leg straight behind you, maintaining a slight bend in your left knee.",
+   "Lower the dumbbell until your torso and right leg are parallel to the ground.",
+   "Pause for a moment, then engage your glutes and hamstrings to return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "og:1060",
+  "name": "Barbell Hip Thrust",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "QUADS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A bench-supported bridge with a barbell across your hips. It is a go-to move for building strong glutes.",
+  "instructions": [
+   "Sit on the floor with your upper back against a bench and a padded barbell over your hips.",
+   "Plant your feet hip-width apart and drive through your heels.",
+   "Lift your hips until your torso is level with the floor.",
+   "Squeeze your glutes at the top and keep your chin tucked.",
+   "Lower your hips under control.",
+   "Repeat without arching your lower back."
+  ]
+ },
+ {
+  "id": "og:3561",
+  "name": "Glute Bridge March",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "QUADS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A glute bridge held at the top while you alternate marching the knees. It trains the glutes and core stability.",
+  "instructions": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Engage your glutes and lift your hips off the ground, forming a straight line from your knees to your shoulders.",
+   "While keeping your hips lifted, lift one foot off the ground and bring your knee towards your chest.",
+   "Lower your foot back to the ground and repeat the movement with the other leg.",
+   "Continue alternating legs in a marching motion while maintaining the bridge position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1409",
+  "name": "Barbell Glute Bridge",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Lie on your back with a barbell across your hips and lift your hips high. It builds the glutes and the back of the thighs.",
+  "instructions": [
+   "Start by lying flat on your back on the ground with your knees bent and feet flat on the floor.",
+   "Place a barbell across your hips, holding it securely with both hands.",
+   "Engage your glutes and core muscles, then lift your hips off the ground until your body forms a straight line from your knees to your shoulders.",
+   "Pause for a moment at the top, squeezing your glutes.",
+   "Slowly lower your hips back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:4291",
+  "name": "Dumbbell Single Leg Glute Bridge",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "ABS",
+   "LOWER_BACK"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A one-legged hip bridge with a dumbbell resting on your hips. It hits the glutes hard and challenges hip stability.",
+  "instructions": [
+   "Lie on your back with one knee bent, foot flat, and the other leg extended or raised.",
+   "Rest a dumbbell across your hips and hold it steady.",
+   "Drive through the planted heel and lift your hips until your body forms a straight line.",
+   "Squeeze your glute at the top for a second.",
+   "Lower with control and repeat, then switch legs."
+  ]
+ },
+ {
+  "id": "og:1206",
+  "name": "Cable Pull Through",
+  "equipment": "CABLE",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "LOWER_BACK",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A hip hinge facing away from a low cable. It builds the glutes and hamstrings and teaches a good hinge.",
+  "instructions": [
+   "Attach a rope to a low pulley and face away from the stack, holding the rope between your legs.",
+   "Step forward until the cable is taut and bend your knees slightly.",
+   "Push your hips back, letting the rope travel behind you.",
+   "Drive your hips forward and squeeze your glutes to stand tall.",
+   "Keep your back flat throughout."
+  ]
+ },
+ {
+  "id": "og:0860",
+  "name": "Cable Kickback",
+  "equipment": "CABLE",
+  "primary": [
+   "TRICEPS"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A cable triceps kickback, hinging forward and extending the forearm back. It isolates the triceps.",
+  "instructions": [
+   "Stand facing a cable machine with your feet shoulder-width apart.",
+   "Hold the cable handle with your right hand and step back to create tension in the cable.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight.",
+   "Keep your upper arm close to your body and your elbow bent at a 90-degree angle.",
+   "Extend your forearm backward, straightening your arm fully.",
+   "Pause for a moment, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions, then switch sides."
+  ]
+ },
+ {
+  "id": "og:0597",
+  "name": "Lever Seated Hip Abduction",
+  "equipment": "MACHINE",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated on a machine, you push your knees apart against pads. Works the outer hips and glutes.",
+  "instructions": [
+   "Adjust the seat height so that your knees are at a 90-degree angle.",
+   "Sit on the machine with your back against the backrest and your feet on the footrests.",
+   "Place your hands on the side handles for stability.",
+   "Engage your abductors and slowly push your legs apart, away from the midline of your body.",
+   "Pause for a moment at the end of the movement, then slowly bring your legs back together to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0598",
+  "name": "Lever Seated Hip Adduction",
+  "equipment": "MACHINE",
+  "primary": [
+   "ADDUCTORS"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "GLUTES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated on a machine, you squeeze your knees together against pads. Trains the inner thighs.",
+  "instructions": [
+   "Adjust the seat height and position yourself on the machine with your back against the backrest.",
+   "Place your feet on the footrests and grasp the handles for stability.",
+   "Engage your adductor muscles and slowly bring your legs together, squeezing your inner thighs.",
+   "Pause for a moment at the peak contraction, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:7746",
+  "name": "Nordic Hamstring Curl",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "Kneel with your feet anchored and lower your body forward slowly. It is a demanding hamstring strengthener.",
+  "instructions": [
+   "Kneel on a pad with your ankles held down firmly.",
+   "Keep your body straight from knees to head.",
+   "Lower forward as slowly as you can.",
+   "Catch yourself with your hands at the bottom.",
+   "Push back up and repeat."
+  ]
+ },
+ {
+  "id": "og:0605",
+  "name": "Lever Standing Calf Raise",
+  "equipment": "MACHINE",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Standing with pads on your shoulders, you rise onto your toes and lower back down. Isolates the calves.",
+  "instructions": [
+   "Adjust the machine to your height and stand with your feet shoulder-width apart.",
+   "Place your shoulders under the pads and hold onto the handles for stability.",
+   "Raise your heels as high as possible by extending your ankles.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0594",
+  "name": "Lever Seated Calf Raise",
+  "equipment": "MACHINE",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Seated on a machine, you press through the balls of your feet to raise your heels. Isolates the calves, especially the soleus.",
+  "instructions": [
+   "Adjust the seat height so that your knees are slightly bent and your feet are flat on the footplate.",
+   "Place your toes on the footplate with your heels hanging off the edge.",
+   "Grasp the handles or the sides of the seat for stability.",
+   "Push through the balls of your feet to raise your heels as high as possible.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1372",
+  "name": "Barbell Standing Calf Raise",
+  "equipment": "BARBELL",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "GLUTES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Stand with a barbell on your upper back and rise onto your toes. It builds the calves and ankle strength.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and place a barbell across your upper back.",
+   "Raise your heels off the ground as high as possible, using only your toes.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0417",
+  "name": "Dumbbell Standing Calf Raise",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "Holding dumbbells, you rise onto your toes and lower slowly. It builds the calf muscles.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in each hand.",
+   "Raise your heels off the ground as high as possible, using your calves.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1373",
+  "name": "Bodyweight Standing Calf Raise",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A standing calf raise using just your body weight. It strengthens the calves and ankles and needs no equipment.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, toes pointing forward.",
+   "Place your hands on a wall or stable surface for balance.",
+   "Slowly raise your heels off the ground, lifting your body weight onto the balls of your feet.",
+   "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1391",
+  "name": "Sled Calf Press On Leg Press",
+  "equipment": "MACHINE",
+  "primary": [
+   "CALVES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "QUADS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "A calf press done on a leg press sled using only your toes. It builds the calves under a supported load.",
+  "instructions": [
+   "Adjust the seat of the leg press machine so that your knees are slightly bent when your feet are on the sled.",
+   "Place your feet shoulder-width apart on the sled, with your toes pointing forward.",
+   "Release the safety handles and push the sled away from you by extending your knees and ankles.",
+   "Pause for a moment at the top of the movement, then slowly lower the sled back down by bending your knees and ankles.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:10168",
+  "name": "Bodyweight Box Squat",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A squat that lightly touches a box behind you to teach depth, hip hinge and control.",
+  "instructions": [
+   "Place a box behind you and stand with feet a bit wider than shoulders.",
+   "Push your hips back and bend your knees to lower toward the box.",
+   "Lightly touch the box without dropping onto it.",
+   "Drive through your heels to stand back up.",
+   "Keep your chest up and knees tracking over your toes."
+  ]
+ },
+ {
+  "id": "og:2984",
+  "name": "Pistol Squat To Box",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "ABS",
+   "ADDUCTORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A single-leg squat down to a box. The box gives you a target for depth as you build strength.",
+  "instructions": [
+   "Stand in front of a box with one leg extended forward.",
+   "Brace your core and reach your arms forward for balance.",
+   "Sit back and down slowly on the standing leg until you touch the box.",
+   "Drive through your heel to stand.",
+   "Finish the reps, then switch legs."
+  ]
+ },
+ {
+  "id": "og:0514",
+  "name": "Jump Squat",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "A bodyweight squat finished with an explosive jump. It builds leg power and conditioning.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart.",
+   "Lower your body into a squat position by bending your knees and pushing your hips back.",
+   "Jump explosively off the ground, extending your hips, knees, and ankles.",
+   "While in mid-air, quickly bring your arms forward for balance.",
+   "Land softly on the balls of your feet and immediately go into the next repetition.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1489",
+  "name": "Sissy Squat",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "CALVES",
+   "GLUTES"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A squat where your knees travel far forward as you lean back. It isolates the quads with only your body weight.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and your toes pointing slightly outward.",
+   "Hold onto a stable object for balance if needed.",
+   "Slowly lower your body by bending your knees and leaning back, keeping your torso upright.",
+   "Continue lowering until your thighs are parallel to the ground or as far as you can comfortably go.",
+   "Pause for a moment, then push through your heels to return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0734",
+  "name": "Sit (wall)",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "TIME",
+  "feeds": "STRENGTH",
+  "description": "The wall sit, a hold that builds endurance in the thighs without any equipment.",
+  "instructions": [
+   "Stand with your back against a wall and walk your feet forward.",
+   "Slide down until your knees are bent to about 90 degrees.",
+   "Keep your back flat against the wall and your weight on your heels.",
+   "Hold the position while breathing steadily.",
+   "Hold for 20-60 seconds, then slide back up the wall to finish."
+  ]
+ },
+ {
+  "id": "og:0274",
+  "name": "Crunch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "A basic floor crunch. You curl the shoulders off the ground to work the upper abs.",
+  "instructions": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engage your abs and lift your shoulders off the ground, curling forward towards your knees.",
+   "Pause for a moment at the top, then slowly lower your shoulders back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0175",
+  "name": "Cable Kneeling Crunch",
+  "equipment": "CABLE",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "OBLIQUES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "SENSE",
+  "description": "Kneeling cable crunch with a rope behind the head. Crunching down against the pulley loads the abs with steady tension.",
+  "instructions": [
+   "Attach a rope handle to a high pulley and kneel down facing away from the machine.",
+   "Hold the rope handle with both hands and place it behind your head, keeping your elbows out to the sides.",
+   "Keeping your hips stationary, flex your waist and crunch your torso down towards your thighs.",
+   "Pause for a moment at the bottom, then slowly return to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0277",
+  "name": "Decline Crunch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "A crunch performed on a decline bench with the feet secured. The slope adds resistance for the abs.",
+  "instructions": [
+   "Lie on a decline bench with your feet secured and your knees bent at a 90-degree angle.",
+   "Place your hands behind your head or across your chest.",
+   "Engage your abs and lift your upper body towards your knees, curling your torso.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0735",
+  "name": "Sit-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "You lie on your back and curl your torso up toward your knees. Works the abs and hip flexors.",
+  "instructions": [
+   "Lie flat on your back with your knees bent and feet flat on the ground.",
+   "Place your hands behind your head with your elbows pointing outwards.",
+   "Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.",
+   "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0472",
+  "name": "Hanging Leg Raise",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "Hanging from a bar, you raise your legs in front of you. It works the lower abs and hip flexors.",
+  "instructions": [
+   "Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+   "Engage your core and lift your legs up in front of you, keeping them straight.",
+   "Continue lifting until your legs are parallel to the ground or as high as you can comfortably go.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:9819",
+  "name": "Hanging Knee Raise",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "FOREARMS",
+   "UPPER_BACK"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "From a hang, you bring your knees up toward your chest to work the lower abs.",
+  "instructions": [
+   "Hang from a pull-up bar with arms straight.",
+   "Brace your abs and avoid swinging.",
+   "Raise your knees toward your chest.",
+   "Tilt your pelvis up at the top.",
+   "Lower slowly and repeat."
+  ]
+ },
+ {
+  "id": "og:0620",
+  "name": "Lying Leg Raise Flat Bench",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "Lying on a flat bench, you raise and lower straight legs. Works the lower abs and hip flexors.",
+  "instructions": [
+   "Lie flat on a flat bench with your back pressed against it.",
+   "Place your hands under your glutes for support.",
+   "Keep your legs straight and together, and lift them up towards the ceiling.",
+   "Pause for a moment at the top, then slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5107",
+  "name": "Captains Chair Leg Raise",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "FOREARMS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "Raise your legs while supported by the arm pads of a captain's chair. It is a classic lower-ab exercise.",
+  "instructions": [
+   "Rest your forearms on the pads and press your back against the support.",
+   "Let your legs hang straight down.",
+   "Raise your knees or straight legs to hip height or higher.",
+   "Pause briefly at the top.",
+   "Lower your legs slowly without swinging."
+  ]
+ },
+ {
+  "id": "og:0857",
+  "name": "Ab Wheel Rollout",
+  "equipment": "OTHER",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "LOWER_BACK"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "An ab wheel rollout from the knees, rolling forward and back with control. It builds a strong core and abs.",
+  "instructions": [
+   "Kneel on the floor and place the wheel roller in front of you.",
+   "Place your hands on the handles of the wheel roller and extend your arms straight out in front of you.",
+   "Engage your core muscles and slowly roll the wheel forward, keeping your back straight and your abs tight.",
+   "Continue rolling forward until your body is fully extended and your arms are overhead.",
+   "Pause for a moment, then slowly roll the wheel back towards your knees, maintaining control and keeping your abs engaged.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0796",
+  "name": "Standing Ab Wheel Rollout",
+  "equipment": "OTHER",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "LOWER_BACK",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "A standing ab wheel rollout, rolling the wheel out in front while hinging at the waist. It is a tough core exercise for the abs.",
+  "instructions": [
+   "Start by standing tall with your feet shoulder-width apart and the wheel roller in front of you.",
+   "Bend at your waist and slowly roll the wheel forward, keeping your back straight and your core engaged.",
+   "Continue rolling forward until you feel a stretch in your abs and your body is extended as far as possible.",
+   "Pause for a moment, then slowly roll the wheel back towards your body, returning to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:0463",
+  "name": "Front Plank",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "GLUTES"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "The classic forearm plank. Holding a straight line from head to heels builds core endurance and stability.",
+  "instructions": [
+   "Lie face down and prop yourself on your forearms, elbows under your shoulders.",
+   "Lift your hips and knees off the floor, resting on your toes.",
+   "Keep your body in a straight line from head to heels.",
+   "Squeeze your abs and glutes.",
+   "Hold for 20-60 seconds while breathing steadily.",
+   "Don't let your hips sag or pike up."
+  ]
+ },
+ {
+  "id": "og:0715",
+  "name": "Side Plank",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "OBLIQUES"
+  ],
+  "secondary": [
+   "ABS",
+   "GLUTES",
+   "DELTOIDS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A sideways plank balanced on one forearm. It builds strength in the obliques and the muscles that stabilise your trunk.",
+  "instructions": [
+   "Lie on your side with your elbow under your shoulder and legs stacked.",
+   "Lift your hips so your body forms a straight line from head to feet.",
+   "Keep your hips high and your neck neutral.",
+   "Hold for 20-45 seconds.",
+   "Lower with control and switch sides.",
+   "Don't let your hips drop or roll forward."
+  ]
+ },
+ {
+  "id": "og:0276",
+  "name": "Dead Bug",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "LOWER_BACK"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "A core drill where you extend opposite arm and leg while keeping the lower back pressed to the floor. It builds stability in the abs.",
+  "instructions": [
+   "Lie flat on your back with your arms extended towards the ceiling.",
+   "Bend your knees and lift your legs off the ground, creating a 90-degree angle at your hips and knees.",
+   "Engage your core and lower back to press your lower back into the ground.",
+   "Slowly lower your right arm and left leg towards the ground, keeping them straight and hovering just above the floor.",
+   "Pause for a moment, then return to the starting position.",
+   "Repeat the movement with your left arm and right leg.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1241",
+  "name": "Bird Dog",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "GLUTES",
+   "ABS",
+   "DELTOIDS",
+   "HAMSTRINGS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "From hands and knees, you extend opposite arm and leg. It builds core control and back stability.",
+  "instructions": [
+   "Start on all fours with hands under your shoulders and knees under your hips.",
+   "Extend your right arm forward and left leg back.",
+   "Keep your hips level and your back flat.",
+   "Hold for a moment, then return.",
+   "Repeat on the other side and alternate."
+  ]
+ },
+ {
+  "id": "og:0687",
+  "name": "Russian Twist",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "OBLIQUES"
+  ],
+  "secondary": [
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "Seated and leaning back, you rotate your torso from side to side. Works the obliques and abs.",
+  "instructions": [
+   "Sit on the ground with your knees bent and feet flat on the floor.",
+   "Lean back slightly while keeping your back straight and your core engaged.",
+   "Hold your hands together in front of your chest or hold a weight if desired.",
+   "Lift your feet off the ground, balancing on your sit bones.",
+   "Twist your torso to the right, bringing your hands or weight towards the right side of your body.",
+   "Pause for a moment, then twist your torso to the left, bringing your hands or weight towards the left side of your body.",
+   "Continue alternating sides for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1202",
+  "name": "Cable Horizontal Pallof Press",
+  "equipment": "CABLE",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "OBLIQUES",
+   "DELTOIDS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "Pressing a cable straight out from your chest while resisting the pull to rotate. It trains anti-rotation core strength.",
+  "instructions": [
+   "Set a cable at chest height and stand sideways to the stack.",
+   "Hold the handle at your chest with both hands and brace your core.",
+   "Press the handle straight out until your arms are extended.",
+   "Hold for a second without letting your torso twist.",
+   "Bring it back to your chest and finish the set, then switch sides."
+  ]
+ },
+ {
+  "id": "og:11251",
+  "name": "Cable Woodchop",
+  "equipment": "CABLE",
+  "primary": [
+   "OBLIQUES"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "SENSE",
+  "description": "A kneeling cable chop that works your obliques and core with a diagonal pull.",
+  "instructions": [
+   "Set the cable high, kneel side-on to it and hold the handle with both hands.",
+   "Keep your hips square and your core tight.",
+   "Pull the handle diagonally across your body down toward the opposite hip.",
+   "Rotate through your torso, not your arms.",
+   "Return slowly, finish your reps, then switch sides."
+  ]
+ },
+ {
+  "id": "og:0630",
+  "name": "Mountain Climber",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS",
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "From a high plank, you drive your knees toward your chest one after another. Works the core, shoulders and gets your heart rate up.",
+  "instructions": [
+   "Start in a high plank position with your hands directly under your shoulders and your body in a straight line.",
+   "Engage your core and bring your right knee towards your chest, then quickly switch and bring your left knee towards your chest.",
+   "Continue alternating legs in a running motion, keeping your hips low and your core engaged.",
+   "Maintain a steady pace and breathe evenly throughout the exercise.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1014",
+  "name": "Band V-up",
+  "equipment": "BAND",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "A V-up with a band, lifting legs and torso together. It trains the abs and hip flexors.",
+  "instructions": [
+   "Lie flat on your back with your legs straight and your arms extended overhead, holding the band.",
+   "Engaging your abs, lift your legs and upper body off the ground simultaneously, reaching your hands towards your toes.",
+   "Pause for a moment at the top, then slowly lower your legs and upper body back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1246",
+  "name": "Hollow Hold",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A gymnastics-style hold with your shoulders and legs lifted. It builds deep core strength.",
+  "instructions": [
+   "Lie on your back with your arms overhead and legs straight.",
+   "Press your lower back into the floor.",
+   "Lift your shoulders and legs a few inches off the ground.",
+   "Hold the shape and breathe steadily.",
+   "Hold for 20-30 seconds, then rest."
+  ]
+ },
+ {
+  "id": "og:6211",
+  "name": "Bicycle Crunch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "OBLIQUES",
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "A pedalling crunch where you bring each elbow toward the opposite knee. It works the abs and obliques.",
+  "instructions": [
+   "Lie on your back with your hands by your head.",
+   "Lift your shoulders and bring your knees up.",
+   "Twist to bring one elbow to the opposite knee.",
+   "Extend the other leg.",
+   "Switch sides in a pedalling motion.",
+   "Keep your lower back pressed down."
+  ]
+ },
+ {
+  "id": "og:0872",
+  "name": "Reverse Crunch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "A crunch that curls the hips off the floor with the knees bent. It targets the lower abs.",
+  "instructions": [
+   "Lie flat on your back with your arms extended along your sides.",
+   "Bend your knees and lift your feet off the ground, bringing your thighs perpendicular to the floor.",
+   "Contract your abs and curl your hips off the floor, bringing your knees towards your chest.",
+   "Pause for a moment at the top, then slowly lower your hips back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:4982",
+  "name": "Negative Dragon Flag",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "UPPER_BACK",
+   "LOWER_BACK"
+  ],
+  "tracking": "REPS",
+  "feeds": "SENSE",
+  "description": "The lowering half of the dragon flag. You control a straight body down toward the bench, which builds serious core strength.",
+  "instructions": [
+   "Lie on a bench and grip the edge behind your head.",
+   "Raise your body into a straight vertical line on your upper back.",
+   "Lower your body slowly as one stiff plank, keeping hips from bending.",
+   "Stop just above the bench with your core tight.",
+   "Bend your knees to return to the start, then repeat."
+  ]
+ },
+ {
+  "id": "og:3419",
+  "name": "L-sit On Floor",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "ABS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A seated hold on the floor, hands beside the hips, with the legs lifted straight out. It trains the abs, hip flexors and triceps.",
+  "instructions": [
+   "Sit on the floor with your legs extended in front of you.",
+   "Place your hands on the floor beside your hips, fingers pointing forward.",
+   "Engage your core and lift your legs off the ground, keeping them straight.",
+   "Try to bring your legs parallel to the floor, forming an 'L' shape with your body.",
+   "Hold this position for as long as you can.",
+   "Slowly lower your legs back down to the starting position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5704",
+  "name": "Barbell Hang Power Clean",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "TRAPS",
+   "QUADS",
+   "DELTOIDS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "An explosive lift from the hang position that brings the bar to the shoulders. It trains power through the hips, legs and traps.",
+  "instructions": [
+   "Hold the bar at mid-thigh with an overhand grip and a flat back.",
+   "Hinge slightly so the bar sits just above your knees.",
+   "Jump and shrug explosively, extending hips and knees.",
+   "Pull yourself under the bar and catch it on your shoulders in a quarter squat.",
+   "Stand tall, then lower the bar back to the hang."
+  ]
+ },
+ {
+  "id": "og:1520",
+  "name": "Barbell Hang Clean",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "TRAPS",
+   "DELTOIDS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "A clean that starts from the hang at the thighs. It trains the explosive hip drive and the catch.",
+  "instructions": [
+   "Stand holding the bar at mid-thigh with a grip just outside your legs and a flat back.",
+   "Brace your core and keep the bar close to your body.",
+   "Extend your hips and knees powerfully and shrug your shoulders.",
+   "Pull yourself under the bar and catch it on your front shoulders in a squat.",
+   "Stand tall to finish, then lower the bar with control."
+  ]
+ },
+ {
+  "id": "og:5122",
+  "name": "Barbell Clean And Jerk",
+  "equipment": "BARBELL",
+  "primary": [
+   "TRAPS"
+  ],
+  "secondary": [
+   "QUADS",
+   "GLUTES",
+   "DELTOIDS",
+   "TRICEPS",
+   "HAMSTRINGS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "Lift a barbell from the floor to your shoulders, then drive it overhead. A technical full-body lift for power and speed.",
+  "instructions": [
+   "Set up over the bar with a flat back and hands outside your knees.",
+   "Pull the bar off the floor and catch it at your shoulders in a squat.",
+   "Stand up with the bar racked.",
+   "Dip slightly and drive the bar overhead, splitting your feet.",
+   "Recover your feet, stand tall and lower the bar under control."
+  ]
+ },
+ {
+  "id": "og:1533",
+  "name": "Barbell Snatch",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "TRAPS",
+   "DELTOIDS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "The full snatch, lifting the bar from the floor to overhead in one motion and catching it in a deep squat.",
+  "instructions": [
+   "Grip the bar wide, with it over your mid-foot, flat back and chest up.",
+   "Brace your core and keep the bar close to your body.",
+   "Extend your hips and knees powerfully and shrug your shoulders.",
+   "Pull under the bar and catch it overhead in a full squat, then stand up.",
+   "Stand tall to finish, then lower the bar with control."
+  ]
+ },
+ {
+  "id": "og:1530",
+  "name": "Barbell Power Snatch",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "TRAPS",
+   "DELTOIDS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "A snatch caught overhead above parallel. It builds explosive power and speed.",
+  "instructions": [
+   "Hold the bar at your shins with a wide grip, flat back and chest up.",
+   "Brace your core and keep the bar close to your body.",
+   "Extend your hips and knees powerfully and shrug your shoulders.",
+   "Pull under and catch the bar overhead with locked arms in a quarter squat.",
+   "Stand tall to finish, then lower the bar with control."
+  ]
+ },
+ {
+  "id": "og:1522",
+  "name": "Barbell Hang Snatch",
+  "equipment": "BARBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "TRAPS",
+   "DELTOIDS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "A snatch that starts from the hang at the thighs. It trains the explosive pull and catching the bar overhead.",
+  "instructions": [
+   "Hold the bar at mid-thigh with a wide snatch grip and a flat back.",
+   "Brace your core and keep the bar close to your body.",
+   "Extend your hips and knees powerfully and shrug your shoulders.",
+   "Pull under the bar and catch it overhead with locked arms in a squat.",
+   "Stand tall to finish, then lower the bar with control."
+  ]
+ },
+ {
+  "id": "og:5287",
+  "name": "Barbell Full Clean",
+  "equipment": "BARBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "UPPER_BACK",
+   "DELTOIDS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "The full clean lifts the barbell from the floor to the shoulders while dropping into a front squat. It builds explosive power.",
+  "instructions": [
+   "Stand with the bar over mid-foot and grip it just outside your knees.",
+   "Pull the bar explosively with a flat back.",
+   "Drop under the bar and catch it on your shoulders in a front squat.",
+   "Stand up fully.",
+   "Lower the bar with control to the floor."
+  ]
+ },
+ {
+  "id": "og:1538",
+  "name": "Barbell Split Jerk",
+  "equipment": "BARBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "QUADS",
+   "GLUTES",
+   "ABS",
+   "CALVES"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "An overhead lift where you dip, drive and catch the bar with locked arms in a split stance.",
+  "instructions": [
+   "Rack the bar on your front shoulders with elbows slightly forward.",
+   "Dip a short way with your torso upright.",
+   "Drive up explosively and press the bar overhead.",
+   "Split your feet front and back and catch with locked arms.",
+   "Bring your feet back together and lower the bar with control."
+  ]
+ },
+ {
+  "id": "og:3305",
+  "name": "Barbell Thruster",
+  "equipment": "BARBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "QUADS",
+   "GLUTES",
+   "HAMSTRINGS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "A front squat followed by an overhead press in one fluid movement with a barbell. It trains the legs, shoulders and heart rate.",
+  "instructions": [
+   "Start by standing with your feet shoulder-width apart, holding a barbell at shoulder height with an overhand grip.",
+   "Lower into a squat position by bending your knees and pushing your hips back.",
+   "As you reach the bottom of the squat, explosively drive through your heels to stand up, simultaneously pressing the barbell overhead.",
+   "Lower the barbell back to shoulder height as you lower back into the squat position.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:3888",
+  "name": "Dumbbell One Arm Snatch",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "QUADS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "A one-armed dumbbell snatch, pulling the weight from the floor to overhead in one explosive movement. It trains the hips, legs and shoulders.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a dumbbell in one hand with an overhand grip.",
+   "Bend your knees slightly and hinge forward at the hips, keeping your back straight and chest up.",
+   "Lower the dumbbell towards the ground, keeping it close to your body.",
+   "Explosively extend your hips, knees, and ankles, driving the dumbbell upwards in a straight line.",
+   "As the dumbbell reaches shoulder height, quickly rotate your hand and punch it overhead, fully extending your arm.",
+   "Catch the dumbbell overhead with a slight bend in your knees and hips.",
+   "Lower the dumbbell back down to the starting position in a controlled manner.",
+   "Repeat for the desired number of repetitions, then switch to the other arm."
+  ]
+ },
+ {
+  "id": "og:2968",
+  "name": "Dumbbell Thruster",
+  "equipment": "DUMBBELL",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "DELTOIDS",
+   "TRICEPS",
+   "ABS",
+   "HAMSTRINGS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A front squat that flows into an overhead press. It is a hard whole-body move that raises your heart rate.",
+  "instructions": [
+   "Hold dumbbells at your shoulders and stand with your feet shoulder-width apart.",
+   "Squat down with your chest up.",
+   "Drive up through your heels and press the dumbbells overhead in one motion.",
+   "Lock out your arms at the top.",
+   "Lower the weights to your shoulders and go straight into the next rep."
+  ]
+ },
+ {
+  "id": "og:0549",
+  "name": "Kettlebell Swing",
+  "equipment": "KETTLEBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "STRENGTH",
+  "description": "A hip hinge move where you swing a kettlebell to chest height using your hips. Great for glutes, hamstrings and posterior chain power.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, toes pointed slightly outward.",
+   "Hold the kettlebell with both hands in front of your body, arms extended.",
+   "Bend your knees slightly and hinge at the hips, pushing your butt back.",
+   "Swing the kettlebell back between your legs, keeping your arms straight and maintaining a flat back.",
+   "Drive your hips forward and swing the kettlebell up to shoulder height, using the momentum generated by your hips.",
+   "Allow the kettlebell to swing back down between your legs and repeat the movement for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:4532",
+  "name": "Kettlebell Snatch",
+  "equipment": "KETTLEBELL",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "DELTOIDS",
+   "TRAPS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "Swinging a kettlebell from between your legs to overhead in one motion. It builds power through the whole body.",
+  "instructions": [
+   "Stand over the kettlebell and hinge to grip it with one hand.",
+   "Swing it back between your legs.",
+   "Drive your hips forward and pull the bell up close to your body.",
+   "Punch your hand through to catch it overhead with a straight arm.",
+   "Lower it back under control and repeat, then switch arms."
+  ]
+ },
+ {
+  "id": "og:0552",
+  "name": "Kettlebell Two Arm Clean",
+  "equipment": "KETTLEBELL",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRAPS",
+   "FOREARMS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "You pull a kettlebell from between your thighs up to the rack position with both hands. Trains hip power, back and shoulders.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a kettlebell in front of your thighs with both hands, palms facing towards you.",
+   "Bend your knees slightly and hinge at the hips, lowering the kettlebell towards the ground.",
+   "Explosively extend your hips and knees, using the momentum to pull the kettlebell up towards your shoulders.",
+   "As the kettlebell reaches shoulder height, rotate your wrists and catch the kettlebell in the rack position, with your elbows tucked in and the kettlebell resting on the back of your forearm.",
+   "Lower the kettlebell back down to the starting position and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:3650",
+  "name": "Jump Box",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "CALVES",
+   "HAMSTRINGS"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "An explosive jump onto a box that builds leg power.",
+  "instructions": [
+   "Stand facing a sturdy box with feet shoulder width apart.",
+   "Swing your arms back and dip your hips.",
+   "Jump up and land softly on top of the box.",
+   "Stand fully upright.",
+   "Step down carefully and reset."
+  ]
+ },
+ {
+  "id": "og:4242",
+  "name": "Broad Jump To Vertical",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "A forward jump followed straight away by a jump up. It trains explosive power in two directions.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and swing your arms back.",
+   "Jump forward as far as you can.",
+   "Land softly with bent knees.",
+   "Immediately explode into a vertical jump with your arms up.",
+   "Land softly and reset.",
+   "Take a short rest between reps."
+  ]
+ },
+ {
+  "id": "og:1570",
+  "name": "Knee Tuck Jump",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "An explosive vertical jump where you pull your knees into your chest at the top. Great for power and conditioning.",
+  "instructions": [
+   "Stand with feet shoulder-width apart and arms ready.",
+   "Dip into a quarter squat and swing your arms back.",
+   "Jump explosively and tuck both knees toward your chest.",
+   "Extend your legs again before landing.",
+   "Land softly on bent knees and reset before the next jump."
+  ]
+ },
+ {
+  "id": "og:1160",
+  "name": "Burpee",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS",
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES",
+   "DELTOIDS",
+   "CHEST"
+  ],
+  "tracking": "REPS",
+  "feeds": "STAMINA",
+  "description": "A full-body move: squat, kick back to a plank, push-up, jump up. It builds endurance and strength.",
+  "instructions": [
+   "Start in a standing position with your feet shoulder-width apart.",
+   "Lower your body into a squat position by bending your knees and placing your hands on the floor in front of you.",
+   "Kick your feet back into a push-up position.",
+   "Perform a push-up, keeping your body in a straight line.",
+   "Jump your feet back into the squat position.",
+   "Jump up explosively, reaching your arms overhead.",
+   "Land softly and immediately lower back into a squat position to begin the next repetition."
+  ]
+ },
+ {
+  "id": "og:4844",
+  "name": "Depth Jump",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "A drop from a box followed by a quick vertical jump. It develops reactive power.",
+  "instructions": [
+   "Stand at the edge of a low box.",
+   "Step off and land on both feet.",
+   "Rebound immediately into a maximum vertical jump.",
+   "Spend as little time on the ground as you can.",
+   "Land softly and reset for the next rep."
+  ]
+ },
+ {
+  "id": "og:1354",
+  "name": "Medicine Ball Overhead Slam",
+  "equipment": "OTHER",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "ABS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "Lift a medicine ball overhead and slam it into the floor with force. It builds full body power and trains the lats, core and shoulders.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding a medicine ball with both hands above your head.",
+   "Engage your core and keep your back straight.",
+   "Bend your knees slightly and forcefully slam the medicine ball down to the ground in front of you.",
+   "As you slam the ball down, use your entire body to generate power, including your shoulders and core.",
+   "Catch the ball on the bounce and repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:1302",
+  "name": "Medicine Ball Chest Pass",
+  "equipment": "OTHER",
+  "primary": [
+   "CHEST"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "TRICEPS"
+  ],
+  "tracking": "WEIGHT_REPS",
+  "feeds": "AGILITY",
+  "description": "Throw a medicine ball forward from your chest with a quick push, then catch it and repeat. It builds explosive pushing power in the chest and arms.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart, holding the medicine ball at chest level.",
+   "Extend your arms forward, pushing the medicine ball away from your chest with force.",
+   "As you release the ball, follow through with your arms and torso, transferring your weight from your back foot to your front foot.",
+   "Catch the ball as it rebounds off the wall or partner, and immediately repeat the movement.",
+   "Continue for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:5148",
+  "name": "Jumping Single Leg Lunge",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "A lunge jump where you land on a single leg. It builds explosive leg power and balance.",
+  "instructions": [
+   "Stand in a lunge position.",
+   "Lower down, then jump explosively off your front leg.",
+   "Land softly on the same leg.",
+   "Control the next repetition, keeping your torso upright.",
+   "Switch legs after your reps."
+  ]
+ },
+ {
+  "id": "og:3361",
+  "name": "Skater Hops",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS",
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "CALVES"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "A side-to-side hop that mimics a speed skater, landing on one foot at a time. It builds leg power and balance.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart.",
+   "Bend your knees slightly and jump to the right, landing on your right foot.",
+   "As you land, swing your left leg behind your right leg and tap the ground with your left toes.",
+   "Immediately jump to the left, landing on your left foot.",
+   "As you land, swing your right leg behind your left leg and tap the ground with your right toes.",
+   "Continue alternating sides, jumping and tapping the ground with each leg.",
+   "Repeat for the desired number of repetitions."
+  ]
+ },
+ {
+  "id": "og:3095",
+  "name": "Lateral Bound",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "HIP_FLEXORS",
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "AGILITY",
+  "description": "A sideways leap from one leg to the other. It builds lateral power and balance.",
+  "instructions": [
+   "Stand on one leg with a slight bend in the knee.",
+   "Push off hard to leap sideways.",
+   "Land on the opposite foot and bend to absorb the impact.",
+   "Hold the landing for a second to stay balanced.",
+   "Bound back the other way.",
+   "Keep your chest up and your knee over your toes."
+  ]
+ },
+ {
+  "id": "og:5216",
+  "name": "Sprint",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "HAMSTRINGS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "QUADS",
+   "CALVES"
+  ],
+  "tracking": "DISTANCE",
+  "feeds": "AGILITY",
+  "description": "Short, all-out running efforts. It builds speed and conditioning.",
+  "instructions": [
+   "Warm up well with jogging and dynamic stretches.",
+   "Start in a staggered stance and lean slightly forward.",
+   "Drive your arms and knees as you accelerate.",
+   "Run at maximum effort for 10-30 seconds.",
+   "Slow down gradually and rest fully before the next sprint."
+  ]
+ },
+ {
+  "id": "og:4428",
+  "name": "Power Sled Push",
+  "equipment": "MACHINE",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HAMSTRINGS",
+   "CALVES",
+   "ABS",
+   "DELTOIDS"
+  ],
+  "tracking": "DISTANCE",
+  "feeds": "AGILITY",
+  "description": "A heavy sled push that builds leg drive and conditioning.",
+  "instructions": [
+   "Load the sled and grip the handles at chest or hip height.",
+   "Lean forward with a straight body line.",
+   "Drive through your legs with powerful steps.",
+   "Keep your core tight and push the sled forward.",
+   "Maintain a steady pace for the set distance."
+  ]
+ },
+ {
+  "id": "og:9939",
+  "name": "Power Sled Pull",
+  "equipment": "MACHINE",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "BICEPS",
+   "HAMSTRINGS",
+   "GLUTES",
+   "FOREARMS"
+  ],
+  "tracking": "DISTANCE",
+  "feeds": "AGILITY",
+  "description": "A drag-style move where you pull a loaded sled toward you with a rope or strap, walking backward. It trains the back, arms and legs together.",
+  "instructions": [
+   "Attach a rope or strap to a loaded sled and grip it with both hands.",
+   "Face the sled, hinge slightly and set your feet.",
+   "Pull the rope hand over hand while walking backward.",
+   "Keep your chest up and your back straight.",
+   "Drive through your legs as the sled comes toward you.",
+   "Stop when the sled reaches you and reset."
+  ]
+ },
+ {
+  "id": "og:0128",
+  "name": "Battling Ropes",
+  "equipment": "OTHER",
+  "primary": [
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "FOREARMS",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STAMINA",
+  "description": "Wave the heavy ropes rhythmically to raise heart rate and challenge the shoulders and arms.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Hold one end of the rope in each hand, with your palms facing each other.",
+   "Raise your arms to shoulder height, keeping your elbows slightly bent.",
+   "Begin making alternating waves with the ropes by rapidly raising and lowering each arm.",
+   "Continue for the desired duration or number of repetitions."
+  ]
+ },
+ {
+  "id": "og:2612",
+  "name": "Jump Rope",
+  "equipment": "OTHER",
+  "primary": [
+   "CALVES",
+   "QUADS"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "GLUTES"
+  ],
+  "tracking": "REPS",
+  "feeds": "STAMINA",
+  "description": "Skipping over a rope at a steady pace. Classic cardio that builds endurance and coordination.",
+  "instructions": [
+   "Hold the handles of the jump rope with your hands, palms facing inward.",
+   "Stand with your feet shoulder-width apart and knees slightly bent.",
+   "Swing the rope over your head and jump over it as it comes towards your feet.",
+   "Land softly on the balls of your feet and repeat the jump as the rope comes around again.",
+   "Continue jumping for the desired duration or number of repetitions."
+  ]
+ },
+ {
+  "id": "lvl:running",
+  "name": "Running",
+  "equipment": "NONE",
+  "primary": [
+   "QUADS",
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:walking",
+  "name": "Walking",
+  "equipment": "NONE",
+  "primary": [
+   "QUADS",
+   "CALVES"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:cycling",
+  "name": "Cycling",
+  "equipment": "NONE",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "CALVES",
+   "GLUTES"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:rowing-machine",
+  "name": "Rowing Machine",
+  "equipment": "NONE",
+  "primary": [
+   "UPPER_BACK",
+   "QUADS"
+  ],
+  "secondary": [
+   "BICEPS",
+   "HAMSTRINGS",
+   "LOWER_BACK"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:elliptical",
+  "name": "Elliptical",
+  "equipment": "NONE",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "HAMSTRINGS",
+   "CALVES"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:stair-climber",
+  "name": "Stair Climber",
+  "equipment": "NONE",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "CALVES"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:swimming",
+  "name": "Swimming",
+  "equipment": "NONE",
+  "primary": [
+   "UPPER_BACK",
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "ABS"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:hiking",
+  "name": "Hiking",
+  "equipment": "NONE",
+  "primary": [
+   "QUADS",
+   "GLUTES"
+  ],
+  "secondary": [
+   "CALVES",
+   "HAMSTRINGS"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:assault-bike",
+  "name": "Assault Bike",
+  "equipment": "NONE",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "DELTOIDS",
+   "HAMSTRINGS"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "lvl:ski-erg",
+  "name": "Ski Erg",
+  "equipment": "NONE",
+  "primary": [
+   "UPPER_BACK",
+   "TRICEPS"
+  ],
+  "secondary": [
+   "ABS",
+   "DELTOIDS"
+  ],
+  "tracking": "CARDIO",
+  "feeds": "STAMINA",
+  "description": "",
+  "instructions": []
+ },
+ {
+  "id": "og:3094",
+  "name": "Jumping Jack",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "CALVES",
+   "DELTOIDS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "HIP_FLEXORS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STAMINA",
+  "description": "The classic jump where your arms and legs swing out and back. A simple full-body warm-up that raises your heart rate fast.",
+  "instructions": [
+   "Stand with your feet together and your arms at your sides.",
+   "Jump your feet apart as you swing your arms overhead.",
+   "Jump back to the start position.",
+   "Land softly on the balls of your feet.",
+   "Keep a steady rhythm.",
+   "Continue for 30-60 seconds."
+  ]
+ },
+ {
+  "id": "og:3556",
+  "name": "High Knee Run",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS",
+   "HIP_FLEXORS"
+  ],
+  "secondary": [
+   "CALVES",
+   "ABS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STAMINA",
+  "description": "A running-in-place move with high knees. It raises the heart rate.",
+  "instructions": [
+   "Stand tall with feet hip-width apart.",
+   "Run in place, driving your knees up toward waist height.",
+   "Pump your arms in rhythm.",
+   "Land softly on the balls of your feet.",
+   "Keep your chest tall.",
+   "Continue for 30-60 seconds."
+  ]
+ },
+ {
+  "id": "og:4580",
+  "name": "Cat Cow Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "ABS",
+   "DELTOIDS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A gentle spinal flow between arching and rounding the back to loosen the spine.",
+  "instructions": [
+   "Start on all fours with hands under shoulders and knees under hips.",
+   "Inhale and drop your belly, lifting your chest and tailbone into cow.",
+   "Exhale and round your back toward the ceiling into cat.",
+   "Tuck your chin and pull your belly in.",
+   "Move slowly between the two positions.",
+   "Repeat for 10-12 breaths."
+  ]
+ },
+ {
+  "id": "og:0945",
+  "name": "Child Pose",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "LOWER_BACK",
+   "GLUTES",
+   "DELTOIDS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "Fold forward over your knees with arms extended on the floor. A restful stretch for the back, hips and shoulders.",
+  "instructions": [
+   "Kneel on the floor with big toes touching and knees apart.",
+   "Sit your hips back toward your heels.",
+   "Fold forward and slide your arms out in front of you.",
+   "Rest your forehead on the floor and relax your shoulders.",
+   "Hold for 20-30 seconds while breathing slowly."
+  ]
+ },
+ {
+  "id": "og:4633",
+  "name": "World's Greatest Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "HAMSTRINGS",
+   "UPPER_BACK",
+   "OBLIQUES"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A multi-part warm-up combining a lunge, a rotation and a hamstring stretch.",
+  "instructions": [
+   "Step into a long lunge with both hands on the floor inside your front foot.",
+   "Drop your hips low.",
+   "Rotate your chest toward the front leg and raise that arm.",
+   "Return the hand to the floor and straighten the front leg.",
+   "Switch sides and repeat."
+  ]
+ },
+ {
+  "id": "og:1053",
+  "name": "Kneeling Hip Flexor Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "HIP_FLEXORS"
+  ],
+  "secondary": [
+   "QUADS",
+   "GLUTES",
+   "ABS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A lunge-style stretch on one knee that lengthens the front of the hip. It helps with tightness from sitting.",
+  "instructions": [
+   "Kneel on one knee with the other foot forward in a lunge.",
+   "Tuck your pelvis under and squeeze your back glute.",
+   "Shift your hips forward gently.",
+   "Hold for 20-30 seconds, keeping your torso tall.",
+   "Switch sides and repeat."
+  ]
+ },
+ {
+  "id": "og:1943",
+  "name": "Pigeon Hip Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "LOWER_BACK"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A yoga-style hip opener with one shin folded in front, stretching the glutes and the hip flexors of the back leg.",
+  "instructions": [
+   "Start on hands and knees and slide one knee forward behind your wrist.",
+   "Extend the other leg straight behind you.",
+   "Lower your hips toward the floor and keep your chest tall.",
+   "Fold forward over the front leg for a deeper stretch if comfortable.",
+   "Hold for 20-30 seconds, then switch sides."
+  ]
+ },
+ {
+  "id": "og:4557",
+  "name": "Couch Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "GLUTES"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A deep kneeling stretch with the back foot raised, aimed at the thighs and hip flexors.",
+  "instructions": [
+   "Kneel facing away from a wall or couch with one shin up against it.",
+   "Place your other foot flat on the floor in front in a lunge.",
+   "Squeeze your glute and tuck your pelvis under.",
+   "Lift your torso upright until you feel the stretch in the front of your rear thigh.",
+   "Hold for 30-60 seconds.",
+   "Switch legs."
+  ]
+ },
+ {
+  "id": "og:1511",
+  "name": "Hamstring Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "GLUTES"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A stretch for the back of the thigh. You reach toward your toes with a long spine and feel the hamstrings lengthen.",
+  "instructions": [
+   "Stand with your feet shoulder-width apart.",
+   "Step forward with your right foot and shift your weight onto your right leg.",
+   "Keeping your back straight, slowly bend forward at the hips, reaching towards your right foot with both hands.",
+   "Hold the stretch for 20-30 seconds, then return to the starting position.",
+   "Repeat on the other side."
+  ]
+ },
+ {
+  "id": "og:1059",
+  "name": "Standing Quadriceps Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "HIP_FLEXORS",
+   "GLUTES"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "Pull your heel toward your glute while standing to stretch the front of the thigh. It is a classic quad stretch.",
+  "instructions": [
+   "Stand tall and hold something for balance if needed.",
+   "Bend one knee and grab your ankle.",
+   "Pull your heel toward your glute, knees together.",
+   "Hold for 20-30 seconds.",
+   "Switch legs and repeat."
+  ]
+ },
+ {
+  "id": "og:2569",
+  "name": "Cossack Squats",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "ADDUCTORS",
+   "HAMSTRINGS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A wide side-to-side squat where you sink onto one leg while the other stays straight. It builds leg strength and hip mobility.",
+  "instructions": [
+   "Stand with your feet much wider than shoulder width and toes slightly out.",
+   "Shift your weight to one side and bend that knee, sitting your hips down and back.",
+   "Keep the other leg straight with the heel down and toes up.",
+   "Push through the bent leg to slide back to the centre.",
+   "Repeat on the other side and keep your chest tall."
+  ]
+ },
+ {
+  "id": "og:8052",
+  "name": "Kneeling Thoracic Rotation",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "OBLIQUES",
+   "UPPER_BACK",
+   "DELTOIDS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A kneeling rotation that opens up the mid back. Good for loosening your upper spine before training or after sitting.",
+  "instructions": [
+   "Kneel on all fours with your hands under your shoulders.",
+   "Place one hand behind your head.",
+   "Rotate your upper body and point that elbow toward the ceiling.",
+   "Follow your elbow with your eyes and keep your hips square.",
+   "Return and touch the elbow toward the opposite arm.",
+   "Do your reps, then switch sides."
+  ]
+ },
+ {
+  "id": "og:5904",
+  "name": "Thread The Needle Pose",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "UPPER_BACK"
+  ],
+  "secondary": [
+   "DELTOIDS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A gentle twist from hands and knees. Loosens the upper back and shoulders.",
+  "instructions": [
+   "Start on hands and knees.",
+   "Slide one arm under your chest and rest your shoulder on the floor.",
+   "Keep your hips over your knees.",
+   "Hold for 5 slow breaths.",
+   "Return and switch arms."
+  ]
+ },
+ {
+  "id": "og:4558",
+  "name": "Child To Cobra Pose",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "LOWER_BACK"
+  ],
+  "secondary": [
+   "ABS",
+   "DELTOIDS",
+   "GLUTES"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A yoga flow that moves from a resting child pose into a gentle backbend, mobilising the spine.",
+  "instructions": [
+   "Start in child pose, knees apart, arms stretched forward.",
+   "Shift forward and lower your chest toward the floor.",
+   "Slide forward and press into your hands to lift your chest into cobra.",
+   "Keep your hips down and your shoulders away from your ears.",
+   "Hold for a few breaths.",
+   "Push back into child pose and repeat."
+  ]
+ },
+ {
+  "id": "og:3469",
+  "name": "Downward Facing Dog",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "HAMSTRINGS"
+  ],
+  "secondary": [
+   "CALVES",
+   "DELTOIDS",
+   "UPPER_BACK"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A classic yoga pose that stretches the back of the legs and shoulders.",
+  "instructions": [
+   "Start on hands and knees.",
+   "Tuck your toes and lift your hips up and back.",
+   "Press your chest toward your thighs.",
+   "Keep your arms straight.",
+   "Hold for 20-30 seconds.",
+   "Lower down gently."
+  ]
+ },
+ {
+  "id": "og:1947",
+  "name": "Standing Outer Hip Stretch",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "GLUTES"
+  ],
+  "secondary": [
+   "OBLIQUES"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A standing side stretch that lengthens the outer hip and thigh.",
+  "instructions": [
+   "Stand next to a wall and cross one leg behind the other.",
+   "Push your hips sideways toward the wall.",
+   "Lean your upper body away from the hips until you feel the outer hip stretch.",
+   "Keep both feet flat on the floor.",
+   "Hold for 20-30 seconds, then switch sides."
+  ]
+ },
+ {
+  "id": "og:3500",
+  "name": "Full Squat Mobility",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "QUADS"
+  ],
+  "secondary": [
+   "GLUTES",
+   "ADDUCTORS",
+   "HIP_FLEXORS",
+   "LOWER_BACK"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "A deep squat hold with gentle movement to open the hips, ankles and lower back.",
+  "instructions": [
+   "Stand with feet slightly wider than your shoulders, toes turned out.",
+   "Lower into a deep squat, keeping your heels down.",
+   "Press your elbows against your inner knees with hands together.",
+   "Shift gently side to side and hold the bottom.",
+   "Keep your chest lifted.",
+   "Stand up slowly."
+  ]
+ },
+ {
+  "id": "og:5025",
+  "name": "Serratus Wall Slide",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "SERRATUS"
+  ],
+  "secondary": [
+   "TRAPS",
+   "DELTOIDS"
+  ],
+  "tracking": "TIME",
+  "feeds": "SENSE",
+  "description": "Sliding the forearms up a wall to wake up the serratus anterior. It helps with shoulder blade movement.",
+  "instructions": [
+   "Stand facing a wall with your forearms resting on it.",
+   "Keep your elbows at shoulder width.",
+   "Press into the wall and slide your arms up as high as you can.",
+   "Keep your ribs down and neck relaxed.",
+   "Slide back down slowly and repeat."
+  ]
+ },
+ {
+  "id": "og:3021",
+  "name": "Scapula Push-up",
+  "equipment": "BODYWEIGHT",
+  "primary": [
+   "SERRATUS"
+  ],
+  "secondary": [
+   "TRICEPS",
+   "DELTOIDS"
+  ],
+  "tracking": "REPS",
+  "feeds": "STRENGTH",
+  "description": "A scapular push-up, protracting and retracting the shoulder blades. Strengthens the serratus anterior and upper back.",
+  "instructions": [
+   "Start in a high plank with your hands under your shoulders and your body in a straight line.",
+   "Keep your elbows locked straight for the whole set.",
+   "Let your chest sink between your shoulder blades as they squeeze together.",
+   "Push the floor away to spread your shoulder blades apart, rounding your upper back slightly.",
+   "Repeat for the desired number of repetitions."
+  ]
+ }
+]

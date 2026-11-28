@@ -1,0 +1,245 @@
+# Curated exercise list for lvl, matched by exact name against openGym's catalogue.
+# One name per line. Lines starting with "custom:" are lvl's own entries (see gen script).
+# chest
+barbell bench press
+barbell incline bench press
+barbell decline bench press
+barbell close-grip bench press
+dumbbell bench press
+dumbbell incline bench press
+dumbbell decline bench press
+dumbbell fly
+dumbbell incline fly
+cable standing crossover
+cable middle fly
+cable low fly
+lever chest press
+lever seated fly
+smith bench press
+smith incline bench press
+push-up
+incline push-up
+decline push-up
+diamond push-up
+wide hand push up
+chest dip
+weighted tricep dips
+dumbbell pullover
+# back
+barbell deadlift
+barbell sumo deadlift
+barbell romanian deadlift
+trap bar deadlift
+barbell bent over row
+barbell pendlay row
+dumbbell bent over row
+dumbbell one arm bent-over row
+cable seated row
+cable bar lateral pulldown
+cable pulldown
+cable close grip front lat pulldown
+cable straight arm pulldown
+lever t-bar reverse grip row
+lever seated row
+lever high row
+pull-up
+chin-up
+weighted pull-up
+weighted chin up
+shoulder width neutral grip pull up
+assisted pull-up
+inverted row
+barbell rack pull
+hyperextension
+weighted hyperextension
+band good morning
+barbell good morning
+barbell shrug
+dumbbell shrug
+cable standing face pull
+band face pull
+dumbbell kroc row
+dumbbell chest supported row
+# shoulders
+barbell standing military press
+barbell seated overhead press
+dumbbell seated shoulder press
+dumbbell standing overhead press
+dumbbell arnold press
+lever shoulder press
+smith shoulder press
+dumbbell lateral raise
+cable lateral raise
+lever lateral raise
+dumbbell front raise
+cable front raise
+dumbbell rear delt fly
+lever seated reverse fly
+cable rear delt row
+barbell upright row
+dumbbell upright row
+landmine press
+pike-to-cobra push-up
+handstand push-up
+barbell behind the back push press
+# arms
+barbell curl
+ez barbell curl
+dumbbell biceps curl
+dumbbell hammer curl
+dumbbell incline curl
+dumbbell concentration curl
+barbell preacher curl
+ez barbell preacher curl
+cable curl
+cable hammer curl
+lever preacher curl
+dumbbell zottman curl
+barbell reverse curl
+cable pushdown
+cable pushdown (with rope attachment)
+cable overhead triceps extension (rope attachment)
+barbell lying triceps extension
+ez barbell lying triceps extension
+dumbbell lying triceps extension
+dumbbell seated triceps extension
+dumbbell kickback
+bench dip on floor
+triceps dip
+lever triceps extension
+barbell wrist curl
+barbell reverse wrist curl
+dumbbell over bench wrist curl
+farmers walk
+# legs
+barbell full squat
+barbell front squat
+barbell high bar squat
+barbell low bar squat
+barbell box squat
+barbell pin squat
+dumbbell goblet squat
+kettlebell goblet squat
+smith squat
+lever hack squat
+sled 45 degrees leg press
+lever leg extension
+lever lying leg curl
+lever seated leg curl
+barbell lunge
+dumbbell lunge
+dumbbell walking lunge
+dumbbell reverse lunge from deficit
+dumbbell bulgarian split squat
+barbell zercher bulgarian split squat
+dumbbell step-up
+barbell step-up
+dumbbell romanian deadlift
+dumbbell stiff leg deadlift
+dumbbell single leg deadlift
+barbell hip thrust
+glute bridge march
+barbell glute bridge
+dumbbell single leg glute bridge
+cable pull through
+cable kickback
+lever seated hip abduction
+lever seated hip adduction
+nordic hamstring curl
+lever standing calf raise
+lever seated calf raise
+barbell standing calf raise
+dumbbell standing calf raise
+bodyweight standing calf raise
+sled calf press on leg press
+bodyweight box squat
+pistol squat to box
+jump squat
+sissy squat
+sit (wall)
+# core
+crunch floor
+cable kneeling crunch
+decline crunch
+sit-up v. 2
+hanging leg raise
+hanging knee raise
+lying leg raise flat bench
+captains chair leg raise
+wheel rollerout
+standing wheel rollerout
+front plank
+side plank
+dead bug
+bird dog
+russian twist
+cable horizontal pallof press
+cable kneeling woodchop v. 3
+mountain climber
+band v-up
+hollow hold
+bicycle crunch
+reverse crunch
+negative dragon flag
+l-sit on floor
+# olympic and explosive
+barbell hang power clean
+barbell hang clean
+barbell clean and jerk
+barbell snatch
+barbell power snatch
+barbell hang snatch
+barbell full clean
+barbell split jerk
+barbell thruster
+dumbbell one arm snatch
+dumbbell thruster
+kettlebell swing
+kettlebell snatch
+kettlebell two arm clean
+jump box
+broad jump to vertical
+knee tuck jump
+burpee
+depth jump
+medicine ball overhead slam
+medicine ball chest pass
+jumping single leg lunge
+skater hops
+lateral bound
+sprint
+power sled push
+power sled pull
+battling ropes
+jump rope
+# cardio
+custom: running
+custom: walking
+custom: cycling
+custom: rowing machine
+custom: elliptical
+custom: stair climber
+custom: swimming
+custom: hiking
+custom: assault bike
+custom: ski erg
+jumping jack
+high knee run
+# mobility and stretching
+cat cow stretch
+child pose
+world's greatest stretch
+kneeling hip flexor stretch
+pigeon hip stretch
+couch stretch
+hamstring stretch
+standing quadriceps stretch
+cossack squats
+kneeling thoracic rotation
+thread the needle pose
+child to cobra pose
+downward facing dog
+standing outer hip stretch
+full squat mobility
+serratus wall slide
+scapula push-up
