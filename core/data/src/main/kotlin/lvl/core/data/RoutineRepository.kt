@@ -4,6 +4,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import lvl.core.data.db.RoutineDao
 import lvl.core.data.db.RoutineEntity
 import lvl.core.model.Routine
@@ -15,6 +16,8 @@ class RoutineRepository @Inject constructor(private val dao: RoutineDao) {
         val byRoutine = days.groupBy { it.routineId }
         routines.map { it.toModel(byRoutine[it.id].orEmpty()) }
     }
+
+    suspend fun all(): List<Routine> = observeAll().first()
 
     suspend fun get(id: Long): Routine? = dao.routine(id)?.toModel(dao.days(id))
 

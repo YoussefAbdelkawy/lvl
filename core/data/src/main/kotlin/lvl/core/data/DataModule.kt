@@ -1,6 +1,7 @@
 package lvl.core.data
 
 import android.content.Context
+import java.time.Clock
 import androidx.room.Room
 import dagger.Module
 import dagger.Provides
@@ -18,6 +19,9 @@ object DataModule {
     fun database(@ApplicationContext context: Context): LvlDatabase =
         Room.databaseBuilder(context, LvlDatabase::class.java, "lvl.db").build()
 
+    @Provides @Singleton fun clock(): Clock = Clock.systemUTC()
+
     @Provides fun exerciseDao(db: LvlDatabase) = db.exercises()
     @Provides fun routineDao(db: LvlDatabase) = db.routines()
+    @Provides fun sessionDao(db: LvlDatabase) = db.sessions()
 }

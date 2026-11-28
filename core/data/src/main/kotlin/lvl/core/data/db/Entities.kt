@@ -45,3 +45,52 @@ data class RoutineDayEntity(
     /** JSON list of PlannedExercise. */
     val exercises: String,
 )
+
+/** The append-only log of training facts. Every derived table can be rebuilt from it. */
+@Entity(tableName = "event", indices = [Index("type"), Index("at")])
+data class EventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val type: String,
+    val at: Long,
+    val zone: String,
+    /** JSON of the matching class in Events.kt. */
+    val payload: String,
+)
+
+@Entity(tableName = "workout", indices = [Index("status"), Index("startedAt")])
+data class WorkoutEntity(
+    @PrimaryKey val id: String,
+    val routineId: Long?,
+    val routineDayId: Long?,
+    val name: String,
+    val startedAt: Long,
+    val endedAt: Long?,
+    val zone: String,
+    val source: String,
+    val status: String,
+    val restEndsAt: Long?,
+)
+
+@Entity(
+    tableName = "workout_set",
+    foreignKeys = [ForeignKey(WorkoutEntity::class, ["id"], ["workoutId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("workoutId"), Index("exerciseId")],
+)
+data class WorkoutSetEntity(
+    @PrimaryKey val id: String,
+    val workoutId: String,
+    val slot: Int,
+    val position: Int,
+    val exerciseId: String,
+    val type: String,
+    val reps: Int?,
+    val weightKg: Double?,
+    val seconds: Int?,
+    val meters: Int?,
+    val done: Boolean,
+    val doneAt: Long?,
+    val supersetGroup: Int?,
+    val restSeconds: Int,
+    val isPr: Boolean,
+    val note: String,
+)
