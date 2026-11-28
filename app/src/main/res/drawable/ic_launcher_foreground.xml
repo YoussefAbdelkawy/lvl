@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Upward chevron: "level up". -->
+    <path android:strokeColor="@color/accent" android:strokeWidth="6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M36,64 L54,46 L72,64" />
+    <path android:strokeColor="@color/accent" android:strokeWidth="6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M36,78 L54,60 L72,78" />
+</vector>
