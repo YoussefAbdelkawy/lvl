@@ -42,9 +42,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 import lvl.core.designsystem.LvlColors
+import lvl.core.designsystem.formatNumber
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 import lvl.core.model.Exercise
@@ -244,7 +244,7 @@ private fun SetRow(index: Int, set: PlannedSet, tracking: Tracking, unit: Weight
             Tracking.WEIGHT_REPS, Tracking.REPS -> {
                 NumberField("Reps", set.reps?.toString().orEmpty(), Modifier.weight(1f)) { onChange(set.copy(reps = it.toIntOrNull())) }
                 if (tracking == Tracking.WEIGHT_REPS) {
-                    NumberField(unit.label, set.weightKg?.let { formatWeight(unit.fromKg(it)) }.orEmpty(), Modifier.weight(1f), decimal = true) {
+                    NumberField(unit.label, set.weightKg?.let { formatNumber(unit.fromKg(it)) }.orEmpty(), Modifier.weight(1f), decimal = true) {
                         onChange(set.copy(weightKg = it.replace(',', '.').toDoubleOrNull()?.let(unit::toKg)))
                     }
                 }
@@ -273,13 +273,11 @@ internal fun NumberField(label: String, value: String, modifier: Modifier = Modi
     )
 }
 
-internal fun formatWeight(v: Double): String = if (v % 1.0 == 0.0) v.toLong().toString() else "%.1f".format(Locale.US, v)
-
 internal fun summary(pe: PlannedExercise, tracking: Tracking, unit: WeightUnit): String {
     val working = pe.sets.count { it.type != SetType.WARMUP }
     val first = pe.sets.firstOrNull { it.type != SetType.WARMUP } ?: pe.sets.firstOrNull() ?: return "No sets"
     val what = when (tracking) {
-        Tracking.WEIGHT_REPS -> "${first.reps ?: "?"} reps" + (first.weightKg?.let { " @ ${formatWeight(unit.fromKg(it))} ${unit.label}" } ?: "")
+        Tracking.WEIGHT_REPS -> "${first.reps ?: "?"} reps" + (first.weightKg?.let { " @ ${formatNumber(unit.fromKg(it))} ${unit.label}" } ?: "")
         Tracking.REPS -> "${first.reps ?: "?"} reps"
         Tracking.TIME -> "${first.seconds ?: "?"} s"
         Tracking.CARDIO -> "${(first.seconds ?: 0) / 60} min"
