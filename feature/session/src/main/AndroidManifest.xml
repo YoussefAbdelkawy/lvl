@@ -1,1 +1,11 @@
-<manifest />
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Optional: users may allow exact alarms for a to-the-second rest buzz; otherwise it lands within ~5 s. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <application>
+        <receiver android:name="lvl.feature.session.SetDoneReceiver" android:exported="false" />
+        <receiver android:name="lvl.feature.session.RestEndReceiver" android:exported="false" />
+    </application>
+</manifest>
