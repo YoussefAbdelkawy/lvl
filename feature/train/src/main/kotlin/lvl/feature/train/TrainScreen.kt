@@ -112,6 +112,12 @@ fun TrainScreen(
                 }
             }
         }
+        item {
+            Panel(Modifier.fillMaxWidth(), onClick = { onOpen(TrainRoutes.BODY) }) {
+                Text("Body", style = MaterialTheme.typography.titleMedium)
+                Text("Bodyweight and measurements", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         item { SectionLabel("Exercises") }
         item {
             Panel(Modifier.fillMaxWidth(), onClick = onOpenLibrary) {

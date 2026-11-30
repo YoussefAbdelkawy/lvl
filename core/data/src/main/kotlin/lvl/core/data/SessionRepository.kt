@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import lvl.core.data.db.EventEntity
 import lvl.core.data.db.LvlDatabase
 import lvl.core.data.db.SessionDao
 import lvl.core.data.db.WorkoutEntity
@@ -52,9 +51,9 @@ class SessionRepository @Inject constructor(
     private val routines: RoutineRepository,
     private val exercises: ExerciseRepository,
     private val clock: Clock,
+    private val log: EventLog,
 ) {
     private fun now() = clock.millis()
-    private fun zone() = ZoneId.systemDefault().id
     private fun newId() = UUID.randomUUID().toString()
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -269,48 +268,10 @@ class SessionRepository @Inject constructor(
 
     suspend fun workout(id: String): ActiveSession? = dao.workout(id)?.let { ActiveSession(it.toModel(), dao.sets(id).map { s -> s.toModel() }) }
 
-    // --- event log -----------------------------------------------------------------------------------
+    /** Rebuilds history from the event log alone; see [EventLog.rebuild]. */
+    suspend fun rebuild() = log.rebuild()
 
-    private suspend fun record(e: Event) {
-        dao.append(EventEntity(type = e.typeName, at = now(), zone = zone(), payload = eventJson.encodeToString(Event.serializer(), e)))
-        project(e)
-    }
-
-    /** Applies one event to the derived tables. The same code serves live use and [rebuild]. */
-    private suspend fun project(e: Event) {
-        when (e) {
-            is Event.WorkoutStarted -> if (dao.workout(e.workoutId) == null) dao.upsertWorkout(
-                WorkoutEntity(e.workoutId, e.routineId, e.routineDayId, e.name, e.startedAt, null, zone(), e.source, WorkoutStatus.ACTIVE.name, null),
-            )
-            is Event.SetLogged -> {
-                val existing = dao.set(e.setId)
-                dao.upsertSets(
-                    listOf(
-                        (existing ?: WorkoutSetEntity(e.setId, e.workoutId, e.slot, e.position, e.exerciseId, e.type, null, null, null, null, false, null, null, 0, false, "")).copy(
-                            exerciseId = e.exerciseId, type = e.type, reps = e.reps, weightKg = e.weightKg, seconds = e.seconds,
-                            meters = e.meters, done = true, doneAt = e.doneAt, isPr = e.isPr,
-                        ),
-                    ),
-                )
-            }
-            is Event.SetUnlogged -> dao.set(e.setId)?.let { dao.upsertSets(listOf(it.copy(done = false, doneAt = null, isPr = false))) }
-            is Event.WorkoutFinished -> dao.workout(e.workoutId)?.let { w ->
-                dao.sets(w.id).filter { !it.done }.forEach { dao.deleteSet(it.id) }
-                dao.upsertWorkout(w.copy(status = WorkoutStatus.FINISHED.name, endedAt = e.endedAt, restEndsAt = null))
-            }
-            is Event.WorkoutDiscarded -> dao.workout(e.workoutId)?.let { dao.upsertWorkout(it.copy(status = WorkoutStatus.DISCARDED.name, restEndsAt = null)) }
-            is Event.WorkoutDeleted -> dao.deleteWorkout(e.workoutId)
-        }
-    }
-
-    /**
-     * Rebuilds workouts and sets from the event log alone. Draft values of an open workout are lost, which is
-     * why it is only for recovery and for tests that prove the log is complete.
-     */
-    suspend fun rebuild() = db.withTransaction {
-        dao.clearWorkouts()
-        dao.events().forEach { project(eventJson.decodeFromString(Event.serializer(), it.payload)) }
-    }
+    private suspend fun record(e: Event) = log.record(e)
 
     private fun WorkoutSetEntity.toLogged(at: Long) =
         Event.SetLogged(workoutId, id, slot, position, exerciseId, type, reps, weightKg, seconds, meters, isPr, at)
