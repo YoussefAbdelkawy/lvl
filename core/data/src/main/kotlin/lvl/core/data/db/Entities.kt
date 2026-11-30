@@ -103,3 +103,12 @@ data class BodyMetricEntity(
     val value: Double,
     val at: Long,
 )
+
+/** Health Connect activity per day (ISO date), derived from activity_synced events. */
+@Entity(tableName = "activity_day")
+data class ActivityDayEntity(
+    @PrimaryKey val day: String,
+    val steps: Long,
+    val cardioMinutes: Int,
+    val avgHeartRate: Int?,
+)

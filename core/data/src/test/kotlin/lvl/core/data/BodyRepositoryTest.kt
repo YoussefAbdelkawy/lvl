@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 class BodyRepositoryTest {
     private val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), LvlDatabase::class.java).allowMainThreadQueries().build()
     private val clock = Clock.systemUTC()
-    private val log = EventLog(db, db.sessions(), db.body(), clock)
+    private val log = EventLog(db, db.sessions(), db.body(), db.activity(), clock)
     private val repo = BodyRepository(db, db.body(), log, clock)
 
     @After fun close() = db.close()

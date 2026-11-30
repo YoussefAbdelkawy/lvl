@@ -90,7 +90,7 @@ class WorkoutImportTest {
     private val clock = Clock.systemUTC()
     private val settings = SettingsRepository(context)
     private val exercises = ExerciseRepository(context, db.exercises(), settings)
-    private val log = EventLog(db, db.sessions(), db.body(), clock)
+    private val log = EventLog(db, db.sessions(), db.body(), db.activity(), clock)
     private val history = HistoryRepository(db.sessions())
     private fun transfer(d: LvlDatabase = db, l: EventLog = log, ex: ExerciseRepository = exercises) =
         DataTransfer(d, d.sessions(), d.routines(), d.exercises(), ex, HistoryRepository(d.sessions()), settings, l)
@@ -134,7 +134,7 @@ class WorkoutImportTest {
         val file = transfer().backup()
 
         val fresh = Room.inMemoryDatabaseBuilder(context, LvlDatabase::class.java).allowMainThreadQueries().build()
-        val freshLog = EventLog(fresh, fresh.sessions(), fresh.body(), clock)
+        val freshLog = EventLog(fresh, fresh.sessions(), fresh.body(), fresh.activity(), clock)
         val freshEx = ExerciseRepository(context, fresh.exercises(), settings)
         freshEx.seedCatalogue()
         transfer(fresh, freshLog, freshEx).restore(file)

@@ -36,7 +36,7 @@ class SessionRepositoryTest {
     }
     private val routines = RoutineRepository(db.routines())
     private val exercises = ExerciseRepository(context, db.exercises(), SettingsRepository(context))
-    private val log = EventLog(db, db.sessions(), db.body(), clock)
+    private val log = EventLog(db, db.sessions(), db.body(), db.activity(), clock)
     private val repo = SessionRepository(db, db.sessions(), routines, exercises, clock, log)
 
     private val bench = "og:0025"
