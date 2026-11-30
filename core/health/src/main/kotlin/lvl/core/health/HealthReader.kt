@@ -18,6 +18,7 @@ import java.time.Period
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import lvl.core.stats.ActivityDay
 
 data class DaySteps(val date: LocalDate, val steps: Long)
 
@@ -111,6 +112,38 @@ class HealthReader @Inject constructor(@ApplicationContext private val context: 
         } else emptyList()
 
         return HealthWeek(steps, sessions, heartRate, sources)
+    }
+
+    /**
+     * One summary per day for the stat engine: steps, minutes of cardio sessions (strength sessions are left out,
+     * lvl logs those itself) and the average heart rate during those sessions.
+     */
+    suspend fun readActivity(days: Long, zone: ZoneId = ZoneId.systemDefault()): List<ActivityDay> {
+        val week = readDays(days, zone)
+        val cardio = week.sessions.filter { it.exerciseType !in STRENGTH_TYPES }
+        val granted = grantedPermissions()
+        val hrSamples = if (HealthPermission.getReadPermission(HeartRateRecord::class) in granted && cardio.isNotEmpty()) {
+            readAll<HeartRateRecord>(cardio.minOf { it.start }, cardio.maxOf { it.end }).flatMap { it.samples }
+        } else emptyList()
+        val dates = (week.steps.map { it.date } + cardio.map { it.start.atZone(zone).toLocalDate() }).toSortedSet()
+        return dates.map { date ->
+            val todays = cardio.filter { it.start.atZone(zone).toLocalDate() == date }
+            val bpm = hrSamples.filter { h -> todays.any { h.time >= it.start && h.time <= it.end } }.map { it.beatsPerMinute }
+            ActivityDay(
+                day = date,
+                steps = week.steps.firstOrNull { it.date == date }?.steps ?: 0,
+                cardioMinutes = todays.sumOf { it.minutes }.toInt(),
+                avgHeartRate = bpm.takeIf { it.isNotEmpty() }?.average()?.toInt(),
+            )
+        }
+    }
+
+    private companion object {
+        val STRENGTH_TYPES = setOf(
+            ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+            ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING,
+            ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS,
+        )
     }
 
     private suspend inline fun <reified T : androidx.health.connect.client.records.Record> readAll(
