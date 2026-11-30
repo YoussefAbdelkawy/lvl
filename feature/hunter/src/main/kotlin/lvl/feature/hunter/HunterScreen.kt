@@ -1,10 +1,149 @@
 package lvl.feature.hunter
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import lvl.core.designsystem.EmptyState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import lvl.core.data.HunterRepository
+import lvl.core.designsystem.GlowPanel
+import lvl.core.designsystem.LvlColors
+import lvl.core.designsystem.Panel
+import lvl.core.designsystem.SectionLabel
+import lvl.core.model.BodyGroup
+import lvl.core.stats.HunterState
+import lvl.core.stats.Stat
+import lvl.core.stats.StatValue
+
+@HiltViewModel
+class HunterViewModel @Inject constructor(hunter: HunterRepository) : ViewModel() {
+    val state = hunter.observeState().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+}
+
+/** What each build means, in the System's voice. */
+internal fun buildBlurb(build: String) = when (build) {
+    "Unawakened" -> "No training recorded. Log a set to awaken."
+    "Vanguard" -> "Balanced across every stat. Ready for any gate."
+    "Ironbreaker" -> "Raw strength leads. Armored enemies fear you."
+    "Bulwark" -> "Vitality leads. Hard to bring down."
+    "Striker" -> "Agility leads. Fast and precise."
+    "Pathfinder" -> "Stamina leads. You outlast everything."
+    "Seer" -> "Sense leads. You read enemies before they move."
+    "Juggernaut" -> "Strength and vitality: a tank."
+    "Windrunner" -> "Stamina and agility: a fast fighter."
+    "Berserker" -> "Strength and agility: hits hard, moves fast."
+    "Warden" -> "Vitality and stamina: holds the line for long."
+    "Mystic" -> "Sense among your top stats: skills hit harder."
+    else -> "A build of your own."
+}
+
+private val statBlurb = mapOf(
+    Stat.STR to "Heavy sets of 1–6 reps",
+    Stat.VIT to "Sets of 6–15 reps",
+    Stat.AGI to "Explosive work, sprints, olympic lifts",
+    Stat.STA to "Cardio and steps",
+    Stat.SENSE to "Mobility, core and active weeks",
+)
 
 @Composable
-fun HunterScreen(modifier: Modifier = Modifier) {
-    EmptyState("Hunter", "Coming in a later milestone.", modifier)
+fun HunterScreen(vm: HunterViewModel = hiltViewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val s = state ?: return
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SectionLabel("[ System ] Hunter status")
+        GlowPanel(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("LEVEL", style = MaterialTheme.typography.labelMedium, color = LvlColors.Muted)
+                    Text(s.level.toString(), style = MaterialTheme.typography.displayMedium, color = LvlColors.Accent)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("BUILD", style = MaterialTheme.typography.labelMedium, color = LvlColors.Muted)
+                    Text(s.build, style = MaterialTheme.typography.headlineSmall)
+                }
+            }
+            Text(buildBlurb(s.build), color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+        }
+        BodySection(s)
+        SectionLabel("Stats")
+        Stat.entries.forEach { stat -> StatRow(stat, s.stats.getValue(stat), s.form[stat] ?: 0.0) }
+        Text(
+            "Stats never go down. Form compares your last 4 weeks with your best 4 weeks; it's there to inform, not to judge.",
+            style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
+        )
+        Text("Active weeks: ${s.activeWeeks}", style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
+        Box(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun BodySection(s: HunterState) {
+    SectionLabel("Body")
+    Panel(Modifier.fillMaxWidth()) {
+        BodyMap(s.groups.mapValues { it.value.level }, Modifier.fillMaxWidth())
+        BodyGroup.entries.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { g ->
+                    Column(Modifier.weight(1f)) {
+                        Text(g.label, style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
+                        Text("Lv ${s.groups.getValue(g).level}", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatRow(stat: Stat, v: StatValue, form: Double) {
+    Panel(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+        contentDescription = "${stat.label} level ${v.level}, ${(v.progress * 100).toInt()} percent to the next level, form ${(form * 100).toInt()} percent"
+    }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stat.name, style = MaterialTheme.typography.titleMedium, color = LvlColors.Accent, modifier = Modifier.width(64.dp))
+            Column(Modifier.weight(1f)) {
+                Text(statBlurb.getValue(stat), style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
+                LinearProgressIndicator(
+                    progress = { v.progress.toFloat() },
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),
+                    color = LvlColors.Accent,
+                    trackColor = LvlColors.Line,
+                    drawStopIndicator = {},
+                )
+            }
+            Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(72.dp)) {
+                Text(v.level.toString(), style = MaterialTheme.typography.headlineSmall)
+                Text("form ${(form * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = LvlColors.Muted)
+            }
+        }
+    }
 }
