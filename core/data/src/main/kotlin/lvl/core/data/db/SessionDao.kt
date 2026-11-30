@@ -75,4 +75,16 @@ interface SessionDao {
 
     @Query("DELETE FROM workout")
     suspend fun clearWorkouts()
+
+    @Query("DELETE FROM workout WHERE id = :id")
+    suspend fun deleteWorkout(id: String)
+
+    /** Every done set of every finished workout, oldest first. Feeds history, charts, records and stats. */
+    @Query(
+        """
+        SELECT s.* FROM workout_set s JOIN workout w ON w.id = s.workoutId
+        WHERE w.status = 'FINISHED' AND s.done = 1 ORDER BY w.startedAt, s.slot, s.position
+        """,
+    )
+    fun observeFinishedSets(): Flow<List<WorkoutSetEntity>>
 }

@@ -164,6 +164,16 @@ class SessionRepositoryTest {
         assertThat(after.sets.map { Triple(it.id, it.reps, it.weightKg) }).containsExactlyElementsIn(before.sets.map { Triple(it.id, it.reps, it.weightKg) })
     }
 
+    @Test fun deletedWorkoutStaysDeletedAfterARebuild() = runTest {
+        val a = startA()
+        repo.logSet(sets(a).first().id)
+        repo.finish(a)
+        repo.delete(a)
+        assertThat(repo.workout(a)).isNull()
+        repo.rebuild()
+        assertThat(repo.workout(a)).isNull()
+    }
+
     @Test fun swapMovesOpenSetsToAnAlternativeWithConvertedWeight() = runTest {
         val a = startA()
         val s = sets(a).filter { it.slot == 0 }

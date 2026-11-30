@@ -70,6 +70,7 @@ class TrainViewModel @Inject constructor(
 fun TrainScreen(
     onOpenRoutine: (Long) -> Unit,
     onOpenLibrary: () -> Unit,
+    onOpen: (route: String) -> Unit,
     vm: TrainViewModel = hiltViewModel(),
 ) {
     val routines by vm.routineList.collectAsStateWithLifecycle()
@@ -96,6 +97,19 @@ fun TrainScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { templates = true }, modifier = Modifier.weight(1f)) { Text("From a template") }
                 OutlinedButton(onClick = { vm.newRoutine(onOpenRoutine) }, modifier = Modifier.weight(1f)) { Text("New routine") }
+            }
+        }
+        item { SectionLabel("Progress") }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Panel(Modifier.weight(1f), onClick = { onOpen(TrainRoutes.HISTORY) }) {
+                    Text("History", style = MaterialTheme.typography.titleMedium)
+                    Text("Calendar and past workouts", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+                }
+                Panel(Modifier.weight(1f), onClick = { onOpen(TrainRoutes.RECORDS) }) {
+                    Text("Records", style = MaterialTheme.typography.titleMedium)
+                    Text("Best lifts and estimated 1RM", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
         item { SectionLabel("Exercises") }
