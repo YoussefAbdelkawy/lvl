@@ -18,6 +18,12 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE id = :id")
     suspend fun get(id: String): ExerciseEntity?
 
+    @Query("SELECT * FROM exercise WHERE custom = 1")
+    suspend fun customs(): List<ExerciseEntity>
+
+    @Query("DELETE FROM exercise WHERE custom = 1")
+    suspend fun deleteCustom()
+
     @Query("SELECT COUNT(*) FROM exercise WHERE custom = 0")
     suspend fun builtInCount(): Int
 
@@ -32,6 +38,18 @@ interface RoutineDao {
 
     @Query("SELECT * FROM routine_day ORDER BY routineId, position")
     fun observeDays(): Flow<List<RoutineDayEntity>>
+
+    @Query("SELECT * FROM routine")
+    suspend fun allRoutines(): List<RoutineEntity>
+
+    @Query("SELECT * FROM routine_day ORDER BY routineId, position")
+    suspend fun allDays(): List<RoutineDayEntity>
+
+    @Query("DELETE FROM routine")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertDayEntities(days: List<RoutineDayEntity>)
 
     @Query("SELECT * FROM routine WHERE id = :id")
     suspend fun routine(id: Long): RoutineEntity?

@@ -14,6 +14,12 @@ interface SessionDao {
     @Query("SELECT * FROM event ORDER BY id")
     suspend fun events(): List<EventEntity>
 
+    @Insert
+    suspend fun insertEvents(events: List<EventEntity>)
+
+    @Query("DELETE FROM event")
+    suspend fun clearEvents()
+
     @Upsert
     suspend fun upsertWorkout(w: WorkoutEntity)
 
