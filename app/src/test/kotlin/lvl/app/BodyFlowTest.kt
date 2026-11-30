@@ -42,6 +42,8 @@ class BodyFlowTest {
         }
     }
 
+    @org.junit.After fun resetUnit() = runBlocking { settings.setUnit(WeightUnit.KG) }
+
     private fun waitFor(text: String) = compose.waitUntil(5_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
