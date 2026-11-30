@@ -15,6 +15,7 @@ object TrainRoutes {
     const val WORKOUT = "train/workout/{id}"
     const val RECORDS = "train/records"
     const val BODY = "train/body"
+    const val DATA = "train/data"
     const val PICKED = "picked_exercise"
 
     fun workout(id: String) = "train/workout/$id"
@@ -38,6 +39,7 @@ fun NavGraphBuilder.trainGraph(nav: NavController) {
         WorkoutDetailScreen(onDone = { nav.popBackStack() })
     }
     composable(TrainRoutes.BODY) { BodyScreen() }
+    composable(TrainRoutes.DATA) { DataScreen() }
     composable(TrainRoutes.RECORDS) { RecordsScreen(onOpenExercise = { nav.navigate(TrainRoutes.exercise(it)) }) }
     composable(TrainRoutes.ROUTINE, listOf(navArgument("id") { type = NavType.LongType })) { entry ->
         val picked = entry.savedStateHandle.getStateFlow<String?>(TrainRoutes.PICKED, null)

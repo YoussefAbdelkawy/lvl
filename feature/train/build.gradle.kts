@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "lvl.feature.train"
 }
+
+dependencies {
+    implementation(libs.androidx.activity.compose)
+}

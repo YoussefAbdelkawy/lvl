@@ -50,6 +50,14 @@ class TrainFlowTest {
     }
 
     @Test
+    fun dataScreenExplainsImportAndBackup() {
+        compose.onNodeWithText("Train").performClick()
+        compose.onNodeWithText("Import, export and backup").performClick()
+        compose.onNodeWithText("Import from Strong or Hevy").assertIsDisplayed()
+        compose.screenshot("data")
+    }
+
+    @Test
     fun libraryFiltersByMuscleGroup() {
         compose.onNodeWithText("Train").performClick()
         compose.onNodeWithText("Exercise library").performClick()
