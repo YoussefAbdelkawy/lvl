@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "lvl.feature.session"
 }
+
+dependencies {
+    implementation(project(":core:stats"))
+}

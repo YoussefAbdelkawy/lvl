@@ -25,6 +25,16 @@ import lvl.app.debug.HealthDebugScreen
 import lvl.core.designsystem.LvlColors
 import lvl.feature.hunter.HunterScreen
 import lvl.feature.today.TodayScreen
+import lvl.feature.session.SessionRoutes
+import lvl.feature.session.sessionGraph
+import androidx.compose.runtime.LaunchedEffect
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+import lvl.core.data.SessionRepository
 import lvl.feature.train.TrainRoutes
 import lvl.feature.train.trainGraph
 
@@ -39,15 +49,28 @@ object Routes {
     const val HEALTH_DEBUG = "debug/health"
 }
 
+@HiltViewModel
+class AppViewModel @Inject constructor(private val sessions: SessionRepository) : ViewModel() {
+    private var checked = false
+
+    /** Reopens a workout left open, e.g. when the app was killed mid-session. Once per launch. */
+    fun resumeOpenWorkout(open: () -> Unit) {
+        if (checked) return
+        checked = true
+        viewModelScope.launch { if (sessions.active() != null) open() }
+    }
+}
+
 @Composable
-fun LvlApp() {
+fun LvlApp(vm: AppViewModel = hiltViewModel()) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
+    val fullScreen = current == SessionRoutes.SESSION || current == SessionRoutes.RESULTS
     Scaffold(
         containerColor = LvlColors.Background,
         bottomBar = {
-            NavigationBar(containerColor = LvlColors.Panel) {
+            if (!fullScreen) NavigationBar(containerColor = LvlColors.Panel) {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = current?.substringBefore("/")?.substringBefore("?") == tab.route,
@@ -73,7 +96,16 @@ fun LvlApp() {
         },
     ) { padding ->
         NavHost(nav, startDestination = Tab.Today.route, modifier = Modifier.padding(padding)) {
-            composable(Tab.Today.route) { TodayScreen() }
+            composable(Tab.Today.route) {
+                // Runs here, not above the NavHost, so the graph exists before navigating.
+                LaunchedEffect(Unit) { vm.resumeOpenWorkout { nav.navigate(SessionRoutes.SESSION) } }
+                TodayScreen(
+                    onOpenSession = { nav.navigate(SessionRoutes.SESSION) },
+                    onOpenResults = { nav.navigate(SessionRoutes.results(it)) },
+                    onOpenTrain = { nav.navigate(Tab.Train.route) },
+                )
+            }
+            sessionGraph(nav, TrainRoutes.PICKED, onPickExercise = { nav.navigate(TrainRoutes.library(pick = true)) }, home = Tab.Today.route)
             trainGraph(nav)
             composable(Tab.Hunter.route) { HunterScreen() }
             composable(Tab.Gates.route) { GatesScreen(onHealthCheck = { nav.navigate(Routes.HEALTH_DEBUG) }) }
