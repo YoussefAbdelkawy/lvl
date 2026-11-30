@@ -41,6 +41,7 @@ class SessionFlowTest {
     @get:Rule(order = 1) val compose = createEmptyComposeRule()
 
     @Inject lateinit var exercises: ExerciseRepository
+    @Inject lateinit var settings: lvl.core.data.SettingsRepository
     @Inject lateinit var routines: RoutineRepository
     @Inject lateinit var sessions: SessionRepository
 
@@ -49,6 +50,7 @@ class SessionFlowTest {
     @Before fun setUp() {
         hilt.inject()
         runBlocking {
+            settings.setUnit(lvl.core.model.WeightUnit.KG) // the settings store outlives a single test
             exercises.seedCatalogue()
             // Unpinned days, so "today" is always the first day whatever the test machine's date.
             val t = StarterRoutines.all.first { it.key == "full-body" }.routine
@@ -63,6 +65,11 @@ class SessionFlowTest {
 
     @After fun tearDown() { scenario?.close() }
 
+    /** Room tells the UI about a change from its own thread, which Compose's idle check does not see: wait for it. */
+    private fun waitUntilOn(description: String) = compose.waitUntil(5_000) {
+        runCatching { compose.onNodeWithContentDescription(description).assertIsOn() }.isSuccess
+    }
+
     private fun waitFor(text: String) = compose.waitUntil(5_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
@@ -73,9 +80,7 @@ class SessionFlowTest {
         val firstSet = "Log set 1 of Barbell Full Squat"
         compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription(firstSet).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(firstSet).performClick() // tap 2
-        compose.waitUntil(5_000) { runBlocking { sessions.active()!!.sets.count { it.done } } == 1 }
-        compose.waitForIdle()
-        compose.onNodeWithContentDescription(firstSet).assertIsOn()
+        waitUntilOn(firstSet)
         compose.onNodeWithText("Rest", substring = true).assertIsDisplayed()
         compose.screenshot("session")
         assertThat(runBlocking { sessions.active()!!.sets.count { it.done } }).isEqualTo(1)
@@ -113,8 +118,8 @@ class SessionFlowTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
         compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription(second).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithContentDescription("Log set 1 of Barbell Full Squat").assertIsOn()
-        compose.onNodeWithContentDescription(second).assertIsOn()
+        waitUntilOn("Log set 1 of Barbell Full Squat")
+        waitUntilOn(second)
         compose.onAllNodesWithText("2 of", substring = true).onFirst().assertIsDisplayed()
     }
 

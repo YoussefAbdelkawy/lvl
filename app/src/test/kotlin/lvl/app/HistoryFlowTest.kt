@@ -1,6 +1,5 @@
 package lvl.app
 
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -32,12 +31,14 @@ class HistoryFlowTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Inject lateinit var exercises: ExerciseRepository
+    @Inject lateinit var settings: lvl.core.data.SettingsRepository
     @Inject lateinit var routines: RoutineRepository
     @Inject lateinit var sessions: SessionRepository
 
     @Before fun setUp() {
         hilt.inject()
         runBlocking {
+            settings.setUnit(lvl.core.model.WeightUnit.KG) // the settings store outlives a single test
             exercises.seedCatalogue()
             val t = StarterRoutines.all.first { it.key == "full-body" }.routine
             routines.save(t.copy(active = true, days = t.days.map { it.copy(weekdays = emptySet()) }))
@@ -67,8 +68,7 @@ class HistoryFlowTest {
         waitFor("Est. 1RM")
         compose.screenshot("records")
         compose.onNodeWithText("Barbell Full Squat").performClick()
-        waitFor("ESTIMATED 1RM")
-        compose.onNodeWithText("Best 82.3 kg", substring = true).assertIsDisplayed() // 65 × (1 + 8/30)
+        waitFor("Best 82.3 kg") // 65 × (1 + 8/30)
         compose.screenshot("exercise-progress")
     }
 }
