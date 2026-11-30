@@ -117,6 +117,11 @@ class StatEngineTest {
         assertThat(s.stats.getValue(Stat.SENSE).xp).isEqualTo(StatEngine.ACTIVE_WEEK_SENSE)
     }
 
+    @Test fun theFirstSetAwakensAtLevelOne() {
+        assertThat(StatEngine.compute(emptyList(), emptyList(), d0).level).isEqualTo(0)
+        assertThat(StatEngine.compute(listOf(set(day = d0)), emptyList(), d0).level).isEqualTo(1)
+    }
+
     @Test fun buildNames() {
         assertThat(StatEngine.buildName(Stat.entries.associateWith { 0 })).isEqualTo("Unawakened")
         assertThat(StatEngine.buildName(Stat.entries.associateWith { 10 })).isEqualTo("Vanguard")

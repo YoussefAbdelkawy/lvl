@@ -186,7 +186,8 @@ object StatEngine {
         return HunterState(
             stats = stats,
             groups = groupXp.mapValues { value(it.value) },
-            level = level(total / 5),
+            // Your first logged set awakens you at level 1; after that the usual curve over total XP / 5.
+            level = if (total > 0) max(1, level(total / 5)) else 0,
             build = buildName(stats.mapValues { it.value.level }),
             form = form(daily, today),
             activeWeeks = active.size,
