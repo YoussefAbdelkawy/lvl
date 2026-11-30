@@ -1,5 +1,9 @@
 package lvl.feature.session
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,6 +87,11 @@ fun SessionScreen(
     val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(Unit) { vm.prEvents.collect { haptics.performHapticFeedback(HapticFeedbackType.LongPress) } }
+    // The lock-screen "Set done" button needs this on Android 13+. Asked once, on the first workout; a no keeps everything else working.
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     val session = when (val s = state) {
         SessionState.Loading -> return
