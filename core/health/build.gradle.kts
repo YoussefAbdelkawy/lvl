@@ -14,3 +14,7 @@ dependencies {
     ksp(libs.hilt.compiler)
     api(libs.kotlinx.coroutines.core)
 }
+
+dependencies {
+    api(project(":core:stats"))
+}

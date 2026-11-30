@@ -38,6 +38,11 @@ class MigrationTest {
             db.query("SELECT COUNT(*) FROM workout").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
             db.query("SELECT COUNT(*) FROM event").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
             db.query("SELECT COUNT(*) FROM body_metric").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(0) }
+            db.execSQL("INSERT INTO body_metric VALUES ('b1', 'BODYWEIGHT', 80.0, 1)")
+        }
+        helper.runMigrationsAndValidate(name, 4, true).use { db ->
+            db.query("SELECT value FROM body_metric").use { c -> c.moveToFirst(); assertThat(c.getDouble(0)).isEqualTo(80.0) }
+            db.query("SELECT COUNT(*) FROM activity_day").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(0) }
         }
     }
 }

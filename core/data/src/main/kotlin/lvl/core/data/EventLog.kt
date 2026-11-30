@@ -5,6 +5,8 @@ import java.time.Clock
 import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
+import lvl.core.data.db.ActivityDao
+import lvl.core.data.db.ActivityDayEntity
 import lvl.core.data.db.BodyDao
 import lvl.core.data.db.BodyMetricEntity
 import lvl.core.data.db.EventEntity
@@ -24,6 +26,7 @@ class EventLog @Inject constructor(
     private val db: LvlDatabase,
     private val sessions: SessionDao,
     private val body: BodyDao,
+    private val activity: ActivityDao,
     private val clock: Clock,
 ) {
     private fun zone() = ZoneId.systemDefault().id
@@ -40,6 +43,7 @@ class EventLog @Inject constructor(
     suspend fun rebuild() = db.withTransaction {
         sessions.clearWorkouts()
         body.clear()
+        activity.clear()
         sessions.events().forEach { project(eventJson.decodeFromString(Event.serializer(), it.payload)) }
     }
 
@@ -69,6 +73,7 @@ class EventLog @Inject constructor(
             is Event.WorkoutDeleted -> dao.deleteWorkout(e.workoutId)
             is Event.BodyLogged -> body.upsert(BodyMetricEntity(e.id, e.kind, e.value, e.at))
             is Event.BodyDeleted -> body.delete(e.id)
+            is Event.ActivitySynced -> activity.upsert(ActivityDayEntity(e.day, e.steps, e.cardioMinutes, e.avgHeartRate))
         }
     }
 }

@@ -63,8 +63,10 @@ class HealthDebugViewModel @Inject constructor(val reader: HealthReader) : ViewM
 @Composable
 fun HealthDebugScreen(vm: HealthDebugViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
         vm.refresh()
+        lvl.app.sync.HealthSyncWorker.schedule(context) // pull the new data into stats right away
     }
     LaunchedEffect(Unit) { vm.refresh() }
 

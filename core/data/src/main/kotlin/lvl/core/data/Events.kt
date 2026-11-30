@@ -54,6 +54,10 @@ sealed interface Event {
 
     @Serializable @SerialName("body_deleted")
     data class BodyDeleted(val id: String) : Event
+
+    /** One day's steps, cardio minutes and heart rate from Health Connect. A later event for the same day replaces it. */
+    @Serializable @SerialName("activity_synced")
+    data class ActivitySynced(val day: String, val steps: Long, val cardioMinutes: Int, val avgHeartRate: Int? = null) : Event
 }
 
 internal val Event.typeName: String
@@ -66,6 +70,7 @@ internal val Event.typeName: String
         is Event.WorkoutDeleted -> "workout_deleted"
         is Event.BodyLogged -> "body_logged"
         is Event.BodyDeleted -> "body_deleted"
+        is Event.ActivitySynced -> "activity_synced"
     }
 
 /** Events say which kind they are under "event", because set_logged has a field named "type". */
