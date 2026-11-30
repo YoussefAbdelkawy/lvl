@@ -31,6 +31,13 @@ class MigrationTest {
             db.query("SELECT name FROM routine").use { c -> c.moveToFirst(); assertThat(c.getString(0)).isEqualTo("Mine") }
             db.query("SELECT COUNT(*) FROM exercise").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
             db.query("SELECT COUNT(*) FROM workout").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(0) }
+            db.execSQL("INSERT INTO workout VALUES ('w1', 1, NULL, 'A', 0, 1, 'UTC', 'LIVE', 'FINISHED', NULL)")
+            db.execSQL("INSERT INTO event (type, at, zone, payload) VALUES ('workout_finished', 1, 'UTC', '{}')")
+        }
+        helper.runMigrationsAndValidate(name, 3, true).use { db ->
+            db.query("SELECT COUNT(*) FROM workout").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
+            db.query("SELECT COUNT(*) FROM event").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
+            db.query("SELECT COUNT(*) FROM body_metric").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(0) }
         }
     }
 }

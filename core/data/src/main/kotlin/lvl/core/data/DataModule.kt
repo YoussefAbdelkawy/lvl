@@ -24,4 +24,5 @@ object DataModule {
     @Provides fun exerciseDao(db: LvlDatabase) = db.exercises()
     @Provides fun routineDao(db: LvlDatabase) = db.routines()
     @Provides fun sessionDao(db: LvlDatabase) = db.sessions()
+    @Provides fun bodyDao(db: LvlDatabase) = db.body()
 }

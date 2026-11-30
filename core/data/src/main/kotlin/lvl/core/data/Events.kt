@@ -47,6 +47,13 @@ sealed interface Event {
     /** A finished workout the user removed from their history. */
     @Serializable @SerialName("workout_deleted")
     data class WorkoutDeleted(val workoutId: String) : Event
+
+    /** Bodyweight (kg), body fat (%) or a measurement (cm), see BodyMetric. */
+    @Serializable @SerialName("body_logged")
+    data class BodyLogged(val id: String, val kind: String, val value: Double, val at: Long) : Event
+
+    @Serializable @SerialName("body_deleted")
+    data class BodyDeleted(val id: String) : Event
 }
 
 internal val Event.typeName: String
@@ -57,6 +64,8 @@ internal val Event.typeName: String
         is Event.WorkoutFinished -> "workout_finished"
         is Event.WorkoutDiscarded -> "workout_discarded"
         is Event.WorkoutDeleted -> "workout_deleted"
+        is Event.BodyLogged -> "body_logged"
+        is Event.BodyDeleted -> "body_deleted"
     }
 
 /** Events say which kind they are under "event", because set_logged has a field named "type". */

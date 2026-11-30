@@ -94,3 +94,12 @@ data class WorkoutSetEntity(
     val isPr: Boolean,
     val note: String,
 )
+
+/** Bodyweight and measurements, derived from body_logged events. Values are kg, cm or %. */
+@Entity(tableName = "body_metric", indices = [Index("kind", "at")])
+data class BodyMetricEntity(
+    @PrimaryKey val id: String,
+    val kind: String,
+    val value: Double,
+    val at: Long,
+)
