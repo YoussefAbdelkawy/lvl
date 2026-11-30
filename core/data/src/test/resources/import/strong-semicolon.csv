@@ -1,0 +1,7 @@
+"Workout #";"Date";"Workout Name";"Duration (sec)";"Exercise Name";"Set Order";"Weight (kg)";"Reps";"RPE";"Distance (meters)";"Seconds";"Notes";"Workout Notes"
+1;"2026-09-01 18:00:00";"Push";3720;"Bench Press (Barbell)";"Note";;;;;;"Elbows in";""
+1;"2026-09-01 18:00:00";"Push";3720;"Bench Press (Barbell)";"W";40;10;;;;"";""
+1;"2026-09-01 18:00:00";"Push";3720;"Bench Press (Barbell)";"Rest Timer";;;;;120;"";""
+1;"2026-09-01 18:00:00";"Push";3720;"Bench Press (Barbell)";1;60;10;;;;"";""
+1;"2026-09-01 18:00:00";"Push";3720;"Bench Press (Barbell)";"F";60;7;;;;"";""
+1;"2026-09-01 18:00:00";"Push";3720;"Zercher Carry Thing";1;30;;;40;;"";""
