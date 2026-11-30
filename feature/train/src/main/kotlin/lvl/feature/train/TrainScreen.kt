@@ -125,6 +125,13 @@ fun TrainScreen(
                 Text("Browse by muscle, see what each one trains, add your own.", color = LvlColors.Muted)
             }
         }
+        item { SectionLabel("Data") }
+        item {
+            Panel(Modifier.fillMaxWidth(), onClick = { onOpen(TrainRoutes.DATA) }) {
+                Text("Import, export and backup", style = MaterialTheme.typography.titleMedium)
+                Text("Bring your Strong or Hevy history, or take everything with you.", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         item { Column(Modifier.padding(bottom = 24.dp)) {} }
     }
 

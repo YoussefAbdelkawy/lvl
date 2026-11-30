@@ -1,0 +1,6 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"QA","03 Mar 2025, 18:00","03 Mar 2025, 19:00","","Bench Press (Barbell)",,"",0,"warmup",20,10,,,
+"QA","03 Mar 2025, 18:00","03 Mar 2025, 19:00","","Bench Press (Barbell)",,"",1,"normal",60,5,,,
+"QA","03 Mar 2025, 18:00","03 Mar 2025, 19:00","","Bench Press (Barbell)",,"",2,"dropset",50,8,,,
+"QA","03 Mar 2025, 18:00","03 Mar 2025, 19:00","","Lateral Raise (Dumbbell)",0,"",0,"normal",10,12,,,
+"QA","03 Mar 2025, 18:00","03 Mar 2025, 19:00","","Triceps Pushdown",0,"",0,"failure",25,12,,,
