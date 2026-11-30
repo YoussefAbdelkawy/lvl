@@ -36,7 +36,8 @@ class SessionRepositoryTest {
     }
     private val routines = RoutineRepository(db.routines())
     private val exercises = ExerciseRepository(context, db.exercises(), SettingsRepository(context))
-    private val repo = SessionRepository(db, db.sessions(), routines, exercises, clock)
+    private val log = EventLog(db, db.sessions(), db.body(), clock)
+    private val repo = SessionRepository(db, db.sessions(), routines, exercises, clock, log)
 
     private val bench = "og:0025"
     private val row = "og:0027"
@@ -119,7 +120,7 @@ class SessionRepositoryTest {
         val logged = sets(a).first()
         repo.logSet(logged.id)
         // A fresh repository over the same database is what the app sees after being killed.
-        val reopened = SessionRepository(db, db.sessions(), routines, exercises, clock).active()!!
+        val reopened = SessionRepository(db, db.sessions(), routines, exercises, clock, log).active()!!
         assertThat(reopened.workout.id).isEqualTo(a)
         assertThat(reopened.sets.first { it.id == logged.id }.done).isTrue()
     }
