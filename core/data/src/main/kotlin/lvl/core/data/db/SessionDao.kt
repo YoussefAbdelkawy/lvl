@@ -14,6 +14,9 @@ interface SessionDao {
     @Query("SELECT * FROM event ORDER BY id")
     suspend fun events(): List<EventEntity>
 
+    @Query("SELECT * FROM event WHERE type IN (:types) ORDER BY id")
+    fun observeEventsOfType(types: List<String>): Flow<List<EventEntity>>
+
     @Insert
     suspend fun insertEvents(events: List<EventEntity>)
 

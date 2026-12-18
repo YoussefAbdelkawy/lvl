@@ -2,11 +2,13 @@ package lvl.core.data
 
 import android.content.Context
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.DayOfWeek
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -22,10 +24,21 @@ data class Settings(
     val mode: AthleteMode = AthleteMode.LIFTER,
     /** null = use the athlete mode's default. */
     val restSeconds: Int? = null,
+    /** The days the user plans to train. Rest-day quests and reminders follow these; routines with pinned days win. */
+    val trainingDays: Set<DayOfWeek> = DEFAULT_DAYS,
+    /** Hides the game strips (quests, Essence) on Today: plain tracker. */
+    val focusMode: Boolean = false,
+    /** Training-day reminder, at most one a day. Minutes after midnight, local time. */
+    val reminderOn: Boolean = true,
+    val reminderMinutes: Int = 17 * 60,
+    /** Onboarding finished (or skipped). */
+    val onboarded: Boolean = false,
 ) {
     val effectiveRestSeconds: Int get() = restSeconds ?: defaultRest(mode)
 
     companion object {
+        val DEFAULT_DAYS = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+
         fun defaultRest(mode: AthleteMode) = when (mode) {
             AthleteMode.POWERLIFTER -> 180
             AthleteMode.CROSSFIT -> 60
@@ -42,6 +55,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val mode = stringPreferencesKey("athlete_mode")
         val rest = intPreferencesKey("rest_seconds")
         val catalogue = intPreferencesKey("catalogue_version")
+        val days = stringPreferencesKey("training_days")
+        val focus = booleanPreferencesKey("focus_mode")
+        val reminderOn = booleanPreferencesKey("reminder_on")
+        val reminderMinutes = intPreferencesKey("reminder_minutes")
+        val onboarded = booleanPreferencesKey("onboarded")
     }
 
     val settings: Flow<Settings> = context.store.data.map { p ->
@@ -49,6 +67,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             unit = p[Keys.unit]?.let { runCatching { WeightUnit.valueOf(it) }.getOrNull() } ?: WeightUnit.KG,
             mode = p[Keys.mode]?.let { runCatching { AthleteMode.valueOf(it) }.getOrNull() } ?: AthleteMode.LIFTER,
             restSeconds = p[Keys.rest],
+            trainingDays = p[Keys.days]?.let(::parseDays) ?: Settings.DEFAULT_DAYS,
+            focusMode = p[Keys.focus] ?: false,
+            reminderOn = p[Keys.reminderOn] ?: true,
+            reminderMinutes = p[Keys.reminderMinutes] ?: (17 * 60),
+            onboarded = p[Keys.onboarded] ?: false,
         )
     }
 
@@ -58,6 +81,14 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setMode(mode: AthleteMode) = edit { it[Keys.mode] = mode.name }
     suspend fun setRestSeconds(seconds: Int?) = edit { if (seconds == null) it.remove(Keys.rest) else it[Keys.rest] = seconds }
 
+    suspend fun setTrainingDays(days: Set<DayOfWeek>) = edit { it[Keys.days] = days.sorted().joinToString(",") { d -> d.value.toString() } }
+    suspend fun setFocusMode(on: Boolean) = edit { it[Keys.focus] = on }
+    suspend fun setReminder(on: Boolean, minutes: Int) = edit { it[Keys.reminderOn] = on; it[Keys.reminderMinutes] = minutes.coerceIn(0, 24 * 60 - 1) }
+    suspend fun setOnboarded(done: Boolean) = edit { it[Keys.onboarded] = done }
+
+    /** Forgets every setting (used by "Delete all data"). */
+    suspend fun clear() = edit { it.clear() }
+
     internal suspend fun catalogueVersion(): Int? = context.store.data.first()[Keys.catalogue]
     internal suspend fun setCatalogueVersion(v: Int) = edit { it[Keys.catalogue] = v }
 
@@ -66,3 +97,6 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     }
 }
 
+/** "1,3,5" to Monday, Wednesday, Friday. Bad entries are skipped; an empty result falls back to the default. */
+internal fun parseDays(raw: String): Set<DayOfWeek> =
+    raw.split(',').mapNotNull { it.trim().toIntOrNull()?.takeIf { v -> v in 1..7 }?.let(DayOfWeek::of) }.toSet().ifEmpty { Settings.DEFAULT_DAYS }

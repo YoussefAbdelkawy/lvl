@@ -83,16 +83,27 @@ class SessionRepository @Inject constructor(
         return NextDay(routine, rotation.firstOrNull { it > lastIndex } ?: rotation.first())
     }
 
-    /** Starts a workout from a routine day, or an empty one. Never starts a second one: returns the open one instead. */
-    suspend fun start(next: NextDay?): String = db.withTransaction {
+    /**
+     * Starts a workout from a routine day, or an empty one. Never starts a second one: returns the open one instead.
+     * [loadFactor] below 1 starts lighter (the comeback card): working weights are scaled and rounded to [stepKg].
+     */
+    suspend fun start(next: NextDay?, loadFactor: Double = 1.0, stepKg: Double = 2.5): String = db.withTransaction {
         dao.active()?.let { return@withTransaction it.id }
         val id = newId()
         val started = now()
         val day = next?.day
         val event = Event.WorkoutStarted(id, next?.routine?.id, day?.id, day?.name ?: "Workout", WorkoutSource.LIVE.name, started)
         record(event)
-        dao.upsertSets(day?.exercises.orEmpty().flatMapIndexed { slot, pe -> prefill(id, slot, pe) })
+        val sets = day?.exercises.orEmpty().flatMapIndexed { slot, pe -> prefill(id, slot, pe) }
+        dao.upsertSets(if (loadFactor >= 1.0) sets else sets.map { it.lighter(loadFactor, stepKg) })
         id
+    }
+
+    private fun WorkoutSetEntity.lighter(factor: Double, stepKg: Double): WorkoutSetEntity {
+        val w = weightKg ?: return this
+        if (type == SetType.WARMUP.name || w <= 0) return this
+        val step = stepKg.takeIf { it > 0 } ?: 2.5
+        return copy(weightKg = (Math.round(w * factor / step) * step).coerceAtLeast(step))
     }
 
     /**
