@@ -49,6 +49,7 @@ class BodyFlowTest {
 
     @Test
     fun bodyweightShowsInPoundsAndANewEntryIsSaved() {
+        compose.awaitApp()
         compose.onNodeWithText("Train").performClick()
         compose.onNodeWithText("Body").performClick()
         waitFor("177.5 lb") // 80.5 kg

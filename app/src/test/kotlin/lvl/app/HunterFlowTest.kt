@@ -56,6 +56,7 @@ class HunterFlowTest {
 
     @Test
     fun hunterTabShowsLevelBuildBodyAndStats() {
+        compose.awaitApp()
         compose.onNodeWithText("Hunter").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("BUILD").fetchSemanticsNodes().isNotEmpty() }
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Lv", substring = true).fetchSemanticsNodes().size >= 6 }

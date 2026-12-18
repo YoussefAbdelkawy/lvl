@@ -56,6 +56,7 @@ class HistoryFlowTest {
 
     @Test
     fun historyRecordsAndChartShowLoggedWorkouts() {
+        compose.awaitApp()
         compose.onNodeWithText("Train").performClick()
         compose.onNodeWithText("History").performClick()
         waitFor("2 WORKOUTS")

@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -34,7 +35,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -201,13 +201,15 @@ private fun Choice(label: String, blurb: String?, selected: Boolean, onClick: ()
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayPicker(days: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
+    // Read through the configuration so day names follow a language change while the screen is open.
+    val locale = LocalConfiguration.current.locales[0]
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         DayOfWeek.entries.forEach { d ->
             FilterChip(
                 selected = d in days,
                 onClick = { onToggle(d) },
-                label = { Text(d.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
-                modifier = Modifier.semantics { contentDescription = d.getDisplayName(TextStyle.FULL, Locale.getDefault()) },
+                label = { Text(d.getDisplayName(TextStyle.SHORT, locale)) },
+                modifier = Modifier.semantics { contentDescription = d.getDisplayName(TextStyle.FULL, locale) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = LvlColors.Accent,
                     selectedLabelColor = LvlColors.Background,
