@@ -59,6 +59,10 @@ object StatEngine {
     const val ACTIVE_WEEK_DAYS = 3
     const val ACTIVE_WEEK_SENSE = 40.0
     private const val SECONDARY_SHARE = 0.4
+    /** "Return of the Hunter": after this many days away, the next [COMEBACK_DAYS] training days earn [COMEBACK_BONUS]. */
+    const val COMEBACK_GAP_DAYS = 10L
+    const val COMEBACK_DAYS = 2
+    const val COMEBACK_BONUS = 1.25
 
     /** StatLevel = floor(5 × (XP/100)^0.6): fast early, slower later. */
     fun level(xp: Double): Int = if (xp <= 0) 0 else floor(5 * (xp / 100).pow(0.6)).toInt()
@@ -115,10 +119,11 @@ object StatEngine {
         val allTimeBest = mutableMapOf<String, Double>()
         val muscleSetsToday = mutableMapOf<Pair<LocalDate, Muscle>, Int>()
         val loggedCardio = mutableMapOf<LocalDate, Int>()
+        val comeback = comebackDays(sets)
 
         for (s in sets.sortedBy { it.day }) {
             if (s.type == SetType.WARMUP) continue
-            val factor = if (s.source == WorkoutSource.PLANNED) PLANNED_FACTOR else 1.0
+            val factor = (if (s.source == WorkoutSource.PLANNED) PLANNED_FACTOR else 1.0) * (if (s.day in comeback) COMEBACK_BONUS else 1.0)
             if (s.feeds == StatFeed.STAMINA) {
                 loggedCardio.merge(s.day, (s.seconds ?: 0) / 60, Int::plus)
                 continue
@@ -192,6 +197,21 @@ object StatEngine {
             form = form(daily, today),
             activeWeeks = active.size,
         )
+    }
+
+    /**
+     * Training days that earn the comeback bonus: the first [COMEBACK_DAYS] training days after a gap of
+     * [COMEBACK_GAP_DAYS] or more. Coming back is rewarded, never the time away punished.
+     */
+    fun comebackDays(sets: List<SetRecord>): Set<LocalDate> {
+        val days = sets.filter { it.type != SetType.WARMUP }.map { it.day }.distinct().sorted()
+        val out = mutableSetOf<LocalDate>()
+        days.forEachIndexed { i, d ->
+            if (i > 0 && java.time.temporal.ChronoUnit.DAYS.between(days[i - 1], d) >= COMEBACK_GAP_DAYS) {
+                days.drop(i).take(COMEBACK_DAYS).forEach { out += it }
+            }
+        }
+        return out
     }
 
     /** Recent 28 days of XP per stat against the best 28-day window so far, as 0..1. */
