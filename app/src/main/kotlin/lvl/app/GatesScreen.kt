@@ -42,7 +42,7 @@ fun GatesScreen(onHealthCheck: () -> Unit) {
                     OutlinedButton(
                         onClick = { game.launch(RunConfig(System.currentTimeMillis(), 1, 1, 1, 1, 1)) },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("libGDX: drag the square") }
+                    ) { Text("Gate prototype: walk to the portal") }
                     lastRun?.let { Text(it, color = LvlColors.Muted) }
                 }
             }

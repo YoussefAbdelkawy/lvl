@@ -10,7 +10,7 @@ class GameActivity : AndroidApplication() {
         super.onCreate(savedInstanceState)
         val config = RunConfig.from(intent)
         initialize(
-            SquareGame(config) { result ->
+            GateGame(config) { result ->
                 runOnUiThread {
                     setResult(Activity.RESULT_OK, result.toIntent())
                     finish()

@@ -22,4 +22,4 @@ rootProject.name = "lvl"
 include(":app")
 include(":core:model", ":core:stats", ":core:data", ":core:designsystem", ":core:health")
 include(":feature:today", ":feature:train", ":feature:session", ":feature:hunter", ":feature:onboarding", ":feature:settings")
-include(":game")
+include(":game", ":game:core")

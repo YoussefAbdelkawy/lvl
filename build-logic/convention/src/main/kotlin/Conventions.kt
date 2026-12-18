@@ -119,5 +119,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
         }
         extensions.configure<KotlinJvmProjectExtension> { compilerOptions.jvmTarget.set(JvmTarget.JVM_17) }
         testDeps()
+        // CI runs `testDebugUnitTest`, which only Android modules define. Alias it so plain JVM modules' tests run too.
+        tasks.register("testDebugUnitTest") { dependsOn("test") }
     }
 }

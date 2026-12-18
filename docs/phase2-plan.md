@@ -1,0 +1,28 @@
+# Phase 2: Gates, milestone map
+
+Goal from the spec: Hunt, then Tower; 3–4 enemy types; E–C ranks; gear with % stats; Essence; the death rule;
+the Awakening tutorial gate. Runs last 3–8 minutes. Open-source pieces are listed in
+[design/phase2-open-source-survey.md](design/phase2-open-source-survey.md).
+
+Each milestone ships as its own PRs and ends with something Master can play from the test APK.
+
+| # | Milestone | What you can do on the phone | New pieces |
+|---|---|---|---|
+| **M1** | **Walkable E-rank Gate** | Tap Gates, enter a seeded dungeon of 6 rooms (entrance, fight, choice, fight, elite, boss), move with a thumb stick, walls block you, reach the boss portal to clear | `:game:core` (pure Kotlin) with room templates and the seeded generator; `GateGame` rendering with a following camera |
+| M2 | Combat in rooms | Doors lock when you enter a fight room; Skirmishers and Brutes spawn; basic attack, dodge, Shield Bash and Ground Slam from the demo; HP and death | Combat sim in `:game:core` (stats → damage, speed, dodge as in the demo's `derive`), gdx-ai pathfinding and steering |
+| M3 | Look and feel | Sprites, hit flashes, screen shake, telegraph rings, SFX and music | Art pack, KTX assets, shapedrawer, texture atlas, LDtk-drawn room chunks |
+| M4 | Rewards | Clear screen with loot; gear with % stats; Essence; losing loot on death | `RunResult` carries loot; Room tables for gear and Essence in `:core:data` |
+| M5 | Skills from stats | Skill unlocks driven by STR/VIT/AGI/STA/SENSE; 2–3 equipped skills | Small ability system (cost, cooldown, targeting, effects) |
+| M6 | Gate Board and ranks | Daily board of 3–5 gates, E–C ranks with green/yellow/red badges against Power Rating; Caster and Swarm enemies | Board generator, rank scaling, adaptive difficulty 0.85–1.15× |
+| M7 | Hunt and Tower formats, Awakening | One-big-monster Hunt (~4 min); Tower floors; the 3-minute tutorial gate after the first workout | Format rules on top of the generator |
+
+## M1 details
+
+- `:game:core` is a plain JVM module (no libGDX, no Android) so the generator is unit-tested quickly and can later
+  run balance simulations.
+- Generator: a seeded random walk places 6 rooms on a coarse grid in the spec's beat order. Each room picks a
+  hand-made template (ASCII) that fits its role. Corridors join each room to the next, so the run is a line with
+  no dead ends; Tower and Hunt will reuse the same pieces.
+- Same seed, same gate, so party "same seed" challenges work later.
+- `GateGame` draws floor, walls, doors and the boss portal with `ShapeRenderer` in the System palette, follows the
+  hunter with a camera, and uses a floating thumb stick like the demo. AGI already changes move speed.
