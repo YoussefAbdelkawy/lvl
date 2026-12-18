@@ -18,6 +18,13 @@ android {
         versionName = "0.1.0"
     }
     signingConfigs {
+        // A shared, public debug key (password "android"), so every CI test build installs over the last one.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (keystoreProps != null) {
             create("release") {
                 storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
