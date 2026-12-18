@@ -6,6 +6,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import lvl.core.data.ExerciseRepository
 import lvl.app.sync.HealthSyncWorker
@@ -28,6 +30,10 @@ class LvlApplication : Application() {
         appScope.launch(Dispatchers.IO) { exercises.seedCatalogue() }
         sessionNotifier.start(appScope)
         HealthSyncWorker.schedule(this)
-        appScope.launch { ReminderWorker.schedule(this@LvlApplication, settings.current()) }
+        // Plan the reminder now and again whenever its settings change.
+        appScope.launch {
+            settings.settings.map { Triple(it.reminderOn, it.reminderMinutes, it.onboarded) }.distinctUntilChanged()
+                .collect { ReminderWorker.schedule(this@LvlApplication, settings.current()) }
+        }
     }
 }

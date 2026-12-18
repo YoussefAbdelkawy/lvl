@@ -41,6 +41,7 @@ class HunterFlowTest {
         hilt.inject()
         runBlocking {
             settings.setUnit(WeightUnit.KG)
+            settings.setOnboarded(true) // skip onboarding: these tests start from Today
             exercises.seedCatalogue()
             val t = StarterRoutines.all.first { it.key == "upper-lower" }.routine
             val id = routines.save(t.copy(active = true, days = t.days.map { it.copy(weekdays = emptySet()) }))
@@ -55,6 +56,7 @@ class HunterFlowTest {
 
     @Test
     fun hunterTabShowsLevelBuildBodyAndStats() {
+        compose.awaitApp()
         compose.onNodeWithText("Hunter").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("BUILD").fetchSemanticsNodes().isNotEmpty() }
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Lv", substring = true).fetchSemanticsNodes().size >= 6 }

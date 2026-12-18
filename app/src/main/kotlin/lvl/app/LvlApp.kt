@@ -37,6 +37,25 @@ import kotlinx.coroutines.launch
 import lvl.core.data.SessionRepository
 import lvl.feature.train.TrainRoutes
 import lvl.feature.train.trainGraph
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import lvl.core.data.RoutineRepository
+import lvl.core.data.SettingsRepository
+import lvl.feature.onboarding.OnboardingExit
+import lvl.feature.onboarding.OnboardingScreen
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Today("today", "Today", Icons.Filled.Home),
@@ -50,8 +69,20 @@ object Routes {
 }
 
 @HiltViewModel
-class AppViewModel @Inject constructor(private val sessions: SessionRepository) : ViewModel() {
+class AppViewModel @Inject constructor(
+    private val sessions: SessionRepository,
+    settings: SettingsRepository,
+    routines: RoutineRepository,
+) : ViewModel() {
     private var checked = false
+
+    /**
+     * Null while loading. Onboarding shows on a fresh install only: someone who already has routines or workouts
+     * (an update from before onboarding existed, or a restored backup) goes straight in.
+     */
+    val needsOnboarding: StateFlow<Boolean?> = combine(settings.settings, routines.observeAll(), sessions.observeHistory()) { s, r, h ->
+        !s.onboarded && r.isEmpty() && h.isEmpty()
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Reopens a workout left open, e.g. when the app was killed mid-session. Once per launch. */
     fun resumeOpenWorkout(open: () -> Unit) {
@@ -63,6 +94,26 @@ class AppViewModel @Inject constructor(private val sessions: SessionRepository) 
 
 @Composable
 fun LvlApp(vm: AppViewModel = hiltViewModel()) {
+    val onboarding by vm.needsOnboarding.collectAsStateWithLifecycle()
+    var openImport by rememberSaveable { mutableStateOf(false) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    when (onboarding) {
+        null -> Box(Modifier.fillMaxSize().background(LvlColors.Background))
+        true -> Scaffold(containerColor = LvlColors.Background) { padding ->
+            Box(Modifier.padding(padding)) {
+                OnboardingScreen(onFinished = { exit ->
+                    // Asked once, here, where the reason is clear: the training-day reminder and the rest timer.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    openImport = exit == OnboardingExit.IMPORT
+                })
+            }
+        }
+        false -> MainApp(vm, openImport, onImportOpened = { openImport = false })
+    }
+}
+
+@Composable
+private fun MainApp(vm: AppViewModel, openImport: Boolean, onImportOpened: () -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val current = entry?.destination?.route
@@ -99,6 +150,7 @@ fun LvlApp(vm: AppViewModel = hiltViewModel()) {
             composable(Tab.Today.route) {
                 // Runs here, not above the NavHost, so the graph exists before navigating.
                 LaunchedEffect(Unit) { vm.resumeOpenWorkout { nav.navigate(SessionRoutes.SESSION) } }
+                LaunchedEffect(openImport) { if (openImport) { onImportOpened(); nav.navigate(TrainRoutes.DATA) } }
                 TodayScreen(
                     onOpenSession = { nav.navigate(SessionRoutes.SESSION) },
                     onOpenResults = { nav.navigate(SessionRoutes.results(it)) },

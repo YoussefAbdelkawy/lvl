@@ -7,6 +7,10 @@ import androidx.compose.ui.test.performClick
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import javax.inject.Inject
+import kotlinx.coroutines.runBlocking
+import lvl.core.data.SettingsRepository
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,8 +24,16 @@ class NavigationTest {
     @get:Rule(order = 0) val hilt = HiltAndroidRule(this)
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
+    @Inject lateinit var settings: SettingsRepository
+
+    @Before fun setUp() {
+        hilt.inject()
+        runBlocking { settings.setOnboarded(true) }
+    }
+
     @Test
     fun gatesTabShowsPhaseTwoMessage() {
+        compose.awaitApp()
         compose.onNodeWithText("Gates").performClick()
         compose.onNodeWithText("Dungeon runs arrive in Phase 2", substring = true).assertIsDisplayed()
     }

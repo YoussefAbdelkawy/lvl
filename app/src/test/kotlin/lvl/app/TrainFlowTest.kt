@@ -30,14 +30,16 @@ class TrainFlowTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Inject lateinit var exercises: ExerciseRepository
+    @Inject lateinit var settings: lvl.core.data.SettingsRepository
 
     @Before fun setUp() {
         hilt.inject()
-        runBlocking { exercises.seedCatalogue() }
+        runBlocking { settings.setOnboarded(true); exercises.seedCatalogue() }
     }
 
     @Test
     fun templateBecomesAnEditableActiveRoutine() {
+        compose.awaitApp()
         compose.onNodeWithText("Train").performClick()
         compose.onNodeWithText("From a template").performClick()
         compose.screenshot("train-templates")
@@ -51,6 +53,7 @@ class TrainFlowTest {
 
     @Test
     fun dataScreenExplainsImportAndBackup() {
+        compose.awaitApp()
         compose.onNodeWithText("Train").performClick()
         compose.onNodeWithText("Import, export and backup").performClick()
         compose.onNodeWithText("Import from Strong or Hevy").assertIsDisplayed()
@@ -59,6 +62,7 @@ class TrainFlowTest {
 
     @Test
     fun libraryFiltersByMuscleGroup() {
+        compose.awaitApp()
         compose.onNodeWithText("Train").performClick()
         compose.onNodeWithText("Exercise library").performClick()
         compose.onNodeWithText("Search exercises").performTextInput("full squat")
