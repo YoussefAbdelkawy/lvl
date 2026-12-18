@@ -5,6 +5,9 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -34,10 +37,14 @@ data class Session(
 
 data class DayHeartRate(val date: LocalDate, val avgBpm: Long, val maxBpm: Long, val samples: Int)
 
+/** One day's recovery: sleep that ended that morning (minutes asleep), average HRV (RMSSD, ms), resting heart rate. */
+data class DayRecovery(val date: LocalDate, val sleepMinutes: Int?, val hrvMs: Double?, val restingHr: Int?)
+
 data class HealthWeek(
     val steps: List<DaySteps>,
     val sessions: List<Session>,
     val heartRate: List<DayHeartRate>,
+    val recovery: List<DayRecovery>,
     /** Package names that wrote the data, e.g. com.fitbit.FitbitMobile. */
     val sources: Set<String>,
 )
@@ -60,6 +67,9 @@ class HealthReader @Inject constructor(@ApplicationContext private val context: 
         HealthPermission.getReadPermission(StepsRecord::class),
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
         HealthPermission.getReadPermission(HeartRateRecord::class),
+        HealthPermission.getReadPermission(SleepSessionRecord::class),
+        HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
+        HealthPermission.getReadPermission(RestingHeartRateRecord::class),
     )
 
     fun availability(): HealthAvailability = when (HealthConnectClient.getSdkStatus(context)) {
@@ -90,7 +100,10 @@ class HealthReader @Inject constructor(@ApplicationContext private val context: 
                     timeRangeFilter = TimeRangeFilter.between(startLocal, endLocal),
                     timeRangeSlicer = Period.ofDays(1),
                 ),
-            ).map { DaySteps(it.startTime.toLocalDate(), it.result[StepsRecord.COUNT_TOTAL] ?: 0L) }
+            ).map {
+                it.result.dataOrigins.forEach { o -> sources += o.packageName }
+                DaySteps(it.startTime.toLocalDate(), it.result[StepsRecord.COUNT_TOTAL] ?: 0L)
+            }
         } else emptyList()
 
         val sessions = if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) in granted) {
@@ -111,7 +124,30 @@ class HealthReader @Inject constructor(@ApplicationContext private val context: 
                 .sortedBy { it.date }
         } else emptyList()
 
-        return HealthWeek(steps, sessions, heartRate, sources)
+        // Sleep counts toward the day it ends on (the morning after), minus time marked awake or out of bed.
+        val sleep = if (HealthPermission.getReadPermission(SleepSessionRecord::class) in granted) {
+            readAll<SleepSessionRecord>(start.minus(Duration.ofHours(18)), end)
+                .onEach { sources += it.metadata.dataOrigin.packageName }
+                .groupBy { it.endTime.atZone(zone).toLocalDate() }
+                .mapValues { (_, nights) -> nights.sumOf { asleepMinutes(it) }.toInt() }
+                .filterKeys { it >= startDate }
+        } else emptyMap()
+        val hrv = if (HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class) in granted) {
+            readAll<HeartRateVariabilityRmssdRecord>(start, end)
+                .onEach { sources += it.metadata.dataOrigin.packageName }
+                .groupBy { it.time.atZone(zone).toLocalDate() }
+                .mapValues { (_, r) -> r.map { it.heartRateVariabilityMillis }.average() }
+        } else emptyMap()
+        val resting = if (HealthPermission.getReadPermission(RestingHeartRateRecord::class) in granted) {
+            readAll<RestingHeartRateRecord>(start, end)
+                .onEach { sources += it.metadata.dataOrigin.packageName }
+                .groupBy { it.time.atZone(zone).toLocalDate() }
+                .mapValues { (_, r) -> r.minOf { it.beatsPerMinute }.toInt() }
+        } else emptyMap()
+        val recovery = (sleep.keys + hrv.keys + resting.keys).toSortedSet()
+            .map { DayRecovery(it, sleep[it], hrv[it], resting[it]) }
+
+        return HealthWeek(steps, sessions, heartRate, recovery, sources)
     }
 
     /**
@@ -125,7 +161,7 @@ class HealthReader @Inject constructor(@ApplicationContext private val context: 
         val hrSamples = if (HealthPermission.getReadPermission(HeartRateRecord::class) in granted && cardio.isNotEmpty()) {
             readAll<HeartRateRecord>(cardio.minOf { it.start }, cardio.maxOf { it.end }).flatMap { it.samples }
         } else emptyList()
-        val dates = (week.steps.map { it.date } + cardio.map { it.start.atZone(zone).toLocalDate() }).toSortedSet()
+        val dates = (week.steps.map { it.date } + cardio.map { it.start.atZone(zone).toLocalDate() } + week.recovery.map { it.date }).toSortedSet()
         return dates.map { date ->
             val todays = cardio.filter { it.start.atZone(zone).toLocalDate() == date }
             val bpm = hrSamples.filter { h -> todays.any { h.time >= it.start && h.time <= it.end } }.map { it.beatsPerMinute }
@@ -134,8 +170,18 @@ class HealthReader @Inject constructor(@ApplicationContext private val context: 
                 steps = week.steps.firstOrNull { it.date == date }?.steps ?: 0,
                 cardioMinutes = todays.sumOf { it.minutes }.toInt(),
                 avgHeartRate = bpm.takeIf { it.isNotEmpty() }?.average()?.toInt(),
+                sleepMinutes = week.recovery.firstOrNull { it.date == date }?.sleepMinutes,
+                hrvMs = week.recovery.firstOrNull { it.date == date }?.hrvMs,
+                restingHr = week.recovery.firstOrNull { it.date == date }?.restingHr,
             )
         }
+    }
+
+    private fun asleepMinutes(r: SleepSessionRecord): Long {
+        val total = Duration.between(r.startTime, r.endTime).toMinutes()
+        val awake = r.stages.filter { it.stage == SleepSessionRecord.STAGE_TYPE_AWAKE || it.stage == SleepSessionRecord.STAGE_TYPE_OUT_OF_BED }
+            .sumOf { Duration.between(it.startTime, it.endTime).toMinutes() }
+        return (total - awake).coerceAtLeast(0)
     }
 
     private companion object {

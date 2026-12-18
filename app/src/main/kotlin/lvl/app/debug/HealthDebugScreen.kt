@@ -81,7 +81,7 @@ fun HealthDebugScreen(vm: HealthDebugViewModel = hiltViewModel()) {
             is HealthDebugState.Failed -> item { Text("Read failed: ${s.message}", color = LvlColors.Red) }
             HealthDebugState.NeedsPermission -> item {
                 Panel {
-                    Text("lvl reads steps, workouts and heart rate to feed your STA stat. The data stays on this phone.")
+                    Text("lvl reads steps, workouts, heart rate, sleep, HRV and resting heart rate for your stats and daily buffs. The data stays on this phone.")
                     Button(onClick = { launcher.launch(vm.reader.permissions) }) { Text("Allow Health Connect") }
                 }
             }
@@ -95,6 +95,18 @@ fun HealthDebugScreen(vm: HealthDebugViewModel = hiltViewModel()) {
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
+                if (w.sources.isEmpty()) item {
+                    Panel {
+                        Text("No app is sharing data with Health Connect yet", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "lvl can only read what other apps write into Health Connect. Open your watch's app (for Fitbit: " +
+                                "the Fitbit app's settings, then Health Connect) and turn on sharing for steps, heart rate, " +
+                                "sleep, heart rate variability and resting heart rate. Wear the watch, let it sync, then come back.",
+                            color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall,
+                        )
+                        Button(onClick = { vm.refresh() }) { Text("Check again") }
+                    }
+                }
                 if (s.granted < vm.reader.permissions.size) item {
                     Button(onClick = { launcher.launch(vm.reader.permissions) }) { Text("Grant the rest") }
                 }
@@ -106,6 +118,14 @@ fun HealthDebugScreen(vm: HealthDebugViewModel = hiltViewModel()) {
                 item { SectionLabel("Heart rate") }
                 if (w.heartRate.isEmpty()) item { Text("None", color = LvlColors.Muted) }
                 items(w.heartRate) { Text("${it.date}: avg ${it.avgBpm}, max ${it.maxBpm} bpm (${it.samples} samples)") }
+                item { SectionLabel("Sleep, HRV and resting heart rate") }
+                if (w.recovery.isEmpty()) item { Text("None", color = LvlColors.Muted) }
+                items(w.recovery) { r ->
+                    val sleep = r.sleepMinutes?.let { "${it / 60} h ${it % 60} min sleep" } ?: "no sleep"
+                    val hrv = r.hrvMs?.let { "HRV ${"%.0f".format(it)} ms" } ?: "no HRV"
+                    val rest = r.restingHr?.let { "resting $it bpm" } ?: "no resting HR"
+                    Text("${r.date}: $sleep · $hrv · $rest")
+                }
             }
         }
     }

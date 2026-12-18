@@ -17,8 +17,8 @@ Because the answer to the first question is "No", the data-type sections stay em
 
 Health Connect access needs its own declaration. Draft answers:
 
-- **Permissions requested:** Read steps, Read exercise, Read heart rate.
-- **Use:** fitness features inside the app only: step quests, cardio quests and the Stamina stat.
+- **Permissions requested:** Read steps, Read exercise, Read heart rate, Read sleep, Read heart rate variability, Read resting heart rate.
+- **Use:** fitness features inside the app only: step quests, cardio quests, the Stamina and Sense stats, and daily recovery buffs and debuffs.
 - **Shared with third parties:** No.
 - **Used for advertising:** No.
 - **Stored off device:** No.

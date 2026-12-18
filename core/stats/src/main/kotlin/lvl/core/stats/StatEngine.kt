@@ -33,7 +33,18 @@ data class SetRecord(
 )
 
 /** A day of movement outside logged lifting: steps and cardio minutes (Health Connect), average heart rate if known. */
-data class ActivityDay(val day: LocalDate, val steps: Long, val cardioMinutes: Int, val avgHeartRate: Int? = null)
+data class ActivityDay(
+    val day: LocalDate,
+    val steps: Long,
+    val cardioMinutes: Int,
+    val avgHeartRate: Int? = null,
+    /** Sleep that ended on this day (the night before), minutes asleep. */
+    val sleepMinutes: Int? = null,
+    /** Heart rate variability (RMSSD, ms) measured on this day, usually overnight. */
+    val hrvMs: Double? = null,
+    /** Resting heart rate on this day, bpm. */
+    val restingHr: Int? = null,
+)
 
 data class StatValue(val xp: Double, val level: Int, val progress: Double)
 
@@ -45,6 +56,8 @@ data class HunterState(
     /** 0..1 per stat: recent 4 weeks against your best 4 weeks. Information only; it never takes XP away. */
     val form: Map<Stat, Double>,
     val activeWeeks: Int,
+    /** Today's buffs and debuffs from sleep, HRV and resting heart rate. */
+    val recovery: RecoveryStatus = RecoveryStatus.NONE,
 )
 
 /**
@@ -180,6 +193,10 @@ object StatEngine {
             add(Stat.STA, stamina(minutes, a?.steps ?: 0, a?.avgHeartRate), day)
         }
 
+        // Recovery XP from Health Connect: good nights and HRV at or above your normal feed SENSE; a falling resting
+        // heart rate feeds STA. Only ever adds, so a bad night costs nothing.
+        Recovery.xp(activity).forEach { (day, gains) -> gains.forEach { (stat, xp) -> add(stat, xp, day) } }
+
         // SENSE for consistency: a week with 3+ training days.
         val trainingDays = (sets.filter { it.type != SetType.WARMUP }.map { it.day } + loggedCardio.keys + activity.filter { it.cardioMinutes >= 20 }.map { it.day }).toSet()
         val weeks = trainingDays.groupBy { it.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
@@ -196,6 +213,7 @@ object StatEngine {
             build = buildName(stats.mapValues { it.value.level }),
             form = form(daily, today),
             activeWeeks = active.size,
+            recovery = Recovery.status(activity, today),
         )
     }
 

@@ -10,6 +10,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import lvl.core.data.db.ActivityDayEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.flowOn
@@ -36,15 +37,16 @@ class HunterRepository @Inject constructor(
     private val clock: Clock,
 ) {
     fun observeActivity(): Flow<List<ActivityDay>> = activityDao.observeAll().map { list ->
-        list.map { ActivityDay(LocalDate.parse(it.day), it.steps, it.cardioMinutes, it.avgHeartRate) }
+        list.map { ActivityDay(LocalDate.parse(it.day), it.steps, it.cardioMinutes, it.avgHeartRate, it.sleepMinutes, it.hrvMs, it.restingHr) }
     }
 
     /** Records the days that changed since the last sync. Health Connect is read elsewhere (it is Android-only). */
     suspend fun sync(days: List<ActivityDay>) = db.withTransaction {
         days.forEach { d ->
             val old = activityDao.get(d.day.toString())
-            if (old == null || old.steps != d.steps || old.cardioMinutes != d.cardioMinutes || old.avgHeartRate != d.avgHeartRate) {
-                log.record(Event.ActivitySynced(d.day.toString(), d.steps, d.cardioMinutes, d.avgHeartRate))
+            val new = ActivityDayEntity(d.day.toString(), d.steps, d.cardioMinutes, d.avgHeartRate, d.sleepMinutes, d.hrvMs, d.restingHr)
+            if (old != new) {
+                log.record(Event.ActivitySynced(d.day.toString(), d.steps, d.cardioMinutes, d.avgHeartRate, d.sleepMinutes, d.hrvMs, d.restingHr))
             }
         }
     }

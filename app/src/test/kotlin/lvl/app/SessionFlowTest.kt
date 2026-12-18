@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import com.google.common.truth.Truth.assertThat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -77,7 +78,7 @@ class SessionFlowTest {
     fun coldStartToFirstLoggedSetInTwoTaps() {
         waitFor("Full Body A")
         compose.screenshot("today")
-        compose.onNodeWithText("Start").performClick() // tap 1
+        compose.onNodeWithText("Start").performScrollTo().performClick() // tap 1
         val firstSet = "Log set 1 of Barbell Full Squat"
         compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription(firstSet).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(firstSet).performClick() // tap 2
@@ -94,7 +95,7 @@ class SessionFlowTest {
             routines.save(r.copy(days = r.days.map { d -> d.copy(exercises = d.exercises.map { pe -> pe.copy(sets = pe.sets.map { it.copy(weightKg = null) }) }) }))
         }
         waitFor("Full Body A")
-        compose.onNodeWithText("Start").performClick()
+        compose.onNodeWithText("Start").performScrollTo().performClick()
         val firstSet = "Log set 1 of Barbell Full Squat"
         compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription(firstSet).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(firstSet).performClick()
@@ -107,7 +108,7 @@ class SessionFlowTest {
     @Test
     fun interruptedSessionResumesWhereItWas() {
         waitFor("Full Body A")
-        compose.onNodeWithText("Start").performClick()
+        compose.onNodeWithText("Start").performScrollTo().performClick()
         val second = "Log set 2 of Barbell Full Squat"
         compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription(second).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Log set 1 of Barbell Full Squat").performClick()
@@ -127,7 +128,7 @@ class SessionFlowTest {
     @Test
     fun didItAsPlannedLogsTheWholeDayInOneTap() {
         waitFor("Full Body A")
-        compose.onNodeWithText("Already did it as planned").performClick()
+        compose.onNodeWithText("Already did it as planned").performScrollTo().performClick()
         // The first workout ever is the Awakening; the Results screen shows what it gave.
         waitFor("You have awakened")
         waitFor("STATS GAINED")
@@ -137,5 +138,20 @@ class SessionFlowTest {
         assertThat(logged).hasSize(1)
         assertThat(logged.single().source).isEqualTo(WorkoutSource.PLANNED)
         assertThat(runBlocking { sessions.workout(logged.single().id)!!.sets.none { it.isPr } }).isTrue()
+    }
+
+    @Test
+    fun theHomeShowsTheHunterAndChooseAnotherWorkoutStartsAnyDay() {
+        waitFor("Full Body A")
+        compose.onAllNodesWithText("Level", substring = true).onFirst().assertExists()
+        compose.onNodeWithText("Choose another workout").performScrollTo().performClick()
+        waitFor("Start a workout")
+        compose.screenshot("workout-picker")
+        compose.onNodeWithText("Empty workout").assertExists()
+        compose.onNodeWithText("Create a routine").assertExists()
+        compose.onAllNodesWithText("Full Body A").onFirst().assertExists()
+        compose.onNodeWithText("Empty workout").performClick()
+        compose.waitUntil(5_000) { runBlocking { sessions.active() } != null }
+        assertThat(runBlocking { sessions.active()!!.sets }).isEmpty()
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
@@ -23,6 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +45,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import lvl.core.data.ActiveSession
 import lvl.core.data.ExerciseRepository
+import lvl.core.data.HunterRepository
 import lvl.core.data.NextDay
 import lvl.core.data.QuestBoard
 import lvl.core.data.QuestRepository
@@ -54,6 +59,11 @@ import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 import lvl.core.designsystem.formatNumber
 import lvl.core.model.Exercise
+import lvl.core.model.Routine
+import lvl.core.model.RoutineDay
+import lvl.core.stats.HunterState
+import lvl.feature.hunter.HunterSummary
+import lvl.feature.hunter.RecoveryPanel
 import lvl.core.stats.Plates
 import lvl.core.stats.QuestKind
 import lvl.core.stats.QuestProgress
@@ -66,22 +76,31 @@ data class TodayState(
     val exercises: Map<String, Exercise> = emptyMap(),
     val board: QuestBoard? = null,
     val settings: Settings = Settings(),
+    val hunter: HunterState? = null,
+    val routines: List<Routine> = emptyList(),
 )
 
 @HiltViewModel
 class TodayViewModel @Inject constructor(
     private val sessions: SessionRepository,
     private val quests: QuestRepository,
-    routines: RoutineRepository,
+    private val routines: RoutineRepository,
     exercises: ExerciseRepository,
     settings: SettingsRepository,
+    hunter: HunterRepository,
 ) : ViewModel() {
-    private val base = combine(sessions.observeActive(), routines.observeAll(), sessions.observeHistory(), exercises.observeAll()) { active, _, _, ex ->
-        TodayState(false, active, if (active == null) sessions.nextDay() else null, ex.associateBy { it.id })
+    private val base = combine(sessions.observeActive(), routines.observeAll(), sessions.observeHistory(), exercises.observeAll()) { active, all, _, ex ->
+        TodayState(false, active, if (active == null) sessions.nextDay() else null, ex.associateBy { it.id }, routines = all)
     }
 
-    val state = combine(base, quests.observeBoard(), settings.settings) { s, board, set -> s.copy(board = board, settings = set) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayState())
+    val state = combine(base, quests.observeBoard(), settings.settings, hunter.observeState()) { s, board, set, h ->
+        s.copy(board = board, settings = set, hunter = h)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayState())
+
+    /** A blank routine, opened straight in the editor. */
+    fun newRoutine(onCreated: (Long) -> Unit) = viewModelScope.launch {
+        onCreated(routines.save(Routine(name = "New routine", days = listOf(RoutineDay(name = "Day 1", exercises = emptyList())))))
+    }
 
     fun start(next: NextDay?, onStarted: () -> Unit) = viewModelScope.launch { sessions.start(next); onStarted() }
 
@@ -106,10 +125,12 @@ fun TodayScreen(
     onOpenResults: (String) -> Unit,
     onOpenTrain: () -> Unit,
     onOpenSettings: () -> Unit = {},
+    onOpenRoutine: (Long) -> Unit = {},
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     if (s.loading) return
+    var picking by rememberSaveable { mutableStateOf(false) }
     // The game layer (Essence, quests, comeback) shows only with a board and Focus mode off.
     val board = s.board?.takeIf { !s.settings.focusMode }
     Column(
@@ -126,6 +147,12 @@ fun TodayScreen(
                 )
             }
             IconButton(onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = LvlColors.Muted) }
+        }
+        // Home opens on the hunter: who you are today, then what to do about it.
+        val hunter = s.hunter
+        if (hunter != null && !s.settings.focusMode) {
+            HunterSummary(hunter)
+            RecoveryPanel(hunter.recovery)
         }
         val active = s.active
         val next = s.next
@@ -145,6 +172,7 @@ fun TodayScreen(
                     color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall,
                 )
                 Button({ vm.start(next, onOpenSession) }, Modifier.fillMaxWidth()) { Text("Start") }
+                OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text("Choose another workout") }
                 if (next.day.exercises.isNotEmpty()) {
                     TextButton({ vm.didItAsPlanned(next, onOpenResults) }, Modifier.fillMaxWidth()) { Text("Already did it as planned") }
                 }
@@ -154,10 +182,57 @@ fun TodayScreen(
                 Text("Pick a classic split in Train, or just start and add exercises as you go.", color = LvlColors.Muted)
                 Button({ vm.start(null, onOpenSession) }, Modifier.fillMaxWidth()) { Text("Start empty workout") }
                 OutlinedButton(onOpenTrain, Modifier.fillMaxWidth()) { Text("Choose a routine") }
+                TextButton({ vm.newRoutine(onOpenRoutine) }, Modifier.fillMaxWidth()) { Text("Create my own routine") }
             }
         }
         if (board != null) Quests(board, s, vm)
     }
+    if (picking) {
+        WorkoutPicker(
+            routines = s.routines,
+            onPick = { routine, day -> picking = false; vm.start(NextDay(routine, day), onOpenSession) },
+            onEmpty = { picking = false; vm.start(null, onOpenSession) },
+            onCreate = { picking = false; vm.newRoutine(onOpenRoutine) },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+/** Every saved routine day, plus an empty workout or a new routine. */
+@Composable
+private fun WorkoutPicker(
+    routines: List<Routine>,
+    onPick: (Routine, Int) -> Unit,
+    onEmpty: () -> Unit,
+    onCreate: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Start a workout") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                routines.sortedByDescending { it.active }.forEach { r ->
+                    Text(
+                        r.name.uppercase() + if (r.active) " · ACTIVE" else "",
+                        style = MaterialTheme.typography.labelMedium, color = LvlColors.Accent,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    r.days.forEachIndexed { i, d ->
+                        TextButton({ onPick(r, i) }, Modifier.fillMaxWidth()) {
+                            Text(d.name, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+                if (routines.isEmpty()) Text("No saved routines yet.", color = LvlColors.Muted)
+                OutlinedButton(onEmpty, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Empty workout") }
+                OutlinedButton(onCreate, Modifier.fillMaxWidth()) { Text("Create a routine") }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        containerColor = LvlColors.Panel,
+    )
 }
 
 @Composable

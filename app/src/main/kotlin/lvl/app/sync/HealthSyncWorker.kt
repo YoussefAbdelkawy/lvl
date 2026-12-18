@@ -39,7 +39,8 @@ class HealthSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
     }
 
     companion object {
-        private const val DAYS = 7L
+        // 30 days: Health Connect lets an app read about a month back, and the HRV and resting heart rate baselines need it.
+        private const val DAYS = 30L
 
         /** Every 6 hours, plus once now (e.g. right after the user grants permission). */
         fun schedule(context: Context) {

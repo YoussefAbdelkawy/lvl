@@ -9,9 +9,9 @@ import androidx.room.RoomDatabase
         ExerciseEntity::class, RoutineEntity::class, RoutineDayEntity::class,
         EventEntity::class, WorkoutEntity::class, WorkoutSetEntity::class, BodyMetricEntity::class, ActivityDayEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 abstract class LvlDatabase : RoomDatabase() {
     abstract fun exercises(): ExerciseDao

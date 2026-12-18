@@ -31,6 +31,9 @@ If you allow it, lvl reads these from Health Connect:
 | Steps | Rest-day and weekly step quests, and the Stamina stat |
 | Exercise sessions | Counting cardio minutes from your watch or other apps, for cardio quests and Stamina |
 | Heart rate (during exercise sessions only) | Judging how hard a cardio session was, for the Stamina stat |
+| Sleep sessions | How long you slept, for the Sense stat and the daily Well Rested or Fatigued effect |
+| Heart rate variability (RMSSD) | Compared with your own 30-day normal, for the Sense stat and the daily Primed or Strained effect |
+| Resting heart rate | Compared with your own normal, for the Stamina stat and the daily Strained effect |
 
 lvl only reads. It never writes to Health Connect, and the data it reads is used only for the features above, on your
 phone. It is not shared, sold, or used for advertising. Health Connect data is used in line with the
