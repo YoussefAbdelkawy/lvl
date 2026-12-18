@@ -68,8 +68,10 @@ class QuestFlowTest {
         compose.screenshot("today-quests")
         compose.onNodeWithText("Pick 2 of these", substring = true).performScrollTo()
         compose.onAllNodesWithText("Pick").onFirst().performScrollTo().performClick()
-        compose.waitUntil(5_000) { runBlocking { quests.observeBoard().first().picked.size } == 1 }
+        // Wait on the UI first: fetching semantics idles the main looper, which the view model's pick needs to finish.
+        // A bare runBlocking poll inside waitUntil never lets it run.
         waitFor("Pick 1 of these")
+        assertThat(runBlocking { quests.observeBoard().first().picked }).hasSize(1)
         compose.screenshot("today-weekly")
     }
 

@@ -29,6 +29,8 @@ enum class QuestKind {
     STEP_DAYS,
     /** Days this week with mobility or core work. */
     SENSE_DAYS,
+    /** Body groups trained with a hard set this week. Always offered, so a new hunter still gets a full board. */
+    ALL_GROUPS,
 }
 
 /**
@@ -154,6 +156,10 @@ object QuestEngine {
             pool += Quest("w:$w:stepdays", QuestKind.STEP_DAYS, "Road work", "8,000 steps on 4 days this week.", 4, WEEKLY_ESSENCE, amount = 8_000)
         }
         pool += Quest("w:$w:sense", QuestKind.SENSE_DAYS, "Sharpen your sense", "Mobility or core work on 2 days this week.", 2, WEEKLY_ESSENCE)
+        pool += Quest(
+            "w:$w:allgroups", QuestKind.ALL_GROUPS, "Leave nothing out",
+            "Train every body group this week: chest, back, shoulders, arms, core and legs.", BodyGroup.entries.size, WEEKLY_ESSENCE,
+        )
 
         val lead = pool.firstOrNull { it.kind == QuestKind.TRAIN_GROUP }
         val rng = Random(w.toEpochDay() * 31 + reroll)
@@ -206,6 +212,7 @@ object QuestEngine {
             }
             QuestKind.STEP_DAYS -> acts.count { it.steps >= (quest.amount ?: 0) }
             QuestKind.SENSE_DAYS -> mine.filter { it.feeds == StatFeed.SENSE }.map { it.day }.distinct().size
+            QuestKind.ALL_GROUPS -> mine.filter { it.feeds != StatFeed.STAMINA }.flatMap { s -> s.primary.map { it.group } }.distinct().size
         }
         return QuestProgress(quest, current)
     }

@@ -104,17 +104,17 @@ fun TodayScreen(
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
     if (s.loading) return
-    val board = s.board
-    val game = board != null && !s.settings.focusMode
+    // The game layer (Essence, quests, comeback) shows only with a board and Focus mode off.
+    val board = s.board?.takeIf { !s.settings.focusMode }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Today", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-            if (game) {
+            if (board != null) {
                 Text(
-                    "Essence ${board!!.essence}",
+                    "Essence ${board.essence}",
                     style = MaterialTheme.typography.titleMedium, color = LvlColors.Accent,
                     modifier = Modifier.semantics { contentDescription = "Essence: ${board.essence}" },
                 )
@@ -122,7 +122,7 @@ fun TodayScreen(
         }
         val active = s.active
         val next = s.next
-        if (game && active == null && board!!.comeback) ComebackCard(board.daysAway ?: 0) { vm.startLighter(next, onOpenSession) }
+        if (board != null && active == null && board.comeback) ComebackCard(board.daysAway ?: 0) { vm.startLighter(next, onOpenSession) }
         when {
             active != null -> GlowPanel(Modifier.fillMaxWidth()) {
                 Text("Workout in progress", style = MaterialTheme.typography.labelMedium, color = LvlColors.Accent)
@@ -149,7 +149,7 @@ fun TodayScreen(
                 OutlinedButton(onOpenTrain, Modifier.fillMaxWidth()) { Text("Choose a routine") }
             }
         }
-        if (game) Quests(board!!, s, vm)
+        if (board != null) Quests(board, s, vm)
     }
 }
 
@@ -245,5 +245,6 @@ private fun progressText(p: QuestProgress): String {
         QuestKind.STEPS -> "$n / $t steps"
         QuestKind.MOBILITY, QuestKind.CARDIO_MINUTES -> "$n / $t min"
         QuestKind.TRAIN_GROUP, QuestKind.TRAINING_DAYS, QuestKind.STEP_DAYS, QuestKind.SENSE_DAYS -> "$n / $t days"
+        QuestKind.ALL_GROUPS -> "$n / $t groups"
     }
 }
