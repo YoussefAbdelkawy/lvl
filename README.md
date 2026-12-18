@@ -24,6 +24,27 @@ Requirements: JDK 17 or newer (21 recommended), the Android SDK with platform `a
 
 Set `sdk.dir` in `local.properties` (or `ANDROID_HOME`) to your SDK.
 
+### Release build
+
+```bash
+cp keystore.properties.example keystore.properties   # then fill it in (it's git-ignored)
+./gradlew assembleRelease        # signed APK in app/build/outputs/apk/release/
+./gradlew bundleRelease          # AAB for Google Play
+```
+
+Without `keystore.properties` the release build still works and comes out unsigned. CI builds it on every PR.
+
+## What's in Phase 1
+
+- **Today:** the next workout, the daily quest, weekly quests to pick from, Essence, and a welcome-back card after time away.
+- **Train:** routines and starter splits, the exercise library, history, records, body measurements, and import/export.
+- **Session:** one-tap set logging, plate math, the rest timer, and "Already did it as planned" on Today.
+- **Results:** stat gains, level-ups, finished quests and Essence after each workout. The first one is your Awakening.
+- **Hunter:** the body map, your stats and rank, build and form.
+- **Onboarding:** under two minutes on a fresh install. **Settings:** units, rest, training days, reminder, Focus mode, delete all data.
+
+Privacy policy and Play Data safety drafts are in [docs/store](docs/store).
+
 ## Project layout
 
 | Module | What lives there |

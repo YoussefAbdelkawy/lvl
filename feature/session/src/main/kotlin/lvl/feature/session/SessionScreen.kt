@@ -302,7 +302,7 @@ private fun SetRow(
     Column(Modifier.fillMaxWidth().background(rowColor, RoundedCornerShape(8.dp))) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(40.dp).clickable(role = Role.Button, onClickLabel = "Change set type") { onCycleType() },
+                Modifier.size(48.dp).clickable(role = Role.Button, onClickLabel = "Change set type") { onCycleType() },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, style = MaterialTheme.typography.titleMedium, color = if (s.type == SetType.WARMUP) LvlColors.Muted else LvlColors.Text)

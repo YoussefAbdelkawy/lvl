@@ -3,8 +3,33 @@
 Collected while building Phase 1. Each item says what I did instead, so nothing is blocked.
 
 ## Repository
-- [ ] **Delete merged branches.** This sandbox can't delete remote branches (the git proxy answers HTTP 403, and the GitHub tools have no branch-delete call). Delete them in GitHub → Branches, or turn on *Settings → General → Automatically delete head branches*. So far: `chore/project-skeleton`, `feat/health-connect-check`.
+- [ ] **Delete merged branches.** This sandbox can't delete remote branches (the git proxy answers HTTP 403). Easiest
+  fix: turn on *Settings → General → Automatically delete head branches*, then delete the old ones in
+  GitHub → Branches. Every `feat/*`, `chore/*` and `fix/*` branch whose PR shows "Merged" can go.
+- [ ] **Optional: allow `dl.google.com` for cloud sessions** (claude.ai project settings → cloud environment →
+  network). Without it the Android SDK can't download in the cloud sandbox, so every Android build and UI test runs
+  only on GitHub Actions. The pure Kotlin modules (`core:model`, `core:stats`) are tested locally either way.
+
+## Release
+- [ ] **Create the release key** once (command in `keystore.properties.example`), copy that file to
+  `keystore.properties` and fill it in. Keep the `.jks` file and passwords somewhere safe: losing them means you can't
+  update the app on Google Play.
+- [ ] **Host the privacy policy** (`docs/store/privacy-policy.md`), for example with GitHub Pages, and put the URL in
+  the Play listing and the Health Connect declaration. Answers for the Play forms are in `docs/store/data-safety.md`.
+- [ ] **Decide on R8 shrinking.** Release builds are unshrunk for now. Turning on `isMinifyEnabled` needs keep rules
+  for libGDX, Room and kotlinx.serialization and a test run on a phone.
 
 ## Phone checks (no emulator or phone here)
-- [ ] **Health Connect + Fitbit:** install a debug build, Gates → Tech checks → *Health Connect: last 7 days*. Grant access. The screen should list 7 days of steps and `com.fitbit.FitbitMobile` under sources once Fitbit has synced into Health Connect.
-- [ ] **libGDX:** Gates → Tech checks → *libGDX: drag the square*. Drag the cyan square onto the gold one; the app should come back showing "Cleared in … s".
+- [ ] **Health Connect + Fitbit:** install a debug build, Gates → Tech checks → *Health Connect: last 7 days*. Grant
+  access. The screen should list 7 days of steps and `com.fitbit.FitbitMobile` under sources once Fitbit has synced
+  into Health Connect.
+- [ ] **libGDX:** Gates → Tech checks → *libGDX: drag the square*. Drag the cyan square onto the gold one; the app
+  should come back showing "Cleared in … s".
+- [ ] **First run:** uninstall, install, and go through onboarding. At the end Android should ask for notifications
+  once. Pick "Import my history" once to check it lands on the import screen.
+- [ ] **Reminder:** set the reminder a few minutes ahead in Settings on a training day, don't log anything, and lock
+  the phone. One notification should arrive; tapping it opens Today.
+- [ ] **Speed:** cold start should be under 1.5 s on a mid-range phone, and logging sets should never stutter. Check
+  with *Developer options → Profile HWUI rendering* while logging a full workout.
+- [ ] **Large text and TalkBack:** set the font size to the largest, then try Today, a session and Settings with
+  TalkBack on. Every button should read out what it does.
