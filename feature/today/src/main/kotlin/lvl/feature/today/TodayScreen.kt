@@ -57,6 +57,7 @@ import lvl.core.model.Exercise
 import lvl.core.stats.Plates
 import lvl.core.stats.QuestKind
 import lvl.core.stats.QuestProgress
+import lvl.core.stats.Streak
 
 data class TodayState(
     val loading: Boolean = true,
@@ -174,7 +175,28 @@ private fun ComebackCard(daysAway: Long, onStartLighter: () -> Unit) {
 }
 
 @Composable
+private fun StreakRow(streak: Streak) {
+    val tokens = if (streak.tokensLeft == 1) "1 Rest Token" else "${streak.tokensLeft} Rest Tokens"
+    Panel(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (streak.weeks == 1) "1 week streak" else "${streak.weeks} week streak",
+                style = MaterialTheme.typography.titleMedium, color = LvlColors.Accent, modifier = Modifier.weight(1f),
+            )
+            Text("Best ${streak.best}", style = MaterialTheme.typography.labelMedium, color = LvlColors.Muted)
+        }
+        Text(
+            (if (streak.thisWeekDone) "This week's goal is done. " else "This week: ${streak.thisWeek} of ${streak.target} training days. ") +
+                "$tokens left this month cover a missed week.",
+            style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
+        )
+    }
+}
+
+@Composable
 private fun Quests(board: QuestBoard, s: TodayState, vm: TodayViewModel) {
+    StreakRow(board.streak)
+
     SectionLabel("Daily quest")
     QuestCard(board.daily, s, claimed = board.dailyClaimed, onClaim = { vm.claim(board.daily.quest.id) })
 

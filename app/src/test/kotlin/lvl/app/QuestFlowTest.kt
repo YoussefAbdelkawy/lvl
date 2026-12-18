@@ -69,6 +69,9 @@ class QuestFlowTest {
         waitFor("DAILY QUEST")
         waitFor("Welcome back")
         compose.onNodeWithText("14 days away", substring = true).assertExists()
+        // One session two weeks ago against a 3-day goal: no streak yet, and the goal shows for this week.
+        compose.onNodeWithText("0 week streak").assertExists()
+        compose.onNodeWithText("This week: 0 of 3 training days", substring = true).assertExists()
         compose.screenshot("today-quests")
         compose.onNodeWithText("Pick 2 of these", substring = true).performScrollTo()
         compose.onAllNodesWithText("Pick").onFirst().performScrollTo().performClick()
