@@ -23,7 +23,7 @@ jobs:
       - name: Install Android platform 37.2
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
       - name: Build, lint and unit tests
-        run: ./gradlew assembleDebug lintDebug testDebugUnitTest --continue
+        run: ./gradlew assembleDebug assembleRelease lintDebug testDebugUnitTest --continue
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7

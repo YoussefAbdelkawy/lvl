@@ -1,5 +1,6 @@
 package lvl.feature.train
 
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -146,7 +146,9 @@ private fun MonthCalendar(month: YearMonth, trained: Set<LocalDate>, onMonth: (Y
                             if (day != null) {
                                 val on = day in trained
                                 Box(
-                                    Modifier.size(32.dp).background(if (on) LvlColors.Accent.copy(alpha = 0.25f) else LvlColors.Panel, CircleShape),
+                                    // Grows with the font size instead of clipping the day number.
+                                    Modifier.defaultMinSize(32.dp, 32.dp).background(if (on) LvlColors.Accent.copy(alpha = 0.25f) else LvlColors.Panel, CircleShape)
+                                        .semantics(mergeDescendants = true) { contentDescription = if (on) "${day.dayOfMonth}, trained" else "${day.dayOfMonth}" },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.bodySmall, color = if (on) LvlColors.Accent else LvlColors.Muted)

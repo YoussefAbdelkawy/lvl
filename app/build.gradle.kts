@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.lvl.android.application)
 }
+
+// Release signing reads keystore.properties at the repo root (git-ignored, see keystore.properties.example).
+// Without it, assembleRelease still works and produces an unsigned APK.
+val keystoreProps = rootProject.file("keystore.properties").takeIf { it.exists() }
+    ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 android {
     buildFeatures { buildConfig = true }
@@ -9,6 +16,24 @@ android {
         applicationId = "io.github.youssefabdelkawy.lvl"
         versionCode = 1
         versionName = "0.1.0"
+    }
+    signingConfigs {
+        if (keystoreProps != null) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Shrinking stays off until a release build has been run on a phone with R8 keep rules for libGDX,
+            // Room and kotlinx.serialization. See docs/TODO-for-owner.md.
+            isMinifyEnabled = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
     }
 }
 
