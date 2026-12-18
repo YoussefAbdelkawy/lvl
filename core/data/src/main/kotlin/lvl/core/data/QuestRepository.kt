@@ -19,6 +19,8 @@ import lvl.core.stats.Quest
 import lvl.core.stats.QuestEngine
 import lvl.core.stats.QuestProgress
 import lvl.core.stats.SetRecord
+import lvl.core.stats.Streak
+import lvl.core.stats.StreakEngine
 
 /** Everything the Today tab shows about quests and Essence, for one day. */
 data class QuestBoard(
@@ -35,6 +37,8 @@ data class QuestBoard(
     val essence: Int,
     /** Days since the last training day, null when there is none or the user trained today. */
     val daysAway: Long?,
+    /** The weekly streak against the training-days goal. */
+    val streak: Streak = Streak.NONE,
 ) {
     val comeback get() = (daysAway ?: 0) >= lvl.core.stats.StatEngine.COMEBACK_GAP_DAYS
     /** Finished quests whose reward has not been collected yet. */
@@ -141,6 +145,7 @@ class QuestRepository @Inject constructor(
                 canReroll = rerolls < 1 && picked.size < QuestEngine.WEEKLY_PICKS && !skipped,
                 essence = workoutsForEssence * WORKOUT_ESSENCE + choices.claimed.values.sum(),
                 daysAway = if (trainedToday) null else QuestEngine.daysAway(today, sets),
+                streak = StreakEngine.compute(sets, trainingDaysPerWeek, today),
             )
         }
     }
