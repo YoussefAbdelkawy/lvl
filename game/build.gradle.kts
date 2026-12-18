@@ -15,6 +15,7 @@ val abis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 dependencies {
     api(libs.gdx)
     api(libs.gdx.backend.android)
+    implementation(project(":game:core"))
     implementation(libs.androidx.activity)
     abis.forEach { natives("${libs.gdx.platform.get()}:natives-$it") }
     testImplementation(libs.robolectric)

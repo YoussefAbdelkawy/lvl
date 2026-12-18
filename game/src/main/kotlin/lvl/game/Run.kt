@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
 
-/** What the app hands the game: the hunter's stats and a seed. Grows in Phase 2 (gear, gate rank). */
+/** What the app hands the game: the hunter's stats and a seed (the seed picks the gate layout). Grows in Phase 2 (gear, gate rank). */
 data class RunConfig(
     val seed: Long,
     val str: Int,
