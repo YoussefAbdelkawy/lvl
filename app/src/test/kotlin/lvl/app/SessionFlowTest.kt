@@ -127,7 +127,10 @@ class SessionFlowTest {
     fun didItAsPlannedLogsTheWholeDayInOneTap() {
         waitFor("Full Body A")
         compose.onNodeWithText("Already did it as planned").performClick()
-        waitFor("Workout complete")
+        // The first workout ever is the Awakening; the Results screen shows what it gave.
+        waitFor("You have awakened")
+        waitFor("STATS GAINED")
+        compose.onNodeWithText("Logged as planned", substring = true).assertExists()
         compose.screenshot("results-planned")
         val logged = runBlocking { sessions.observeHistory().first() }
         assertThat(logged).hasSize(1)
