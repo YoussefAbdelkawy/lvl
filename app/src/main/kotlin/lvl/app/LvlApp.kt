@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import lvl.core.data.RoutineRepository
 import lvl.core.data.SettingsRepository
+import lvl.feature.settings.SettingsScreen
 import lvl.feature.onboarding.OnboardingExit
 import lvl.feature.onboarding.OnboardingScreen
 
@@ -66,6 +67,7 @@ enum class Tab(val route: String, val label: String, val icon: ImageVector) {
 
 object Routes {
     const val HEALTH_DEBUG = "debug/health"
+    const val SETTINGS = "settings"
 }
 
 @HiltViewModel
@@ -155,6 +157,7 @@ private fun MainApp(vm: AppViewModel, openImport: Boolean, onImportOpened: () ->
                     onOpenSession = { nav.navigate(SessionRoutes.SESSION) },
                     onOpenResults = { nav.navigate(SessionRoutes.results(it)) },
                     onOpenTrain = { nav.navigate(Tab.Train.route) },
+                    onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                 )
             }
             sessionGraph(nav, TrainRoutes.PICKED, onPickExercise = { nav.navigate(TrainRoutes.library(pick = true)) }, home = Tab.Today.route)
@@ -162,6 +165,15 @@ private fun MainApp(vm: AppViewModel, openImport: Boolean, onImportOpened: () ->
             composable(Tab.Hunter.route) { HunterScreen() }
             composable(Tab.Gates.route) { GatesScreen(onHealthCheck = { nav.navigate(Routes.HEALTH_DEBUG) }) }
             composable(Routes.HEALTH_DEBUG) { HealthDebugScreen() }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(
+                    onBack = { nav.popBackStack() },
+                    onOpenData = { nav.navigate(TrainRoutes.DATA) },
+                    onOpenHealth = { nav.navigate(Routes.HEALTH_DEBUG) },
+                    // With no data left the app shows onboarding on its own; nothing to navigate to.
+                    onDeleted = {},
+                )
+            }
         }
     }
 }

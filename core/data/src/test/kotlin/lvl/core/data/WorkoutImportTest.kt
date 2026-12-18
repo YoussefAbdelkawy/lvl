@@ -147,6 +147,29 @@ class WorkoutImportTest {
         fresh.close()
     }
 
+    @Test fun deleteEverythingLeavesAFreshInstallButKeepsTheCatalogue() = runTest {
+        exercises.seedCatalogue()
+        val catalogue = exercises.all().count { !it.custom }
+        transfer().import(sample("strong-semicolon.csv"), WeightUnit.KG, ZoneOffset.UTC)
+        BodyRepository(db, db.body(), log, clock).log(BodyMetric.BODYWEIGHT, 80.0)
+        RoutineRepository(db.routines()).save(StarterRoutines.all.first().routine.copy(active = true))
+        settings.setUnit(WeightUnit.LB)
+        settings.setOnboarded(true)
+
+        transfer().deleteEverything()
+
+        assertThat(history.observeWorkouts().first()).isEmpty()
+        assertThat(db.sessions().events()).isEmpty()
+        assertThat(BodyRepository(db, db.body(), log, clock).observeAll().first()).isEmpty()
+        assertThat(RoutineRepository(db.routines()).all()).isEmpty()
+        assertThat(exercises.all().none { it.custom }).isTrue()
+        assertThat(exercises.all().count { !it.custom }).isEqualTo(catalogue)
+        val s = settings.current()
+        assertThat(s.unit).isEqualTo(Settings().unit)
+        assertThat(s.onboarded).isFalse()
+        settings.clear()
+    }
+
     @Test fun aBadBackupChangesNothing() = runTest {
         exercises.seedCatalogue()
         transfer().import(sample("hevy.csv"), WeightUnit.KG, ZoneOffset.UTC)

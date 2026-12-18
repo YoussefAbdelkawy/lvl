@@ -3,8 +3,6 @@ package lvl.feature.onboarding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -22,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -34,7 +29,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.DayOfWeek
-import java.time.format.TextStyle
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,6 +40,7 @@ import lvl.core.data.Settings
 import lvl.core.data.SettingsRepository
 import lvl.core.data.StarterRoutine
 import lvl.core.data.StarterRoutines
+import lvl.core.designsystem.DayPicker
 import lvl.core.designsystem.GlowPanel
 import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
@@ -195,26 +190,5 @@ private fun Choice(label: String, blurb: String?, selected: Boolean, onClick: ()
     ) {
         Text(label, style = MaterialTheme.typography.titleMedium, color = if (selected) LvlColors.Accent else LvlColors.Text)
         if (blurb != null) Text(blurb, style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun DayPicker(days: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
-    // Read through the configuration so day names follow a language change while the screen is open.
-    val locale = LocalConfiguration.current.locales[0]
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        DayOfWeek.entries.forEach { d ->
-            FilterChip(
-                selected = d in days,
-                onClick = { onToggle(d) },
-                label = { Text(d.getDisplayName(TextStyle.SHORT, locale)) },
-                modifier = Modifier.semantics { contentDescription = d.getDisplayName(TextStyle.FULL, locale) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = LvlColors.Accent,
-                    selectedLabelColor = LvlColors.Background,
-                ),
-            )
-        }
     }
 }
