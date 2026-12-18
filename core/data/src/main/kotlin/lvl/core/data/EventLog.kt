@@ -73,7 +73,7 @@ class EventLog @Inject constructor(
             is Event.WorkoutDeleted -> dao.deleteWorkout(e.workoutId)
             is Event.BodyLogged -> body.upsert(BodyMetricEntity(e.id, e.kind, e.value, e.at))
             is Event.BodyDeleted -> body.delete(e.id)
-            is Event.ActivitySynced -> activity.upsert(ActivityDayEntity(e.day, e.steps, e.cardioMinutes, e.avgHeartRate))
+            is Event.ActivitySynced -> activity.upsert(ActivityDayEntity(e.day, e.steps, e.cardioMinutes, e.avgHeartRate, e.sleepMinutes, e.hrvMs, e.restingHr))
             // Read straight from the log by QuestRepository: no derived table.
             is Event.QuestPicked, is Event.QuestsRerolled, is Event.QuestsSkipped, is Event.QuestClaimed -> Unit
         }

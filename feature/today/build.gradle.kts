@@ -8,4 +8,5 @@ android {
 
 dependencies {
     implementation(project(":core:stats"))
+    implementation(project(":feature:hunter"))
 }

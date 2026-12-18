@@ -111,4 +111,7 @@ data class ActivityDayEntity(
     val steps: Long,
     val cardioMinutes: Int,
     val avgHeartRate: Int?,
+    val sleepMinutes: Int? = null,
+    val hrvMs: Double? = null,
+    val restingHr: Int? = null,
 )

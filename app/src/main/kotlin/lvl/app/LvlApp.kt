@@ -158,6 +158,7 @@ private fun MainApp(vm: AppViewModel, openImport: Boolean, onImportOpened: () ->
                     onOpenResults = { nav.navigate(SessionRoutes.results(it)) },
                     onOpenTrain = { nav.navigate(Tab.Train.route) },
                     onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                    onOpenRoutine = { nav.navigate(TrainRoutes.routine(it)) },
                 )
             }
             sessionGraph(nav, TrainRoutes.PICKED, onPickExercise = { nav.navigate(TrainRoutes.library(pick = true)) }, home = Tab.Today.route)

@@ -43,6 +43,14 @@ class MigrationTest {
         helper.runMigrationsAndValidate(name, 4, true).use { db ->
             db.query("SELECT value FROM body_metric").use { c -> c.moveToFirst(); assertThat(c.getDouble(0)).isEqualTo(80.0) }
             db.query("SELECT COUNT(*) FROM activity_day").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(0) }
+            db.execSQL("INSERT INTO activity_day (day, steps, cardioMinutes, avgHeartRate) VALUES ('2026-12-01', 9000, 30, 140)")
+        }
+        helper.runMigrationsAndValidate(name, 5, true).use { db ->
+            db.query("SELECT steps, sleepMinutes, hrvMs, restingHr FROM activity_day").use { c ->
+                c.moveToFirst()
+                assertThat(c.getLong(0)).isEqualTo(9000)
+                assertThat(c.isNull(1) && c.isNull(2) && c.isNull(3)).isTrue()
+            }
         }
     }
 }

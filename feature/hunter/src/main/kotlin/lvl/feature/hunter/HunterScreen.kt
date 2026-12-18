@@ -67,8 +67,8 @@ private val statBlurb = mapOf(
     Stat.STR to "Heavy sets of 1–6 reps",
     Stat.VIT to "Sets of 6–15 reps",
     Stat.AGI to "Explosive work, sprints, olympic lifts",
-    Stat.STA to "Cardio and steps",
-    Stat.SENSE to "Mobility, core and active weeks",
+    Stat.STA to "Cardio, steps and a falling resting heart rate",
+    Stat.SENSE to "Mobility, core, active weeks, good sleep and HRV",
 )
 
 @Composable
@@ -93,6 +93,7 @@ fun HunterScreen(vm: HunterViewModel = hiltViewModel()) {
             }
             Text(buildBlurb(s.build), color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
         }
+        RecoveryPanel(s.recovery)
         BodySection(s)
         SectionLabel("Stats")
         Stat.entries.forEach { stat -> StatRow(stat, s.stats.getValue(stat), s.form[stat] ?: 0.0) }

@@ -57,7 +57,15 @@ sealed interface Event {
 
     /** One day's steps, cardio minutes and heart rate from Health Connect. A later event for the same day replaces it. */
     @Serializable @SerialName("activity_synced")
-    data class ActivitySynced(val day: String, val steps: Long, val cardioMinutes: Int, val avgHeartRate: Int? = null) : Event
+    data class ActivitySynced(
+        val day: String,
+        val steps: Long,
+        val cardioMinutes: Int,
+        val avgHeartRate: Int? = null,
+        val sleepMinutes: Int? = null,
+        val hrvMs: Double? = null,
+        val restingHr: Int? = null,
+    ) : Event
 
     /** A weekly quest the user chose for the week starting [week] (a Monday, ISO date). */
     @Serializable @SerialName("quest_picked")
