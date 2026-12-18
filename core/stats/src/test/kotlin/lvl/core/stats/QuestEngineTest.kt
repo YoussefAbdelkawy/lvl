@@ -126,6 +126,26 @@ class QuestEngineTest {
         assertThat(p.done).isTrue()
     }
 
+    @Test fun aNewHunterWithoutHealthConnectStillGetsFourOffers() {
+        val offers = QuestEngine.weeklyOffers(monday, 0, emptyList(), emptyList(), 3)
+        assertThat(offers).hasSize(QuestEngine.WEEKLY_OFFERS)
+        assertThat(offers.map { it.id }.toSet()).hasSize(QuestEngine.WEEKLY_OFFERS)
+        (1..5).forEach { assertThat(QuestEngine.weeklyOffers(monday, it, emptyList(), emptyList(), 3)).hasSize(QuestEngine.WEEKLY_OFFERS) }
+    }
+
+    @Test fun allGroupsCountsDistinctGroupsThisWeekButNotCardioOrWarmUps() {
+        val q = Quest("w:$monday:allgroups", QuestKind.ALL_GROUPS, "", "", BodyGroup.entries.size, 2)
+        val sets = listOf(
+            set(monday, primary = listOf(Muscle.CHEST)),
+            set(monday, primary = listOf(Muscle.CHEST)),
+            set(monday.plusDays(2), ex = "row", primary = listOf(Muscle.UPPER_BACK, Muscle.BICEPS)),
+            set(monday.plusDays(2), ex = "squat", primary = listOf(Muscle.entries.first { it.group == BodyGroup.LEGS }), type = SetType.WARMUP),
+            set(monday.plusDays(3), ex = "run", kg = null, reps = null, seconds = 600, feeds = StatFeed.STAMINA, primary = listOf(Muscle.entries.first { it.group == BodyGroup.LEGS })),
+            set(monday.minusDays(1), ex = "press", primary = listOf(Muscle.DELTOIDS)), // last week
+        )
+        assertThat(QuestEngine.progress(q, monday.plusDays(4), sets, emptyList()).current).isEqualTo(3)
+    }
+
     @Test fun cardioTakesTheLargerOfLoggedAndSyncedEachDay() {
         val q = Quest("w:$monday:cardio", QuestKind.CARDIO_MINUTES, "", "", 60, 2)
         val sets = listOf(set(monday, ex = "run", kg = null, reps = null, seconds = 30 * 60, feeds = StatFeed.STAMINA))

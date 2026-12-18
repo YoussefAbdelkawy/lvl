@@ -58,7 +58,26 @@ sealed interface Event {
     /** One day's steps, cardio minutes and heart rate from Health Connect. A later event for the same day replaces it. */
     @Serializable @SerialName("activity_synced")
     data class ActivitySynced(val day: String, val steps: Long, val cardioMinutes: Int, val avgHeartRate: Int? = null) : Event
+
+    /** A weekly quest the user chose for the week starting [week] (a Monday, ISO date). */
+    @Serializable @SerialName("quest_picked")
+    data class QuestPicked(val week: String, val questId: String) : Event
+
+    /** The user asked for a new set of weekly offers. */
+    @Serializable @SerialName("quests_rerolled")
+    data class QuestsRerolled(val week: String) : Event
+
+    /** "Not this week": no weekly quests for the week starting [week]. */
+    @Serializable @SerialName("quests_skipped")
+    data class QuestsSkipped(val week: String) : Event
+
+    /** A finished quest's reward was collected. Claiming twice is ignored when the log is read. */
+    @Serializable @SerialName("quest_claimed")
+    data class QuestClaimed(val questId: String, val essence: Int, val at: Long) : Event
 }
+
+/** Quest choices are facts in the log with no table of their own; [QuestRepository] reads them back. */
+internal val QUEST_EVENT_TYPES = listOf("quest_picked", "quests_rerolled", "quests_skipped", "quest_claimed")
 
 internal val Event.typeName: String
     get() = when (this) {
@@ -71,6 +90,10 @@ internal val Event.typeName: String
         is Event.BodyLogged -> "body_logged"
         is Event.BodyDeleted -> "body_deleted"
         is Event.ActivitySynced -> "activity_synced"
+        is Event.QuestPicked -> "quest_picked"
+        is Event.QuestsRerolled -> "quests_rerolled"
+        is Event.QuestsSkipped -> "quests_skipped"
+        is Event.QuestClaimed -> "quest_claimed"
     }
 
 /** Events say which kind they are under "event", because set_logged has a field named "type". */

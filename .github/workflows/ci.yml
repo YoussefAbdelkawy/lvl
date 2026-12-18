@@ -24,6 +24,13 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" > /dev/null
       - name: Build, lint and unit tests
         run: ./gradlew assembleDebug lintDebug testDebugUnitTest --continue
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: app/build/screenshots/
+          if-no-files-found: ignore
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7
