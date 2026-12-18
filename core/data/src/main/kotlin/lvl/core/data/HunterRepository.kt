@@ -10,6 +10,8 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import lvl.core.data.db.ActivityDao
@@ -19,6 +21,9 @@ import lvl.core.stats.ActivityDay
 import lvl.core.stats.HunterState
 import lvl.core.stats.SetRecord
 import lvl.core.stats.StatEngine
+
+/** The hunter just before and just after a workout. Null when the workout is unknown. */
+data class Gains(val before: HunterState?, val after: HunterState?)
 
 /** Feeds the stat engine from the event-derived tables. Nothing about stats is stored: it is recomputed. */
 @Singleton
@@ -52,6 +57,24 @@ class HunterRepository @Inject constructor(
     fun observeState(): Flow<HunterState> = combine(observeRecords(), observeActivity()) { sets, activity ->
         StatEngine.compute(sets, activity, LocalDate.now(clock.withZone(ZoneId.systemDefault())))
     }.flowOn(Dispatchers.Default)
+
+    /**
+     * The hunter before and after one workout: everything else logged so far, with and without it.
+     * For the Results screen. Later workouts are left out of both, so reopening an old result shows what it gave then.
+     */
+    suspend fun gains(workoutId: String): Gains = withContext(Dispatchers.Default) {
+        val all = history.observeWorkouts().first()
+        val target = all.firstOrNull { it.workout.id == workoutId } ?: return@withContext Gains(null, null)
+        val upTo = all.filter { it.workout.startedAt <= target.workout.startedAt }
+        val ex = exercises.all().associateBy { it.id }
+        val activity = observeActivity().first()
+        val day = Instant.ofEpochMilli(target.workout.startedAt).atZone(ZoneId.of(target.workout.zone)).toLocalDate()
+        val upToActivity = activity.filter { it.day <= day }
+        Gains(
+            before = StatEngine.compute(toRecords(upTo - target, ex), upToActivity, day),
+            after = StatEngine.compute(toRecords(upTo, ex), upToActivity, day),
+        )
+    }
 
     companion object {
         fun toRecords(workouts: List<LoggedWorkout>, exercises: Map<String, Exercise>): List<SetRecord> = workouts.flatMap { w ->

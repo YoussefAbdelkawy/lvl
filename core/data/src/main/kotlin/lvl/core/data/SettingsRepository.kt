@@ -60,6 +60,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val reminderOn = booleanPreferencesKey("reminder_on")
         val reminderMinutes = intPreferencesKey("reminder_minutes")
         val onboarded = booleanPreferencesKey("onboarded")
+        val unanswered = intPreferencesKey("reminders_unanswered")
     }
 
     val settings: Flow<Settings> = context.store.data.map { p ->
@@ -85,6 +86,11 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setFocusMode(on: Boolean) = edit { it[Keys.focus] = on }
     suspend fun setReminder(on: Boolean, minutes: Int) = edit { it[Keys.reminderOn] = on; it[Keys.reminderMinutes] = minutes.coerceIn(0, 24 * 60 - 1) }
     suspend fun setOnboarded(done: Boolean) = edit { it[Keys.onboarded] = done }
+
+    /** Reminders sent since the app was last opened. After 2 ignored, reminders drop to weekly. */
+    suspend fun unansweredReminders(): Int = context.store.data.first()[Keys.unanswered] ?: 0
+    suspend fun reminderSent() = edit { it[Keys.unanswered] = (it[Keys.unanswered] ?: 0) + 1 }
+    suspend fun appOpened() = edit { if ((it[Keys.unanswered] ?: 0) != 0) it[Keys.unanswered] = 0 }
 
     /** Forgets every setting (used by "Delete all data"). */
     suspend fun clear() = edit { it.clear() }

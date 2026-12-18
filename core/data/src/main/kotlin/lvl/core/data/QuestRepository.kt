@@ -104,11 +104,11 @@ class QuestRepository @Inject constructor(
         return DayPlan(pinnedToday || today.dayOfWeek in s.trainingDays, next?.day?.exercises.orEmpty().map { it.exerciseId }, names)
     }
 
-    internal companion object {
+    companion object {
         /** Essence per finished workout (spec section 9: about 3 per session). Imports from other apps earn none. */
         const val WORKOUT_ESSENCE = 3
 
-        fun board(
+        internal fun board(
             today: LocalDate,
             sets: List<SetRecord>,
             activity: List<ActivityDay>,

@@ -21,6 +21,7 @@ import lvl.core.data.SessionRepository
 import lvl.core.data.SettingsRepository
 import lvl.core.data.StarterRoutines
 import lvl.core.model.WeightUnit
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,6 +58,9 @@ class QuestFlowTest {
             sessions.logAsPlanned(NextDay(routines.get(id)!!, 0), at = System.currentTimeMillis() - 14L * 24 * 3600 * 1000)
         }
     }
+
+    /** The settings store outlives one test: leave it as the next test expects. */
+    @After fun tearDown() = runBlocking { settings.setFocusMode(false) }
 
     private fun waitFor(text: String) = compose.waitUntil(5_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
