@@ -39,6 +39,7 @@ class HistoryFlowTest {
         hilt.inject()
         runBlocking {
             settings.setUnit(lvl.core.model.WeightUnit.KG) // the settings store outlives a single test
+            settings.setOnboarded(true) // skip onboarding: these tests start from Today
             exercises.seedCatalogue()
             val t = StarterRoutines.all.first { it.key == "full-body" }.routine
             routines.save(t.copy(active = true, days = t.days.map { it.copy(weekdays = emptySet()) }))

@@ -51,6 +51,7 @@ class SessionFlowTest {
         hilt.inject()
         runBlocking {
             settings.setUnit(lvl.core.model.WeightUnit.KG) // the settings store outlives a single test
+            settings.setOnboarded(true) // skip onboarding: these tests start from Today
             exercises.seedCatalogue()
             // Unpinned days, so "today" is always the first day whatever the test machine's date.
             val t = StarterRoutines.all.first { it.key == "full-body" }.routine

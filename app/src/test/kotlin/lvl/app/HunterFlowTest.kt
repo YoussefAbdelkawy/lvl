@@ -41,6 +41,7 @@ class HunterFlowTest {
         hilt.inject()
         runBlocking {
             settings.setUnit(WeightUnit.KG)
+            settings.setOnboarded(true) // skip onboarding: these tests start from Today
             exercises.seedCatalogue()
             val t = StarterRoutines.all.first { it.key == "upper-lower" }.routine
             val id = routines.save(t.copy(active = true, days = t.days.map { it.copy(weekdays = emptySet()) }))

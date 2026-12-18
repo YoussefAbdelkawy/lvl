@@ -30,10 +30,11 @@ class TrainFlowTest {
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
     @Inject lateinit var exercises: ExerciseRepository
+    @Inject lateinit var settings: lvl.core.data.SettingsRepository
 
     @Before fun setUp() {
         hilt.inject()
-        runBlocking { exercises.seedCatalogue() }
+        runBlocking { settings.setOnboarded(true); exercises.seedCatalogue() }
     }
 
     @Test

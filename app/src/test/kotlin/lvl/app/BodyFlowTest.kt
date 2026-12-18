@@ -38,6 +38,7 @@ class BodyFlowTest {
         hilt.inject()
         runBlocking {
             settings.setUnit(WeightUnit.LB)
+            settings.setOnboarded(true) // skip onboarding: these tests start from Today
             listOf(82.0, 81.2, 80.5).forEachIndexed { i, kg -> body.log(BodyMetric.BODYWEIGHT, kg, at = 1_700_000_000_000L + i * 86_400_000L * 7) }
         }
     }
