@@ -95,6 +95,13 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     /** Forgets every setting (used by "Delete all data"). */
     suspend fun clear() = edit { it.clear() }
 
+    /** Back to first-run defaults, keeping only bookkeeping (the seeded catalogue version). */
+    suspend fun reset() = edit { p ->
+        val catalogue = p[Keys.catalogue]
+        p.clear()
+        if (catalogue != null) p[Keys.catalogue] = catalogue
+    }
+
     internal suspend fun catalogueVersion(): Int? = context.store.data.first()[Keys.catalogue]
     internal suspend fun setCatalogueVersion(v: Int) = edit { it[Keys.catalogue] = v }
 

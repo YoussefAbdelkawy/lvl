@@ -188,4 +188,19 @@ class DataTransfer @Inject constructor(
         AthleteMode.entries.firstOrNull { it.name == b.settings.mode }?.let { settings.setMode(it) }
         settings.setRestSeconds(b.settings.restSeconds)
     }
+
+    /**
+     * Deletes everything the user made: the event log (so workouts, body metrics and quests), routines, custom
+     * exercises, synced activity and settings. The built-in exercise catalogue stays. Afterwards the app is a fresh
+     * install and onboarding shows again. One transaction for the database, so a failure leaves the data whole.
+     */
+    suspend fun deleteEverything() {
+        db.withTransaction {
+            sessions.clearEvents()
+            routines.deleteAll()
+            exerciseDao.deleteCustom()
+            log.rebuild()
+        }
+        settings.reset()
+    }
 }

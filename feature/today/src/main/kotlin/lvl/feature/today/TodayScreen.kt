@@ -10,7 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +104,7 @@ fun TodayScreen(
     onOpenSession: () -> Unit,
     onOpenResults: (String) -> Unit,
     onOpenTrain: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -119,6 +124,7 @@ fun TodayScreen(
                     modifier = Modifier.semantics { contentDescription = "Essence: ${board.essence}" },
                 )
             }
+            IconButton(onOpenSettings) { Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = LvlColors.Muted) }
         }
         val active = s.active
         val next = s.next

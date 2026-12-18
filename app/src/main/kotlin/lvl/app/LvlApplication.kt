@@ -9,11 +9,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import lvl.core.data.ExerciseRepository
 import lvl.app.sync.HealthSyncWorker
 import lvl.app.sync.ReminderWorker
+import lvl.core.data.ExerciseRepository
 import lvl.core.data.SettingsRepository
 import lvl.feature.session.SessionNotifier
+import lvl.feature.settings.BuildInfo
 
 @HiltAndroidApp
 class LvlApplication : Application() {
@@ -26,6 +27,7 @@ class LvlApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        BuildInfo.VERSION = BuildConfig.VERSION_NAME
         // Off the main thread: a no-op unless the bundled catalogue changed.
         appScope.launch(Dispatchers.IO) { exercises.seedCatalogue() }
         sessionNotifier.start(appScope)
