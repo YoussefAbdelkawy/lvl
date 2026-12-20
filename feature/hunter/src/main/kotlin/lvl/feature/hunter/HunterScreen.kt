@@ -37,6 +37,7 @@ import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 import lvl.core.model.BodyGroup
+import lvl.core.stats.BaseStat
 import lvl.core.stats.HunterState
 import lvl.core.stats.Stat
 import lvl.core.stats.StatValue
@@ -64,10 +65,10 @@ internal fun buildBlurb(build: String) = when (build) {
 }
 
 private val statBlurb = mapOf(
-    Stat.STR to "Heavy sets of 1–6 reps",
-    Stat.VIT to "Sets of 6–15 reps",
-    Stat.AGI to "Explosive work, sprints, olympic lifts",
-    Stat.STA to "Cardio, steps and a falling resting heart rate",
+    Stat.STR to "Heavy sets of 1–6 reps. Only logged lifts raise it",
+    Stat.VIT to "Sets of 6–15 reps, with a base from HRV",
+    Stat.AGI to "Explosive work, sprints, olympic lifts, cardio",
+    Stat.STA to "Cardio, steps and resting heart rate",
     Stat.SENSE to "Mobility, core, active weeks, good sleep and HRV",
 )
 
@@ -96,11 +97,17 @@ fun HunterScreen(vm: HunterViewModel = hiltViewModel()) {
         RecoveryPanel(s.recovery)
         BodySection(s)
         SectionLabel("Stats")
-        Stat.entries.forEach { stat -> StatRow(stat, s.stats.getValue(stat), s.form[stat] ?: 0.0) }
+        Stat.entries.forEach { stat -> StatRow(stat, s.stats.getValue(stat), s.form[stat] ?: 0.0, s.base[stat]) }
         Text(
             "Stats never go down. Form compares your last 4 weeks with your best 4 weeks; it's there to inform, not to judge.",
             style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
         )
+        if (s.base.isNotEmpty()) {
+            Text(
+                "Base levels come from your health data (last 30 days, best month kept), so they never go down. Training adds on top.",
+                style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
+            )
+        }
         Text("Active weeks: ${s.activeWeeks}", style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
         Box(Modifier.height(16.dp))
     }
@@ -125,14 +132,21 @@ private fun BodySection(s: HunterState) {
 }
 
 @Composable
-private fun StatRow(stat: Stat, v: StatValue, form: Double) {
+private fun StatRow(stat: Stat, v: StatValue, form: Double, base: BaseStat?) {
     Panel(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-        contentDescription = "${stat.label} level ${v.level}, ${(v.progress * 100).toInt()} percent to the next level, form ${(form * 100).toInt()} percent"
+        contentDescription = "${stat.label} level ${v.level}, ${(v.progress * 100).toInt()} percent to the next level, form ${(form * 100).toInt()} percent" +
+            (base?.let { ", base level ${it.level.toInt()} from ${it.reasons.joinToString(", ")}" } ?: "")
     }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stat.name, style = MaterialTheme.typography.titleMedium, color = LvlColors.Accent, modifier = Modifier.width(64.dp))
             Column(Modifier.weight(1f)) {
                 Text(statBlurb.getValue(stat), style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
+                if (base != null) {
+                    Text(
+                        "Base Lv ${base.level.toInt()} · ${base.reasons.joinToString(", ")}",
+                        style = MaterialTheme.typography.labelSmall, color = LvlColors.Green,
+                    )
+                }
                 LinearProgressIndicator(
                     progress = { v.progress.toFloat() },
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),

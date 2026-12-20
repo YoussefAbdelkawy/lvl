@@ -58,6 +58,8 @@ data class HunterState(
     val activeWeeks: Int,
     /** Today's buffs and debuffs from sleep, HRV and resting heart rate. */
     val recovery: RecoveryStatus = RecoveryStatus.NONE,
+    /** Base stats from health data, already included in [stats]. Empty without Health Connect data. */
+    val base: Map<Stat, BaseStat> = emptyMap(),
 )
 
 /**
@@ -203,6 +205,10 @@ object StatEngine {
         val active = weeks.filter { it.value.size >= ACTIVE_WEEK_DAYS }
         active.keys.forEach { add(Stat.SENSE, ACTIVE_WEEK_SENSE, it) }
 
+        // Base stats from health data: where your body already is. Added as XP (not as daily gains, so Form ignores it).
+        val base = HealthBase.compute(activity, today)
+        base.forEach { (stat, b) -> statXp[stat] = statXp.getValue(stat) + HealthBase.xp(b.level) }
+
         val stats = statXp.mapValues { value(it.value) }
         val total = statXp.values.sum()
         return HunterState(
@@ -214,6 +220,7 @@ object StatEngine {
             form = form(daily, today),
             activeWeeks = active.size,
             recovery = Recovery.status(activity, today),
+            base = base,
         )
     }
 
