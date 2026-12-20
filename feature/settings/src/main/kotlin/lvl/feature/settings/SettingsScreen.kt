@@ -56,6 +56,9 @@ import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 import lvl.core.model.WeightUnit
+import lvl.core.stats.Profile
+import lvl.core.stats.Sex
+import java.time.LocalDate
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -82,6 +85,15 @@ class SettingsViewModel @Inject constructor(
         val s = settings.current()
         settings.setReminder(s.reminderOn, Math.floorMod(s.reminderMinutes + delta, 24 * 60))
     }
+
+    /** Age as a birth year; the first tap from "not set" starts at 30. Kept between 13 and 100. */
+    fun shiftAge(delta: Int) = viewModelScope.launch {
+        val year = LocalDate.now().year
+        val age = settings.current().birthYear?.let { year - it } ?: (Profile.ASSUMED_AGE - delta)
+        settings.setBirthYear(year - (age + delta).coerceIn(13, 100))
+    }
+    fun clearAge() = viewModelScope.launch { settings.setBirthYear(null) }
+    fun sex(sex: Sex?) = viewModelScope.launch { settings.setSex(sex) }
 
     fun deleteEverything(onDone: () -> Unit) = viewModelScope.launch {
         data.deleteEverything()
@@ -158,6 +170,27 @@ fun SettingsScreen(
                 }
             }
             Hint("At most one a day, only if you haven't trained. After two ignored reminders it waits until Monday.")
+        }
+
+        SectionLabel("About you (optional)")
+        Panel(Modifier.fillMaxWidth()) {
+            val age = settings.birthYear?.let { LocalDate.now().year - it }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ vm.shiftAge(-1) }) { Text("−1") }
+                Text(
+                    age?.let { "Age $it" } ?: "Age not set",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).semantics { contentDescription = age?.let { "Age $it" } ?: "Age not set" },
+                )
+                OutlinedButton({ vm.shiftAge(1) }) { Text("+1") }
+            }
+            if (age != null) TextButton(vm::clearAge) { Text("Clear age") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("Male", settings.sex == Sex.MALE) { vm.sex(Sex.MALE) }
+                Chip("Female", settings.sex == Sex.FEMALE) { vm.sex(Sex.FEMALE) }
+                Chip("Not set", settings.sex == null) { vm.sex(null) }
+            }
+            Hint("Used only to estimate your fitness from Health Connect (max heart rate and age-group fitness levels). Stays on this phone.")
         }
 
         SectionLabel("Focus mode")

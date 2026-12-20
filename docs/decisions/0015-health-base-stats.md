@@ -3,32 +3,40 @@
 ## Context
 
 The owner connected a Fitbit through Health Connect and expected base stats from resting heart rate, HRV and sleep.
-Decision 0013 only turned health data into small XP (SENSE +3 for a good night, +2 for HRV at or above normal), so a
-hunter with a watch but few logged sets saw most stats at 0. Health Connect also only allows background reads with an
-extra permission, so the six-hourly background sync often read nothing.
+Decision 0013 only turned health data into small XP, so a hunter with a watch but few logged sets saw most stats at
+0. Health Connect also only allows background reads with an extra permission, so the background sync often read
+nothing. The owner then set the rule: **training assigns stats; health data is a supplement** that makes them fit
+you better, used when it exists and ignored when it doesn't. He asked for published formulas, not one-to-one mappings,
+and a way to see how each stat is calculated.
 
 ## Decision
 
-- **Training comes first** (owner, Dec 20): stats are assigned by how you train. Health data is a supplement that
-  makes the numbers fit you better, so each base is capped at a few levels and the build ignores it.
-- **Base stats**: a small top-up per stat from the last 30 days of health data, added to that stat as XP
-  (`HealthBase` in `core:stats`). Each metric needs 7 days of readings first.
-  - STA: resting heart rate (80 bpm → 0, 45 bpm → 3, median of the window) plus average steps (2,000 → 0,
-    12,000 → 1).
-  - VIT: HRV RMSSD on a log scale (15 ms → 0, 100 ms → 3, median).
-  - SENSE: average sleep (5 h → 0, 8 h → 2) plus regularity (night-to-night spread 2 h → 0, 30 min → 1).
-  - AGI: weekly cardio minutes (150 → 2, 300 → 3, after the WHO guidelines).
-  - STR: none. No health reading measures strength; logged sets do.
-- These bands are absolute on purpose: a base is "where your body already is". Everything after it still grows from
-  your own baseline, as the spec says.
-- **Never down**: the base is the best 30-day window in your history (checked weekly and today), so a bad month never
-  takes a level away. It stays out of Form, which tracks recent training only.
-- The Hunter screen shows each base and the reading behind it ("Base Lv 7 · Resting heart rate 58 bpm").
-- **Sync in the foreground**: the app reads Health Connect each time it comes to the front (at most every 10 minutes),
-  as well as the existing background worker.
+Each stat with health data gets a base of at most 4 levels: a weighted blend of 0..1 scores. Inputs need 7 days of
+readings in a 30-day window. The base is the best window in your history (never down), is added as XP, stays out of
+Form, and never decides the build (named from training XP alone).
 
-## Consequences
+| Stat | Inputs (weight) | Source |
+|---|---|---|
+| STA | Estimated VO2 max (0.6): 15.3 × HRmax ÷ resting HR, HRmax = 208 − 0.7 × age, scored through Fitbit's age and sex categories (top of Poor = 0.2 … Excellent = 1.0) | Uth et al. 2004 (Eur J Appl Physiol); Tanaka et al. 2001; Fitbit Cardio Fitness Score table |
+| | Daily steps (0.2): 2,000 → 0, 9,000 → 1 (7,000 at 60+) | Paluch et al. 2022 (Lancet Public Health): benefit levels off at 8–10k under 60, 6–8k at 60+ |
+| | Zone minutes (0.2): cardio minutes, doubled on vigorous days, against 150 a week | AHA guideline; Fitbit Active Zone Minutes |
+| AGI | Vigorous minutes (1.0) against 75 a week; a cardio day is vigorous when its average HR ≥ resting + 60% of HR reserve | AHA; ACSM intensity bands (Karvonen) |
+| VIT | HRV RMSSD (1.0), log scale, 19 ms → 0, 75 ms → 1 | Nunan et al. 2010 short-term normal range |
+| SENSE | Sleep regularity (0.6): night-to-night spread ±2 h → 0, ±30 min → 1 | Windred et al. 2024 (Sleep): regularity predicts mortality better than duration |
+| | Sleep duration (0.4): 5 h → 0, 7 h+ → 1 | AASM/SRS consensus: 7 h or more for adults |
+| STR | none: no health reading measures strength | |
 
-- A watch with resting HR 60, HRV 40 ms and 7 h sleep adds about +2 levels to STA, SENSE and VIT. A few weeks of
-  training moves stats far more than that, and the build comes from training alone.
-- No new permissions and no schema change: the inputs are the columns added in 0013.
+- Age and sex are optional, in Settings ("About you"). Without age, 30 is assumed; without sex, the category averages
+  the two tables. The breakdown says so.
+- Tapping or holding a stat (Home or Hunter tab) opens its breakdown: training level and XP, health base XP, and each
+  input with its reading, score, weight, levels added and source.
+- Health Connect is read each time the app comes to the front (at most every 10 minutes), as well as by the
+  background worker.
+
+## Limits
+
+- Uth's formula was validated on trained men (about ±8% with age-predicted HRmax). Fitbit and Pixel only measure VO2
+  max from GPS runs; reading Health Connect's VO2 max record would need a new permission and is a follow-up.
+- Sleep regularity uses the spread of nightly sleep length, a proxy for the Sleep Regularity Index, which needs
+  minute-by-minute data.
+- No schema change: the inputs are the columns added in 0013.

@@ -18,6 +18,8 @@ import lvl.core.data.StarterRoutines
 import lvl.core.model.WeightUnit
 import org.junit.Before
 import org.junit.Rule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -63,5 +65,16 @@ class HunterFlowTest {
         compose.waitForIdle()
         compose.screenshot("hunter")
         compose.onNodeWithText("Heavy sets of 1–6 reps. Only logged lifts raise it").assertExists()
+    }
+
+    @Test
+    fun holdingAStatExplainsHowItIsCalculated() {
+        compose.awaitApp()
+        compose.onNodeWithText("Hunter").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Heavy sets of 1–6 reps. Only logged lifts raise it").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Heavy sets of 1–6 reps. Only logged lifts raise it").performTouchInput { longClick() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("No health reading measures strength", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("TRAINING").assertExists()
+        compose.onNodeWithText("Close").performClick()
     }
 }
