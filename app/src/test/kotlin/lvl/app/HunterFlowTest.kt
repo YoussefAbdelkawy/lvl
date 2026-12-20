@@ -62,6 +62,6 @@ class HunterFlowTest {
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Lv", substring = true).fetchSemanticsNodes().size >= 6 }
         compose.waitForIdle()
         compose.screenshot("hunter")
-        compose.onNodeWithText("Heavy sets of 1–6 reps").assertExists()
+        compose.onNodeWithText("Heavy sets of 1–6 reps. Only logged lifts raise it").assertExists()
     }
 }
