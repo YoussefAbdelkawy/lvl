@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.DayOfWeek
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import lvl.core.model.AthleteMode
 import lvl.core.model.WeightUnit
+import lvl.core.stats.Profile
+import lvl.core.stats.Sex
 
 private val Context.store by preferencesDataStore("settings")
 
@@ -33,7 +36,12 @@ data class Settings(
     val reminderMinutes: Int = 17 * 60,
     /** Onboarding finished (or skipped). */
     val onboarded: Boolean = false,
+    /** Optional, for the health base formulas (max heart rate, fitness categories). Never leaves the phone. */
+    val birthYear: Int? = null,
+    val sex: Sex? = null,
 ) {
+    fun profile(today: LocalDate) = Profile(age = birthYear?.let { today.year - it }?.takeIf { it in 10..110 }, sex = sex)
+
     val effectiveRestSeconds: Int get() = restSeconds ?: defaultRest(mode)
 
     companion object {
@@ -61,6 +69,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val reminderMinutes = intPreferencesKey("reminder_minutes")
         val onboarded = booleanPreferencesKey("onboarded")
         val unanswered = intPreferencesKey("reminders_unanswered")
+        val birthYear = intPreferencesKey("birth_year")
+        val sex = stringPreferencesKey("sex")
     }
 
     val settings: Flow<Settings> = context.store.data.map { p ->
@@ -73,6 +83,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             reminderOn = p[Keys.reminderOn] ?: true,
             reminderMinutes = p[Keys.reminderMinutes] ?: (17 * 60),
             onboarded = p[Keys.onboarded] ?: false,
+            birthYear = p[Keys.birthYear],
+            sex = p[Keys.sex]?.let { runCatching { Sex.valueOf(it) }.getOrNull() },
         )
     }
 
@@ -86,6 +98,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     suspend fun setFocusMode(on: Boolean) = edit { it[Keys.focus] = on }
     suspend fun setReminder(on: Boolean, minutes: Int) = edit { it[Keys.reminderOn] = on; it[Keys.reminderMinutes] = minutes.coerceIn(0, 24 * 60 - 1) }
     suspend fun setOnboarded(done: Boolean) = edit { it[Keys.onboarded] = done }
+    suspend fun setBirthYear(year: Int?) = edit { if (year == null) it.remove(Keys.birthYear) else it[Keys.birthYear] = year }
+    suspend fun setSex(sex: Sex?) = edit { if (sex == null) it.remove(Keys.sex) else it[Keys.sex] = sex.name }
 
     /** Reminders sent since the app was last opened. After 2 ignored, reminders drop to weekly. */
     suspend fun unansweredReminders(): Int = context.store.data.first()[Keys.unanswered] ?: 0

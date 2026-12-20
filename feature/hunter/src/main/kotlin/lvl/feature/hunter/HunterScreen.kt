@@ -1,5 +1,7 @@
 package lvl.feature.hunter
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +39,12 @@ import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 import lvl.core.model.BodyGroup
+import lvl.core.stats.BaseStat
+import lvl.core.stats.HealthBase
+import kotlin.math.roundToInt
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import lvl.core.stats.HunterState
 import lvl.core.stats.Stat
 import lvl.core.stats.StatValue
@@ -63,11 +71,11 @@ internal fun buildBlurb(build: String) = when (build) {
     else -> "A build of your own."
 }
 
-private val statBlurb = mapOf(
-    Stat.STR to "Heavy sets of 1–6 reps",
-    Stat.VIT to "Sets of 6–15 reps",
-    Stat.AGI to "Explosive work, sprints, olympic lifts",
-    Stat.STA to "Cardio, steps and a falling resting heart rate",
+internal val statBlurb = mapOf(
+    Stat.STR to "Heavy sets of 1–6 reps. Only logged lifts raise it",
+    Stat.VIT to "Sets of 6–15 reps, with a base from HRV",
+    Stat.AGI to "Explosive work, sprints, olympic lifts, cardio",
+    Stat.STA to "Cardio, steps and resting heart rate",
     Stat.SENSE to "Mobility, core, active weeks, good sleep and HRV",
 )
 
@@ -75,6 +83,8 @@ private val statBlurb = mapOf(
 fun HunterScreen(vm: HunterViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val s = state ?: return
+    var open by rememberSaveable { mutableStateOf<Stat?>(null) }
+    open?.let { StatBreakdownDialog(it, s) { open = null } }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -94,13 +104,24 @@ fun HunterScreen(vm: HunterViewModel = hiltViewModel()) {
             Text(buildBlurb(s.build), color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
         }
         RecoveryPanel(s.recovery)
+        HealthDashboard(s.health)
         BodySection(s)
         SectionLabel("Stats")
-        Stat.entries.forEach { stat -> StatRow(stat, s.stats.getValue(stat), s.form[stat] ?: 0.0) }
+        Stat.entries.forEach { stat -> StatRow(stat, s.stats.getValue(stat), s.form[stat] ?: 0.0, s.base[stat]) { open = stat } }
+        Text(
+            "Press and hold a stat to see how it's calculated.",
+            style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
+        )
         Text(
             "Stats never go down. Form compares your last 4 weeks with your best 4 weeks; it's there to inform, not to judge.",
             style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
         )
+        if (s.base.isNotEmpty()) {
+            Text(
+                "Health data adds a small base to some stats. Training adds on top and counts far more.",
+                style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
+            )
+        }
         Text("Active weeks: ${s.activeWeeks}", style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
         Box(Modifier.height(16.dp))
     }
@@ -125,14 +146,21 @@ private fun BodySection(s: HunterState) {
 }
 
 @Composable
-private fun StatRow(stat: Stat, v: StatValue, form: Double) {
-    Panel(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-        contentDescription = "${stat.label} level ${v.level}, ${(v.progress * 100).toInt()} percent to the next level, form ${(form * 100).toInt()} percent"
+private fun StatRow(stat: Stat, v: StatValue, form: Double, base: BaseStat?, onDetails: () -> Unit) {
+    Panel(Modifier.fillMaxWidth().statDetails(onDetails).semantics(mergeDescendants = true) {
+        contentDescription = "${stat.label} level ${v.level}, ${(v.progress * 100).toInt()} percent to the next level, form ${(form * 100).toInt()} percent" +
+            (base?.let { ", health base from ${it.reasons.joinToString(", ")}" } ?: "")
     }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stat.name, style = MaterialTheme.typography.titleMedium, color = LvlColors.Accent, modifier = Modifier.width(64.dp))
             Column(Modifier.weight(1f)) {
                 Text(statBlurb.getValue(stat), style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
+                if (base != null) {
+                    Text(
+                        "Health base +${HealthBase.xp(base.level).roundToInt()} XP · ${base.reasons.joinToString(", ")}",
+                        style = MaterialTheme.typography.labelSmall, color = LvlColors.Green,
+                    )
+                }
                 LinearProgressIndicator(
                     progress = { v.progress.toFloat() },
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),
@@ -148,3 +176,8 @@ private fun StatRow(stat: Stat, v: StatValue, form: Double) {
         }
     }
 }
+
+/** Tap or press and hold opens the stat's breakdown. */
+@OptIn(ExperimentalFoundationApi::class)
+internal fun Modifier.statDetails(onDetails: () -> Unit): Modifier =
+    combinedClickable(onClickLabel = "Show how it's calculated", onLongClickLabel = "Show how it's calculated", onClick = onDetails, onLongClick = onDetails)

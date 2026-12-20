@@ -18,7 +18,7 @@ room {
 
 dependencies {
     api(project(":core:model"))
-    implementation(project(":core:stats"))
+    api(project(":core:stats"))
     api(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)

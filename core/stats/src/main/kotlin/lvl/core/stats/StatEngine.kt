@@ -58,6 +58,12 @@ data class HunterState(
     val activeWeeks: Int,
     /** Today's buffs and debuffs from sleep, HRV and resting heart rate. */
     val recovery: RecoveryStatus = RecoveryStatus.NONE,
+    /** Base stats from health data, already included in [stats]. Empty without Health Connect data. */
+    val base: Map<Stat, BaseStat> = emptyMap(),
+    /** Each stat from training alone (no health base), for the breakdown. */
+    val training: Map<Stat, StatValue> = emptyMap(),
+    /** Latest 30 days of health readings, scored, for the dashboard. Empty without Health Connect data. */
+    val health: List<BaseInput> = emptyList(),
 )
 
 /**
@@ -118,7 +124,7 @@ object StatEngine {
         return min(STA_DAILY_CAP, cardioMinutes * 2.0 * hr + steps / 1000.0)
     }
 
-    fun compute(sets: List<SetRecord>, activity: List<ActivityDay>, today: LocalDate): HunterState {
+    fun compute(sets: List<SetRecord>, activity: List<ActivityDay>, today: LocalDate, profile: Profile = Profile()): HunterState {
         val statXp = Stat.entries.associateWith { 0.0 }.toMutableMap()
         val groupXp = BodyGroup.entries.associateWith { 0.0 }.toMutableMap()
         val daily = mutableMapOf<LocalDate, MutableMap<Stat, Double>>() // for Current Form
@@ -203,6 +209,12 @@ object StatEngine {
         val active = weeks.filter { it.value.size >= ACTIVE_WEEK_DAYS }
         active.keys.forEach { add(Stat.SENSE, ACTIVE_WEEK_SENSE, it) }
 
+        // Base stats from health data: a small top-up, added as XP (not as daily gains, so Form ignores it). The build
+        // comes from training alone, so health data never decides your training style.
+        val training = statXp.mapValues { value(it.value) }
+        val base = HealthBase.compute(activity, today, profile)
+        base.forEach { (stat, b) -> statXp[stat] = statXp.getValue(stat) + HealthBase.xp(b.level) }
+
         val stats = statXp.mapValues { value(it.value) }
         val total = statXp.values.sum()
         return HunterState(
@@ -210,10 +222,13 @@ object StatEngine {
             groups = groupXp.mapValues { value(it.value) },
             // Your first logged set awakens you at level 1; after that the usual curve over total XP / 5.
             level = if (total > 0) max(1, level(total / 5)) else 0,
-            build = buildName(stats.mapValues { it.value.level }),
+            build = buildName(training.mapValues { it.value.level }),
             form = form(daily, today),
             activeWeeks = active.size,
             recovery = Recovery.status(activity, today),
+            base = base,
+            training = training,
+            health = HealthBase.current(activity, today, profile),
         )
     }
 

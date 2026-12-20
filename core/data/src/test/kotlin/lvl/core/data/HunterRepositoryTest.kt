@@ -28,7 +28,7 @@ class HunterRepositoryTest {
     private val exercises = ExerciseRepository(context, db.exercises(), SettingsRepository(context))
     private val routines = RoutineRepository(db.routines())
     private val sessions = SessionRepository(db, db.sessions(), routines, exercises, clock, log)
-    private val hunter = HunterRepository(db, HistoryRepository(db.sessions()), exercises, db.activity(), log, clock)
+    private val hunter = HunterRepository(db, HistoryRepository(db.sessions()), exercises, db.activity(), log, clock, SettingsRepository(context))
 
     @After fun close() = db.close()
 

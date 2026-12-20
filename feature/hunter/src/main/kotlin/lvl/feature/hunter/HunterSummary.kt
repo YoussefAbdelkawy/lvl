@@ -12,6 +12,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +37,8 @@ import lvl.core.stats.Stat
 @Composable
 fun HunterSummary(s: HunterState, modifier: Modifier = Modifier) {
     val mult = s.recovery.multipliers
+    var open by rememberSaveable { mutableStateOf<Stat?>(null) }
+    open?.let { StatBreakdownDialog(it, s) { open = null } }
     GlowPanel(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -53,7 +59,7 @@ fun HunterSummary(s: HunterState, modifier: Modifier = Modifier) {
                 else -> ""
             }
             Row(
-                Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+                Modifier.fillMaxWidth().statDetails { open = stat }.semantics(mergeDescendants = true) {
                     contentDescription = "${stat.label} level ${v.level}" + if (today.isNotEmpty()) ", $today today" else ""
                 },
                 verticalAlignment = Alignment.CenterVertically,

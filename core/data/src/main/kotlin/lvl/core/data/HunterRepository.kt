@@ -35,6 +35,7 @@ class HunterRepository @Inject constructor(
     private val activityDao: ActivityDao,
     private val log: EventLog,
     private val clock: Clock,
+    private val settings: SettingsRepository,
 ) {
     fun observeActivity(): Flow<List<ActivityDay>> = activityDao.observeAll().map { list ->
         list.map { ActivityDay(LocalDate.parse(it.day), it.steps, it.cardioMinutes, it.avgHeartRate, it.sleepMinutes, it.hrvMs, it.restingHr) }
@@ -56,8 +57,9 @@ class HunterRepository @Inject constructor(
         toRecords(workouts, ex.associateBy { it.id })
     }
 
-    fun observeState(): Flow<HunterState> = combine(observeRecords(), observeActivity()) { sets, activity ->
-        StatEngine.compute(sets, activity, LocalDate.now(clock.withZone(ZoneId.systemDefault())))
+    fun observeState(): Flow<HunterState> = combine(observeRecords(), observeActivity(), settings.settings) { sets, activity, s ->
+        val today = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
+        StatEngine.compute(sets, activity, today, s.profile(today))
     }.flowOn(Dispatchers.Default)
 
     /**
@@ -72,9 +74,10 @@ class HunterRepository @Inject constructor(
         val activity = observeActivity().first()
         val day = Instant.ofEpochMilli(target.workout.startedAt).atZone(ZoneId.of(target.workout.zone)).toLocalDate()
         val upToActivity = activity.filter { it.day <= day }
+        val profile = settings.current().profile(day)
         Gains(
-            before = StatEngine.compute(toRecords(upTo - target, ex), upToActivity, day),
-            after = StatEngine.compute(toRecords(upTo, ex), upToActivity, day),
+            before = StatEngine.compute(toRecords(upTo - target, ex), upToActivity, day, profile),
+            after = StatEngine.compute(toRecords(upTo, ex), upToActivity, day, profile),
         )
     }
 

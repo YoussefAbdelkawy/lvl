@@ -29,7 +29,7 @@ class QuestRepositoryTest {
     private val routines = RoutineRepository(db.routines())
     private val sessions = SessionRepository(db, db.sessions(), routines, exercises, clock, log)
     private val history = HistoryRepository(db.sessions())
-    private val hunter = HunterRepository(db, history, exercises, db.activity(), log, clock)
+    private val hunter = HunterRepository(db, history, exercises, db.activity(), log, clock, settings)
     private val quests = QuestRepository(db.sessions(), hunter, history, sessions, exercises, settings, log, clock)
 
     @Before fun setUp() = runTest {
