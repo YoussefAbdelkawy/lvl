@@ -62,6 +62,8 @@ data class HunterState(
     val base: Map<Stat, BaseStat> = emptyMap(),
     /** Each stat from training alone (no health base), for the breakdown. */
     val training: Map<Stat, StatValue> = emptyMap(),
+    /** Latest 30 days of health readings, scored, for the dashboard. Empty without Health Connect data. */
+    val health: List<BaseInput> = emptyList(),
 )
 
 /**
@@ -226,6 +228,7 @@ object StatEngine {
             recovery = Recovery.status(activity, today),
             base = base,
             training = training,
+            health = HealthBase.current(activity, today, profile),
         )
     }
 

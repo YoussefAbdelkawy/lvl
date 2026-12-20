@@ -104,6 +104,7 @@ fun HunterScreen(vm: HunterViewModel = hiltViewModel()) {
             Text(buildBlurb(s.build), color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
         }
         RecoveryPanel(s.recovery)
+        HealthDashboard(s.health)
         BodySection(s)
         SectionLabel("Stats")
         Stat.entries.forEach { stat -> StatRow(stat, s.stats.getValue(stat), s.form[stat] ?: 0.0, s.base[stat]) { open = stat } }

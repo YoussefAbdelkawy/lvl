@@ -1,6 +1,8 @@
 package lvl.core.stats
 
 import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -16,13 +18,23 @@ data class Profile(val age: Int? = null, val sex: Sex? = null) {
     }
 }
 
-/** One reading inside a base: e.g. "Resting heart rate", "58 bpm", scored 0..1, with its weight and where the formula comes from. */
-data class BaseInput(val name: String, val reading: String, val score: Double, val weight: Double, val source: String)
-
 /**
- * A stat's health base: [level] (0..[HealthBase.MAX_LEVEL], fractional) and the inputs that built it, for the
- * long-press breakdown. [notes] say what was assumed.
+ * One health reading inside a base, for the dashboard and breakdown: [value] [unit] (e.g. "47" "ml/kg/min"), a
+ * [context] line ("Better than 64% of men your age"), a 0..1 [score], its [weight] in the stat, and its [source].
  */
+data class BaseInput(
+    val name: String,
+    val value: String,
+    val unit: String,
+    val context: String,
+    val score: Double,
+    val weight: Double,
+    val source: String,
+) {
+    val reading: String get() = "$value $unit".trim()
+}
+
+/** A stat's health base: [level] (0..[HealthBase.MAX_LEVEL]) and the readings that built it. [notes] say what was assumed. */
 data class BaseStat(val level: Double, val inputs: List<BaseInput>, val notes: List<String> = emptyList()) {
     val reasons: List<String> get() = inputs.map { "${it.name} ${it.reading}" }
     /** Levels each input adds: its share of the weights times its score times the cap. */
@@ -32,20 +44,17 @@ data class BaseStat(val level: Double, val inputs: List<BaseInput>, val notes: L
 /**
  * Health base stats: a small supplement from where your body already is. Training is the main source of every stat
  * and decides the build; health data makes the numbers fit you better, so a base is at most [MAX_LEVEL] levels.
- * Each stat is a weighted blend of 0..1 scores from published formulas (docs/decisions/0015-health-base-stats.md):
+ * Each reading is scored 0..1, as a percentile against people of your age and sex where large reference data exists,
+ * otherwise against current dose-response research. Sources and limits: docs/decisions/0015-health-base-stats.md.
  *
- * - STA (aerobic fitness): estimated VO2 max from resting heart rate (Uth 2004: 15.3 × HRmax / HRrest, HRmax from
- *   Tanaka 2001: 208 − 0.7 × age), placed in the age and sex categories Fitbit uses; daily steps against where
- *   mortality benefit levels off (Paluch 2022); weekly zone minutes against the AHA's 150 a week.
- * - AGI (high intensity): weekly vigorous minutes (cardio days with average heart rate at 60%+ of heart-rate reserve,
- *   the ACSM vigorous band) against the AHA's 75 a week.
- * - VIT (recovery capacity): HRV (RMSSD) within the short-term normal range of healthy adults (Nunan 2010).
- * - SENSE (rhythm): sleep regularity, which predicts health better than duration (Windred 2024), and sleep duration
- *   against the 7 h minimum the AASM recommends.
+ * - STA: VO2 max estimated from resting heart rate (Uth 2004; max HR from Tanaka 2001) as a percentile of FRIEND 2022
+ *   (Kaminsky et al., Mayo Clin Proc, lab-measured treadmill tests); daily steps (Ding et al. 2025, Lancet Public
+ *   Health, 57 studies); weekly zone minutes (WHO 2020 guidelines).
+ * - AGI: weekly vigorous minutes (WHO 2020: 75–150), vigorous = 60%+ of heart-rate reserve (ACSM).
+ * - VIT: HRV (RMSSD) as a percentile for your age and sex (Tegegne et al. 2020, 84,772 adults, Lifelines).
+ * - SENSE: sleep regularity (Windred et al. 2024, Sleep) and sleep duration (GeroScience 2025 meta-analysis of 79
+ *   cohorts: lowest mortality at 7–8 h).
  * - STR: none. No health reading measures strength.
- *
- * Each input needs [MIN_DAYS] days of readings in a [WINDOW_DAYS]-day window. The base is the best window in your
- * history, so it never goes down.
  */
 object HealthBase {
     const val WINDOW_DAYS = 30L
@@ -57,72 +66,114 @@ object HealthBase {
         return y0 + t * (y1 - y0)
     }
 
+    /** Piecewise linear through (x, y) points sorted by x, flat outside. */
+    private fun curve(x: Double, vararg points: Pair<Double, Double>): Double {
+        if (x <= points.first().first) return points.first().second
+        for (i in 1 until points.size) if (x <= points[i].first) return lerp(x, points[i - 1].first, points[i].first, points[i - 1].second, points[i].second)
+        return points.last().second
+    }
+
     private fun median(values: List<Double>): Double {
         val s = values.sorted()
         return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
     }
 
-    /** Tanaka, Monahan and Seals 2001. */
+    /** Standard normal CDF (Abramowitz and Stegun 7.1.26, error under 1.5e-7). */
+    private fun phi(z: Double): Double {
+        val t = 1 / (1 + 0.3275911 * abs(z) / sqrt(2.0))
+        val y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * exp(-z * z / 2)
+        return if (z >= 0) 0.5 * (1 + y) else 0.5 * (1 - y)
+    }
+
+    private fun ordinalPct(score: Double) = (score * 100).roundToInt().coerceIn(1, 99)
+
+    private fun who(sex: Sex?, age: Int) = when (sex) {
+        Sex.MALE -> "men"
+        Sex.FEMALE -> "women"
+        null -> "adults"
+    } + " in their ${age / 10 * 10}s"
+
+    // ---- VO2 max -------------------------------------------------------------------------------------------------
+
+    /** Tanaka, Monahan and Seals 2001 (meta-analysis of 351 studies). */
     fun hrMax(age: Int) = 208 - 0.7 * age
 
-    /** Uth et al. 2004, Eur J Appl Physiol 91:111. About ±8% with an age-predicted HRmax. */
+    /** Uth et al. 2004: VO2 max ≈ 15.3 × HRmax / HRrest. About ±8% with an age-predicted HRmax. */
     fun vo2Max(restingHr: Double, age: Int) = 15.3 * hrMax(age) / restingHr
 
-    /**
-     * Upper bounds of Poor, Fair, Average, Good and Very good VO2 max (ml/kg/min) by age (below the first number) and
-     * sex: the table Fitbit uses for its Cardio Fitness Score (support.google.com/fitbit/answer/14237924).
-     */
-    private val MEN = listOf(
-        20 to listOf(39.6, 45.8, 52.4, 58.9, 65.1), 30 to listOf(36.8, 42.7, 48.6, 54.6, 60.4),
-        40 to listOf(33.5, 38.9, 44.2, 49.6, 55.0), 50 to listOf(30.2, 35.0, 39.8, 44.6, 49.4),
-        60 to listOf(26.7, 31.1, 35.4, 39.6, 44.0), 200 to listOf(23.4, 27.2, 31.0, 34.7, 38.7),
+    /** FRIEND 2022 treadmill VO2 max (ml/kg/min): 10th, 50th, 90th percentile per decade from 20–29 to 80–89. */
+    private val FRIEND_MEN = listOf(
+        listOf(28.6, 46.5, 58.6), listOf(24.9, 39.7, 55.5), listOf(22.1, 35.3, 50.8), listOf(18.6, 29.2, 43.4),
+        listOf(15.8, 24.6, 37.1), listOf(13.6, 20.6, 29.4), listOf(12.9, 17.6, 22.8),
     )
-    private val WOMEN = listOf(
-        20 to listOf(33.5, 38.7, 43.9, 49.0, 54.2), 30 to listOf(31.2, 35.9, 40.8, 45.6, 50.2),
-        40 to listOf(27.9, 32.1, 36.5, 40.7, 44.9), 50 to listOf(24.6, 28.2, 32.0, 35.8, 39.5),
-        60 to listOf(21.0, 24.2, 27.4, 30.7, 33.9), 200 to listOf(17.6, 20.3, 23.0, 25.7, 28.4),
+    private val FRIEND_WOMEN = listOf(
+        listOf(22.5, 36.6, 49.0), listOf(18.6, 28.3, 42.1), listOf(17.2, 25.7, 37.8), listOf(16.5, 22.9, 32.4),
+        listOf(13.4, 19.6, 27.3), listOf(12.3, 17.2, 22.8), listOf(11.4, 15.4, 20.8),
     )
-    private val CATEGORIES = listOf("Poor", "Fair", "Average", "Good", "Very good", "Excellent")
 
-    private fun cutoffs(age: Int, sex: Sex?): List<Double> {
-        fun of(t: List<Pair<Int, List<Double>>>) = t.first { age < it.first }.second
+    private fun friend(age: Int, sex: Sex?): List<Double> {
+        val i = ((age - 20) / 10).coerceIn(0, 6)
         return when (sex) {
-            Sex.MALE -> of(MEN)
-            Sex.FEMALE -> of(WOMEN)
-            null -> of(MEN).zip(of(WOMEN)) { m, w -> (m + w) / 2 }
+            Sex.MALE -> FRIEND_MEN[i]
+            Sex.FEMALE -> FRIEND_WOMEN[i]
+            null -> FRIEND_MEN[i].zip(FRIEND_WOMEN[i]) { m, w -> (m + w) / 2 }
         }
     }
 
-    /** 0..1 through the categories: the top of Poor is 0.2, the start of Excellent is 1.0. */
+    /** VO2 max as a 0..1 percentile of FRIEND 2022 for the age and sex, through the 10th, 50th and 90th points. */
     fun vo2Score(vo2: Double, age: Int, sex: Sex?): Double {
-        val c = cutoffs(age, sex)
-        if (vo2 < c[0]) return lerp(vo2, c[0] * 0.75, c[0], 0.0, 0.2)
-        for (i in 1 until c.size) if (vo2 < c[i]) return lerp(vo2, c[i - 1], c[i], 0.2 * i, 0.2 * (i + 1))
-        return 1.0
+        val (p10, p50, p90) = friend(age, sex)
+        return curve(vo2, p10 - (p50 - p10) * 0.25 to 0.0, p10 to 0.1, p50 to 0.5, p90 to 0.9, p90 + (p90 - p50) * 0.25 to 1.0)
     }
 
-    fun vo2Category(vo2: Double, age: Int, sex: Sex?): String = CATEGORIES[cutoffs(age, sex).count { vo2 >= it }]
-
-    /** Paluch 2022 (Lancet Public Health): benefit levels off at 8–10k steps under 60, 6–8k at 60 and over. */
-    fun stepsScore(steps: Double, age: Int?) = lerp(steps, 2000.0, if ((age ?: 0) >= 60) 7000.0 else 9000.0)
-
-    /** AHA: 150 zone minutes a week (vigorous minutes count double, as in Fitbit's Active Zone Minutes). */
-    fun zoneScore(weeklyZoneMinutes: Double) = lerp(weeklyZoneMinutes, 0.0, 150.0)
-
-    /** AHA: 75 vigorous minutes a week. */
-    fun vigorousScore(weeklyVigorous: Double) = lerp(weeklyVigorous, 0.0, 75.0)
-
-    /** Nunan 2010: short-term RMSSD in healthy adults is about 19–75 ms. Log scale, as HRV is log-normal. */
-    fun hrvScore(ms: Double) = if (ms <= 19) 0.0 else lerp(ln(ms), ln(19.0), ln(75.0))
-
-    /** AASM/SRS: adults need 7 h or more. Under 5 h scores 0. */
-    fun sleepScore(minutes: Double) = lerp(minutes, 300.0, 420.0)
+    // ---- Steps, minutes --------------------------------------------------------------------------------------------
 
     /**
-     * Regularity from night-to-night variation in sleep length: ±30 min or less scores 1, ±2 h scores 0. A proxy for
-     * the Sleep Regularity Index, which needs minute-by-minute sleep data.
+     * Ding et al. 2025: against 2,000 steps, 7,000 a day had 47% lower mortality, nearly the same as 10,000; most
+     * gains level off after 7,000. Scored 2,000 → 0, 7,000 → 0.85, 10,000 → 1.
+     */
+    fun stepsScore(steps: Double) = curve(steps, 2000.0 to 0.0, 7000.0 to 0.85, 10000.0 to 1.0)
+
+    /** WHO 2020: 150–300 moderate minutes a week (a vigorous minute counts as two). 150 → 0.8, 300 → 1. */
+    fun zoneScore(weeklyZoneMinutes: Double) = curve(weeklyZoneMinutes, 0.0 to 0.0, 150.0 to 0.8, 300.0 to 1.0)
+
+    /** WHO 2020: 75–150 vigorous minutes a week. 75 → 0.8, 150 → 1. */
+    fun vigorousScore(weeklyVigorous: Double) = curve(weeklyVigorous, 0.0 to 0.0, 75.0 to 0.8, 150.0 to 1.0)
+
+    // ---- HRV ----------------------------------------------------------------------------------------------------
+
+    /** Tegegne et al. 2020 (Eur J Prev Cardiol, Lifelines, 84,772 adults): median RMSSD (ms) by 5-year age band. */
+    private val HRV_WOMEN = listOf(52, 48, 42, 38, 34, 29, 27, 23, 21, 18, 18, 16)
+    private val HRV_MEN = listOf(48, 42, 37, 33, 29, 26, 24, 21, 19, 18, 16, 15)
+
+    fun hrvMedian(age: Int, sex: Sex?): Double {
+        val i = ((age - 20) / 5).coerceIn(0, 11)
+        return when (sex) {
+            Sex.MALE -> HRV_MEN[i].toDouble()
+            Sex.FEMALE -> HRV_WOMEN[i].toDouble()
+            null -> (HRV_MEN[i] + HRV_WOMEN[i]) / 2.0
+        }
+    }
+
+    /** RMSSD is close to log-normal with a spread of about 0.5 in ln units, so this is an estimated percentile. */
+    fun hrvScore(ms: Double, age: Int, sex: Sex?) = phi((ln(ms) - ln(hrvMedian(age, sex))) / 0.5)
+
+    // ---- Sleep --------------------------------------------------------------------------------------------------
+
+    /**
+     * GeroScience 2025 (79 cohorts): against 7–8 h, under 7 h had 14% higher mortality and 9 h or more had 34% higher.
+     * Scored 5 h → 0, 7–8 h → 1, 9 h → 0.6, 10 h → 0.3.
+     */
+    fun sleepScore(minutes: Double) = curve(minutes, 300.0 to 0.0, 420.0 to 1.0, 480.0 to 1.0, 540.0 to 0.6, 600.0 to 0.3)
+
+    /**
+     * Windred et al. 2024: sleep regularity predicted mortality better than duration (top fifth: 20–48% lower risk).
+     * Scored from night-to-night variation in sleep length (±30 min → 1, ±2 h → 0), a proxy for the Sleep Regularity
+     * Index, which needs minute-by-minute data.
      */
     fun regularityScore(sdMinutes: Double) = lerp(sdMinutes, 120.0, 30.0)
+
+    // ---- Assembly -----------------------------------------------------------------------------------------------
 
     private fun blend(inputs: List<BaseInput>, notes: List<String>): BaseStat? {
         if (inputs.isEmpty()) return null
@@ -135,7 +186,8 @@ object HealthBase {
         val days = activity.filter { it.day <= end && it.day > end.minusDays(WINDOW_DAYS) }
         val age = profile.age ?: Profile.ASSUMED_AGE
         val ageNote = if (profile.age == null) listOf("Age not set, so ${Profile.ASSUMED_AGE} is assumed. Add it in Settings for a closer estimate.") else emptyList()
-        val sexNote = if (profile.sex == null) listOf("Sex not set, so the fitness category averages the men's and women's tables.") else emptyList()
+        val sexNote = if (profile.sex == null) listOf("Sex not set, so the comparison averages men and women.") else emptyList()
+        val group = who(profile.sex, age)
         val out = mutableMapOf<Stat, BaseStat>()
 
         val restingValues = days.mapNotNull { it.restingHr?.takeIf { v -> v > 0 }?.toDouble() }
@@ -150,29 +202,44 @@ object HealthBase {
         val weeklyVigorous = cardioDays.filter(::vigorous).sumOf { it.cardioMinutes } / weeks
 
         // STA
-        val staInputs = mutableListOf<BaseInput>()
+        val sta = mutableListOf<BaseInput>()
         if (resting != null) {
             val vo2 = vo2Max(resting, age)
-            staInputs += BaseInput(
-                "Estimated VO2 max",
-                "%.0f ml/kg/min from resting HR %d bpm (%s)".format(vo2, resting.roundToInt(), vo2Category(vo2, age, profile.sex)),
-                vo2Score(vo2, age, profile.sex), 0.6,
-                "Uth 2004 (15.3 × max HR ÷ resting HR), Tanaka 2001 max HR, Fitbit's fitness categories",
+            val score = vo2Score(vo2, age, profile.sex)
+            sta += BaseInput(
+                "VO2 max (estimated)", "%.0f".format(vo2), "ml/kg/min",
+                "From resting HR ${resting.roundToInt()} bpm. Fitter than about ${ordinalPct(score)}% of $group",
+                score, 0.6, "Uth 2004 formula, Tanaka 2001 max HR, FRIEND 2022 reference (Mayo Clin Proc)",
             )
         }
         val steps = days.filter { it.steps > 0 }.map { it.steps.toDouble() }
         if (steps.size >= MIN_DAYS) {
-            staInputs += BaseInput("Daily steps", "%,d on average".format(steps.average().toLong()), stepsScore(steps.average(), profile.age), 0.2, "Paluch 2022, Lancet Public Health")
+            val avg = steps.average()
+            sta += BaseInput(
+                "Daily steps", "%,d".format(avg.toLong()), "a day",
+                if (avg >= 7000) "Past 7,000, where most of the benefit is" else "%,d to go to 7,000".format((7000 - avg).toLong()),
+                stepsScore(avg), 0.2, "Ding 2025, Lancet Public Health (57 studies)",
+            )
         }
         if (enoughDays && cardioDays.isNotEmpty()) {
-            staInputs += BaseInput("Zone minutes", "${weeklyZone.roundToInt()} a week", zoneScore(weeklyZone), 0.2, "AHA: 150 a week; vigorous minutes count double, like Fitbit's Active Zone Minutes")
+            sta += BaseInput(
+                "Zone minutes", "${weeklyZone.roundToInt()}", "a week",
+                if (weeklyZone >= 150) "Meets the WHO guideline of 150" else "WHO guideline: 150 a week",
+                zoneScore(weeklyZone), 0.2, "WHO 2020 guidelines; vigorous minutes count double",
+            )
         }
-        blend(staInputs, if (resting != null) ageNote + sexNote else emptyList())?.let { out[Stat.STA] = it }
+        blend(sta, if (resting != null) ageNote + sexNote else emptyList())?.let { out[Stat.STA] = it }
 
         // AGI
         if (enoughDays && weeklyVigorous > 0) {
             blend(
-                listOf(BaseInput("Vigorous minutes", "${weeklyVigorous.roundToInt()} a week", vigorousScore(weeklyVigorous), 1.0, "AHA: 75 vigorous minutes a week; vigorous is 60%+ of heart-rate reserve (ACSM)")),
+                listOf(
+                    BaseInput(
+                        "Vigorous minutes", "${weeklyVigorous.roundToInt()}", "a week",
+                        if (weeklyVigorous >= 75) "Meets the WHO guideline of 75" else "WHO guideline: 75 a week",
+                        vigorousScore(weeklyVigorous), 1.0, "WHO 2020; vigorous is 60%+ of heart-rate reserve (ACSM)",
+                    ),
+                ),
                 ageNote,
             )?.let { out[Stat.AGI] = it }
         }
@@ -181,8 +248,17 @@ object HealthBase {
         val hrv = days.mapNotNull { it.hrvMs?.takeIf { v -> v > 0 } }
         if (hrv.size >= MIN_DAYS) {
             val m = median(hrv)
-            blend(listOf(BaseInput("HRV (RMSSD)", "${m.roundToInt()} ms", hrvScore(m), 1.0, "Nunan 2010: normal range in healthy adults, 19–75 ms")), emptyList())
-                ?.let { out[Stat.VIT] = it }
+            val score = hrvScore(m, age, profile.sex)
+            blend(
+                listOf(
+                    BaseInput(
+                        "HRV (RMSSD)", "${m.roundToInt()}", "ms",
+                        "Higher than about ${ordinalPct(score)}% of $group (median ${hrvMedian(age, profile.sex).roundToInt()} ms)",
+                        score, 1.0, "Tegegne 2020, Eur J Prev Cardiol (84,772 adults)",
+                    ),
+                ),
+                ageNote + sexNote + "Watches measure HRV during sleep, which tends to read higher than the daytime ECGs behind these norms.",
+            )?.let { out[Stat.VIT] = it }
         }
 
         // SENSE
@@ -190,10 +266,24 @@ object HealthBase {
         if (sleep.size >= MIN_DAYS) {
             val mean = sleep.average()
             val sd = sqrt(sleep.sumOf { (it - mean) * (it - mean) } / (sleep.size - 1))
+            val h = mean.toInt() / 60
+            val min = mean.toInt() % 60
             blend(
                 listOf(
-                    BaseInput("Sleep regularity", "nights vary by ±${sd.roundToInt()} min", regularityScore(sd), 0.6, "Windred 2024, Sleep: regularity predicts health better than duration"),
-                    BaseInput("Sleep duration", "${mean.toInt() / 60} h ${mean.toInt() % 60} min a night", sleepScore(mean), 0.4, "AASM and SRS: 7 h or more for adults"),
+                    BaseInput(
+                        "Sleep regularity", "±${sd.roundToInt()}", "min",
+                        if (sd <= 45) "Steady from night to night" else "Nights vary a lot. Steadier sleep scores higher",
+                        regularityScore(sd), 0.6, "Windred 2024, Sleep (regularity beats duration)",
+                    ),
+                    BaseInput(
+                        "Sleep", "${h}h ${min}m", "a night",
+                        when {
+                            mean < 420 -> "Under 7 h. The healthiest range is 7–8 h"
+                            mean <= 480 -> "In the healthiest range, 7–8 h"
+                            else -> "Over 8 h. The healthiest range is 7–8 h"
+                        },
+                        sleepScore(mean), 0.4, "GeroScience 2025 meta-analysis (79 cohorts)",
+                    ),
                 ),
                 emptyList(),
             )?.let { out[Stat.SENSE] = it }
@@ -212,6 +302,12 @@ object HealthBase {
         }
         return best
     }
+
+    /**
+     * Today's readings for the dashboard: the latest window, not the best one, so the tiles show where you are now.
+     */
+    fun current(activity: List<ActivityDay>, today: LocalDate, profile: Profile = Profile()): List<BaseInput> =
+        window(activity, today, profile).values.flatMap { it.inputs }
 
     /** Inverse of the level curve for fractional levels. */
     fun xp(level: Double): Double = if (level <= 0) 0.0 else 100 * (level / 5.0).pow(1 / 0.6)

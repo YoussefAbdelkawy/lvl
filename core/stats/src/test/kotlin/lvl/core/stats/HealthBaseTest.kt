@@ -24,21 +24,35 @@ class HealthBaseTest {
         assertThat(s.stats.getValue(Stat.VIT).level).isGreaterThan(0)
         assertThat(s.stats.getValue(Stat.SENSE).level).isGreaterThan(0)
         assertThat(s.base.keys).containsExactly(Stat.STA, Stat.VIT, Stat.SENSE)
-        assertThat(s.base.getValue(Stat.STA).inputs.map { it.name }).containsExactly("Estimated VO2 max", "Daily steps")
+        assertThat(s.base.getValue(Stat.STA).inputs.map { it.name }).containsExactly("VO2 max (estimated)", "Daily steps")
     }
 
-    @Test fun vo2MaxFollowsUthAndTanaka() {
+    @Test fun vo2MaxFollowsUthAndScoresAgainstFriend2022() {
         // 30 years old: max HR 187; resting 55 bpm gives 15.3 × 187 / 55 = 52.0.
         assertThat(HealthBase.vo2Max(55.0, 30)).isWithin(0.1).of(52.0)
-        assertThat(HealthBase.vo2Category(52.0, 25, Sex.MALE)).isEqualTo("Good")
-        assertThat(HealthBase.vo2Category(52.0, 25, Sex.FEMALE)).isEqualTo("Excellent")
-        assertThat(HealthBase.vo2Score(70.0, 25, Sex.MALE)).isEqualTo(1.0)
-        assertThat(HealthBase.vo2Score(20.0, 25, Sex.MALE)).isEqualTo(0.0)
+        // FRIEND 2022, men 30–39: 50th percentile 39.7, 90th 55.5.
+        assertThat(HealthBase.vo2Score(39.7, 35, Sex.MALE)).isWithin(1e-9).of(0.5)
+        assertThat(HealthBase.vo2Score(55.5, 35, Sex.MALE)).isWithin(1e-9).of(0.9)
+        assertThat(HealthBase.vo2Score(52.0, 35, Sex.FEMALE)).isGreaterThan(HealthBase.vo2Score(52.0, 35, Sex.MALE))
+    }
+
+    @Test fun hrvIsAPercentileForAgeAndSex() {
+        // Lifelines medians: men 30–34 have 37 ms, men 60–64 have 19 ms.
+        assertThat(HealthBase.hrvScore(37.0, 32, Sex.MALE)).isWithin(1e-6).of(0.5)
+        assertThat(HealthBase.hrvScore(37.0, 62, Sex.MALE)).isGreaterThan(0.85)
+    }
+
+    @Test fun stepsAndSleepFollowRecentDoseResponse() {
+        assertThat(HealthBase.stepsScore(7000.0)).isWithin(1e-9).of(0.85)
+        assertThat(HealthBase.stepsScore(15000.0)).isEqualTo(1.0)
+        assertThat(HealthBase.sleepScore(450.0)).isEqualTo(1.0)
+        assertThat(HealthBase.sleepScore(600.0)).isLessThan(HealthBase.sleepScore(450.0))
     }
 
     @Test fun profileChangesTheEstimateAndMissingFieldsAreNoted() {
         val unknown = HealthBase.window(watch(), today).getValue(Stat.STA)
         assertThat(unknown.notes).hasSize(2)
+        assertThat(StatEngine.compute(emptyList(), watch(), today).health.map { it.name }).contains("HRV (RMSSD)")
         val older = HealthBase.window(watch(), today, Profile(age = 55, sex = Sex.MALE)).getValue(Stat.STA)
         assertThat(older.notes).isEmpty()
         // Same resting HR at 55 is a lower VO2 max, but much better for that age group.
@@ -83,8 +97,8 @@ class HealthBaseTest {
         val good = (30 until 60).map { ActivityDay(today.minusDays(it.toLong()), 9000, 0, hrvMs = 70.0, restingHr = 50) }
         val bad = (0 until 30).map { ActivityDay(today.minusDays(it.toLong()), 9000, 0, hrvMs = 30.0, restingHr = 70) }
         val base = HealthBase.compute(good + bad, today)
-        assertThat(base.getValue(Stat.VIT).level).isWithin(1e-9).of(HealthBase.MAX_LEVEL * HealthBase.hrvScore(70.0))
-        assertThat(base.getValue(Stat.STA).reasons.first()).contains("resting HR 50 bpm")
+        assertThat(base.getValue(Stat.VIT).level).isWithin(1e-9).of(HealthBase.MAX_LEVEL * HealthBase.hrvScore(70.0, Profile.ASSUMED_AGE, null))
+        assertThat(base.getValue(Stat.STA).inputs.first().context).contains("resting HR 50 bpm")
     }
 
     @Test fun healthIsOnlyASupplementToTraining() {
