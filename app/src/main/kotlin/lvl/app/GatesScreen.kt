@@ -14,7 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import lvl.core.designsystem.LvlColors
-import lvl.game.RunConfig
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import lvl.game.RunContract
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,11 +24,11 @@ import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 
 @Composable
-fun GatesScreen(onHealthCheck: () -> Unit) {
+fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel()) {
     Column(Modifier.fillMaxSize()) {
         EmptyState(
             "Gates",
-            "Dungeon runs arrive in Phase 2. Your training is already powering your hunter.",
+            "Gates are being built (Phase 2). Your training already powers your hunter.",
             Modifier.weight(1f),
         )
         if (BuildConfig.DEBUG) {
@@ -37,12 +38,17 @@ fun GatesScreen(onHealthCheck: () -> Unit) {
                     OutlinedButton(onHealthCheck, Modifier.fillMaxWidth()) { Text("Health Connect: last 7 days") }
                     var lastRun by rememberSaveable { mutableStateOf<String?>(null) }
                     val game = rememberLauncherForActivityResult(RunContract()) { r ->
-                        lastRun = if (r.cleared) "Cleared in ${r.durationMillis / 1000.0} s (seed ${r.seed})" else "Left the run"
+                        lastRun = if (r.cleared) "Cleared in ${r.durationMillis / 1000} s (seed ${r.seed})" else "Fell or left the run"
                     }
+                    val stats by vm.stats.collectAsStateWithLifecycle()
                     OutlinedButton(
-                        onClick = { game.launch(RunConfig(System.currentTimeMillis(), 1, 1, 1, 1, 1)) },
+                        onClick = { game.launch(vm.config(System.currentTimeMillis())) },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Gate prototype: walk to the portal") }
+                    ) { Text("Enter an E-rank Gate") }
+                    Text(
+                        "STR ${stats[0]} · VIT ${stats[1]} · AGI ${stats[2]} · STA ${stats[3]} · SENSE ${stats[4]}",
+                        color = LvlColors.Muted,
+                    )
                     lastRun?.let { Text(it, color = LvlColors.Muted) }
                 }
             }
