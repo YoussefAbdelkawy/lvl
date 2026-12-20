@@ -9,13 +9,15 @@ extra permission, so the six-hourly background sync often read nothing.
 
 ## Decision
 
-- **Base stats**: a starting level per stat from the last 30 days of health data, added to that stat as XP
+- **Training comes first** (owner, Dec 20): stats are assigned by how you train. Health data is a supplement that
+  makes the numbers fit you better, so each base is capped at a few levels and the build ignores it.
+- **Base stats**: a small top-up per stat from the last 30 days of health data, added to that stat as XP
   (`HealthBase` in `core:stats`). Each metric needs 7 days of readings first.
-  - STA: resting heart rate (80 bpm → 0, 45 bpm → 10, median of the window) plus average steps (2,000 → 0,
-    12,000 → 4).
-  - VIT: HRV RMSSD on a log scale (15 ms → 0, 100 ms → 10, median).
-  - SENSE: average sleep (5 h → 0, 8 h → 6) plus regularity (night-to-night spread 2 h → 0, 30 min → 3).
-  - AGI: weekly cardio minutes (150 → 4, 300 → 6, after the WHO guidelines).
+  - STA: resting heart rate (80 bpm → 0, 45 bpm → 3, median of the window) plus average steps (2,000 → 0,
+    12,000 → 1).
+  - VIT: HRV RMSSD on a log scale (15 ms → 0, 100 ms → 3, median).
+  - SENSE: average sleep (5 h → 0, 8 h → 2) plus regularity (night-to-night spread 2 h → 0, 30 min → 1).
+  - AGI: weekly cardio minutes (150 → 2, 300 → 3, after the WHO guidelines).
   - STR: none. No health reading measures strength; logged sets do.
 - These bands are absolute on purpose: a base is "where your body already is". Everything after it still grows from
   your own baseline, as the spec says.
@@ -27,6 +29,6 @@ extra permission, so the six-hourly background sync often read nothing.
 
 ## Consequences
 
-- A watch-only hunter with resting HR 60, HRV 40 ms, 7 h sleep and 7,000 steps starts around STA 11, SENSE 9, VIT 5,
-  Hunter level 6. Logging training adds on top.
+- A watch with resting HR 60, HRV 40 ms and 7 h sleep adds about +2 levels to STA, SENSE and VIT. A few weeks of
+  training moves stats far more than that, and the build comes from training alone.
 - No new permissions and no schema change: the inputs are the columns added in 0013.

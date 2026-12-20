@@ -48,6 +48,16 @@ class HealthBaseTest {
         assertThat(base.getValue(Stat.STA).reasons).contains("Resting heart rate 50 bpm")
     }
 
+    @Test fun healthIsOnlyASupplementToTraining() {
+        // The fittest possible watch readings still add at most a few levels per stat.
+        val best = HealthBase.window(watch(steps = 20000, cardio = 60, sleep = 540, hrv = 150.0, rhr = 40), today)
+        best.values.forEach { assertThat(it.level).isAtMost(4.0) }
+        // And a base never picks the build: resting heart rate alone gives STA a base but no training style.
+        val s = StatEngine.compute(emptyList(), watch(steps = 0, sleep = null, hrv = null, rhr = 50), today)
+        assertThat(s.stats.getValue(Stat.STA).level).isGreaterThan(0)
+        assertThat(s.build).isEqualTo("Unawakened")
+    }
+
     @Test fun baseIsLeftOutOfForm() {
         val s = StatEngine.compute(emptyList(), watch(sleep = null, hrv = null, steps = 0), today)
         assertThat(s.base.keys).containsExactly(Stat.STA)

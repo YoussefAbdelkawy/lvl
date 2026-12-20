@@ -205,7 +205,9 @@ object StatEngine {
         val active = weeks.filter { it.value.size >= ACTIVE_WEEK_DAYS }
         active.keys.forEach { add(Stat.SENSE, ACTIVE_WEEK_SENSE, it) }
 
-        // Base stats from health data: where your body already is. Added as XP (not as daily gains, so Form ignores it).
+        // Base stats from health data: a small top-up, added as XP (not as daily gains, so Form ignores it). The build
+        // comes from training alone, so health data never decides your training style.
+        val trainingLevels = statXp.mapValues { level(it.value) }
         val base = HealthBase.compute(activity, today)
         base.forEach { (stat, b) -> statXp[stat] = statXp.getValue(stat) + HealthBase.xp(b.level) }
 
@@ -216,7 +218,7 @@ object StatEngine {
             groups = groupXp.mapValues { value(it.value) },
             // Your first logged set awakens you at level 1; after that the usual curve over total XP / 5.
             level = if (total > 0) max(1, level(total / 5)) else 0,
-            build = buildName(stats.mapValues { it.value.level }),
+            build = buildName(trainingLevels),
             form = form(daily, today),
             activeWeeks = active.size,
             recovery = Recovery.status(activity, today),

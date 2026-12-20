@@ -13,7 +13,9 @@ import java.time.LocalDate
 data class BaseStat(val level: Double, val reasons: List<String>)
 
 /**
- * Base stats: where your body already is before you log a single set. Read from the last [WINDOW_DAYS] of Health
+ * Base stats: a small top-up from where your body already is. Training is the main source of every stat and decides
+ * the build; health data only makes the numbers fit you better, so each base is capped at a few levels (at most 4).
+ * Read from the last [WINDOW_DAYS] of Health
  * Connect (resting heart rate, HRV, sleep, steps, cardio), so a fit person who installs lvl doesn't start at zero.
  * See docs/decisions/0015-health-base-stats.md.
  *
@@ -41,24 +43,24 @@ object HealthBase {
         return if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
     }
 
-    /** Resting HR 80 bpm or more gives 0, 45 bpm or less gives 10, linear between. */
-    fun restingLevel(bpm: Double) = lerp(bpm, 80.0, 45.0, 0.0, 10.0)
+    /** Resting HR 80 bpm or more gives 0, 45 bpm or less gives 3, linear between. */
+    fun restingLevel(bpm: Double) = lerp(bpm, 80.0, 45.0, 0.0, 3.0)
 
-    /** 2,000 steps a day gives 0, 12,000 or more gives 4. */
-    fun stepsLevel(steps: Double) = lerp(steps, 2000.0, 12000.0, 0.0, 4.0)
+    /** 2,000 steps a day gives 0, 12,000 or more gives 1. */
+    fun stepsLevel(steps: Double) = lerp(steps, 2000.0, 12000.0, 0.0, 1.0)
 
-    /** HRV on a log scale: 15 ms gives 0, 100 ms or more gives 10. */
-    fun hrvLevel(ms: Double) = if (ms <= 15) 0.0 else (10 * ln(ms / 15) / ln(100.0 / 15)).coerceAtMost(10.0)
+    /** HRV on a log scale: 15 ms gives 0, 100 ms or more gives 3. */
+    fun hrvLevel(ms: Double) = if (ms <= 15) 0.0 else (3 * ln(ms / 15) / ln(100.0 / 15)).coerceAtMost(3.0)
 
-    /** 5 h asleep gives 0, 8 h or more gives 6. */
-    fun sleepLevel(minutes: Double) = lerp(minutes, 300.0, 480.0, 0.0, 6.0)
+    /** 5 h asleep gives 0, 8 h or more gives 2. */
+    fun sleepLevel(minutes: Double) = lerp(minutes, 300.0, 480.0, 0.0, 2.0)
 
-    /** Night-to-night spread of 2 h or more gives 0, 30 min or less gives 3. */
-    fun regularityLevel(sdMinutes: Double) = lerp(sdMinutes, 120.0, 30.0, 0.0, 3.0)
+    /** Night-to-night spread of 2 h or more gives 0, 30 min or less gives 1. */
+    fun regularityLevel(sdMinutes: Double) = lerp(sdMinutes, 120.0, 30.0, 0.0, 1.0)
 
-    /** 150 cardio minutes a week gives 4, 300 or more gives 6. */
+    /** 150 cardio minutes a week gives 2, 300 or more gives 3. */
     fun cardioLevel(weeklyMinutes: Double) =
-        if (weeklyMinutes <= 150) lerp(weeklyMinutes, 0.0, 150.0, 0.0, 4.0) else lerp(weeklyMinutes, 150.0, 300.0, 4.0, 6.0)
+        if (weeklyMinutes <= 150) lerp(weeklyMinutes, 0.0, 150.0, 0.0, 2.0) else lerp(weeklyMinutes, 150.0, 300.0, 2.0, 3.0)
 
     /** Base stats from the [WINDOW_DAYS] days up to and including [end]. Stats without enough data are left out. */
     fun window(activity: List<ActivityDay>, end: LocalDate): Map<Stat, BaseStat> {
