@@ -8,68 +8,83 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.BitmapFont
+import com.badlogic.gdx.graphics.g2d.GlyphLayout
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.TimeUtils
 import com.badlogic.gdx.utils.viewport.ExtendViewport
-import lvl.game.core.Gate
+import lvl.game.core.CombatEvent
+import lvl.game.core.Foe
+import lvl.game.core.FoeAttack
+import lvl.game.core.FoeKind
+import lvl.game.core.FoeState
 import lvl.game.core.GateGenerator
-import lvl.game.core.Movement
+import lvl.game.core.GateRun
+import lvl.game.core.Hunter
+import lvl.game.core.HunterStats
+import lvl.game.core.Moves
 import lvl.game.core.Point
 import lvl.game.core.RoomRole
+import lvl.game.core.RunState
 import lvl.game.core.Tile
-import kotlin.math.floor
-import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Phase 2, milestone 1: a walkable E-rank gate. Move with a floating thumb stick (left part of the screen) or
- * WASD, walk through the six rooms and step on the gold portal in the boss room to clear. Combat arrives in M2.
+ * Phase 2: an E-rank gate with combat. Rules live in `:game:core` ([GateRun]); this class only reads input and
+ * draws. Move with the floating stick on the left; the hunter attacks the nearest enemy by itself; Dodge, Bash
+ * and Slam are the buttons on the right (Space, J and K on a keyboard).
  */
 class GateGame(
     private val config: RunConfig,
     private val onFinish: (RunResult) -> Unit,
 ) : ApplicationAdapter() {
-    private lateinit var gate: Gate
+    private lateinit var run: GateRun
     private lateinit var shapes: ShapeRenderer
     private lateinit var batch: SpriteBatch
     private lateinit var font: BitmapFont
+    private lateinit var bigFont: BitmapFont
+    private val layout = GlyphLayout()
     private val camera = OrthographicCamera()
     private val viewport = ExtendViewport(VIEW_TILES, VIEW_TILES, camera)
     private val hud = OrthographicCamera()
+    private val input = Controls()
+    private val effects = mutableListOf<Effect>()
+    private val tmp = Vector3()
 
-    private var px = 0f
-    private var py = 0f
-    private var speed = 0f
     private var startedAt = 0L
-    private var finished = false
-    private var time = 0f
-
-    private val stick = Stick()
+    private var endTimer = -1f
+    private var reported = false
+    private var shake = 0f
+    private var clock = 0f
 
     override fun create() {
-        gate = GateGenerator.generate(config.seed)
+        run = GateRun(
+            GateGenerator.generate(config.seed),
+            HunterStats(config.str, config.vit, config.agi, config.sta, config.sense),
+        )
         shapes = ShapeRenderer()
         batch = SpriteBatch()
-        font = BitmapFont().apply { data.setScale(maxOf(1f, Gdx.graphics.density * 1.1f)) }
-        px = gate.start.x + 0.5f
-        py = gate.start.y + 0.5f
-        speed = Movement.speed(config.agi)
-        camera.position.set(px, py, 0f)
-        Gdx.input.inputProcessor = stick
+        val density = max(1f, Gdx.graphics.density)
+        font = BitmapFont().apply { data.setScale(density * 1.1f) }
+        bigFont = BitmapFont().apply { data.setScale(density * 2f) }
+        camera.position.set(run.hunter.x, run.hunter.y, 0f)
+        Gdx.input.inputProcessor = input
         startedAt = TimeUtils.millis()
     }
 
     override fun resize(width: Int, height: Int) {
         viewport.update(width, height)
         hud.setToOrtho(false, width.toFloat(), height.toFloat())
+        input.layout(width.toFloat())
     }
 
     override fun render() {
         val dt = min(Gdx.graphics.deltaTime, 1 / 30f)
-        time += dt
+        clock += dt
         update(dt)
 
         Gdx.gl.glClearColor(BG.r, BG.g, BG.b, 1f)
@@ -81,141 +96,433 @@ class GateGame(
         shapes.projectionMatrix = camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         drawMap()
-        drawPortal()
+        drawTelegraphs()
+        drawFoes()
         drawHunter()
+        drawEffects()
         shapes.end()
 
-        shapes.projectionMatrix = hud.combined
-        shapes.begin(ShapeRenderer.ShapeType.Line)
-        stick.draw(shapes)
-        shapes.end()
-
-        batch.projectionMatrix = hud.combined
-        batch.begin()
-        val room = gate.roomAt(Point(floor(px).toInt(), floor(py).toInt()))
-        val label = room?.let { "ROOM ${it.index + 1}/${gate.rooms.size}  ${it.role.name}" } ?: "CORRIDOR"
-        font.color = MUTED
-        font.draw(batch, "[ SYSTEM ]  ${gate.rank}-RANK GATE", PAD, hud.viewportHeight - PAD)
-        font.color = CYAN
-        font.draw(batch, label, PAD, hud.viewportHeight - PAD - font.lineHeight * 1.3f)
-        batch.end()
+        drawHud()
     }
 
     private fun update(dt: Float) {
-        val dir = stick.direction()
-        if (dir.len2() > 0f) {
-            val (nx, ny) = Movement.move(gate.map, px, py, dir.x * speed * dt, dir.y * speed * dt, RADIUS)
-            px = nx
-            py = ny
+        if (run.state == RunState.RUNNING) {
+            val dir = input.direction()
+            if (input.consumeDodge()) run.dodge(dir.x, dir.y)
+            if (input.consumeBash()) run.bash()
+            if (input.consumeSlam()) run.slam()
+            run.step(dt, dir.x, dir.y)
+            run.drainEvents().forEach(::onEvent)
+            if (run.state != RunState.RUNNING) endTimer = if (run.state == RunState.DEAD) 2.2f else 1.4f
+        } else if (endTimer > 0f) {
+            endTimer -= dt
+            if (endTimer <= 0f && !reported) {
+                reported = true
+                onFinish(
+                    RunResult(
+                        cleared = run.state == RunState.CLEARED,
+                        durationMillis = TimeUtils.timeSinceMillis(startedAt),
+                        seed = config.seed,
+                    ),
+                )
+            }
         }
-        // Ease the camera after the hunter.
-        camera.position.x += (px - camera.position.x) * min(1f, dt * 8f)
-        camera.position.y += (py - camera.position.y) * min(1f, dt * 8f)
-        camera.update()
+        effects.forEach { it.age += dt }
+        effects.removeAll { it.age >= it.life }
+        shake = max(0f, shake - dt)
 
-        if (!finished && hypot(px - (gate.portal.x + 0.5f), py - (gate.portal.y + 0.5f)) < 0.8f) {
-            finished = true
-            onFinish(RunResult(cleared = true, durationMillis = TimeUtils.timeSinceMillis(startedAt), seed = config.seed))
+        val h = run.hunter
+        camera.position.x += (h.x - camera.position.x) * min(1f, dt * 8f)
+        camera.position.y += (h.y - camera.position.y) * min(1f, dt * 8f)
+        if (shake > 0f) {
+            camera.position.x += MathUtils.random(-1f, 1f) * shake * 0.6f
+            camera.position.y += MathUtils.random(-1f, 1f) * shake * 0.6f
+        }
+        camera.update()
+    }
+
+    private fun onEvent(e: CombatEvent) {
+        when (e) {
+            is CombatEvent.Damage -> {
+                val text = if (e.crit) "CRIT ${e.amount}" else "${e.amount}"
+                val color = when {
+                    e.amount < 0 -> DANGER
+                    e.crit -> GOLD
+                    else -> TEXT
+                }
+                effects += Effect.Number(e.x, e.y, text, color)
+            }
+            is CombatEvent.Ring -> effects += Effect.Ring(e.x, e.y, e.radius, if (e.danger) DANGER else CYAN)
+            is CombatEvent.Cone -> effects += Effect.Cone(e.x, e.y, e.angle)
+            is CombatEvent.Slash -> effects += Effect.Slash(e.x, e.y)
+            is CombatEvent.Text -> effects += Effect.Number(e.x, e.y, e.text, if (e.important) GOLD else CYAN, life = 1.4f)
+            is CombatEvent.FoeDied -> effects += Effect.Ring(e.x, e.y, e.radius * 2f, MUTED)
+            is CombatEvent.HunterHurt -> shake = 0.25f
+            is CombatEvent.RoomLocked -> effects += Effect.Banner("[ SYSTEM ] HOSTILES DETECTED")
+            is CombatEvent.RoomCleared ->
+                if (run.gate.rooms[e.room].role != RoomRole.BOSS) effects += Effect.Banner("[ SYSTEM ] ROOM CLEARED")
+            CombatEvent.PortalOpened -> effects += Effect.Banner("[ SYSTEM ] THE PORTAL IS OPEN")
+            CombatEvent.Healed -> effects += Effect.Banner("[ SYSTEM ] THE SHRINE RESTORES YOU")
+            CombatEvent.PerfectDodge -> Unit
         }
     }
 
+    // ---- world ----
+
     private fun drawMap() {
-        val halfW = viewport.worldWidth / 2 + 1
-        val halfH = viewport.worldHeight / 2 + 1
-        val x0 = maxOf(0, (camera.position.x - halfW).toInt())
-        val x1 = min(gate.map.width - 1, (camera.position.x + halfW).toInt())
-        val y0 = maxOf(0, (camera.position.y - halfH).toInt())
-        val y1 = min(gate.map.height - 1, (camera.position.y + halfH).toInt())
+        val map = run.gate.map
+        val halfW = viewport.worldWidth / 2 + 2
+        val halfH = viewport.worldHeight / 2 + 2
+        val x0 = max(0, (camera.position.x - halfW).toInt())
+        val x1 = min(map.width - 1, (camera.position.x + halfW).toInt())
+        val y0 = max(0, (camera.position.y - halfH).toInt())
+        val y1 = min(map.height - 1, (camera.position.y + halfH).toInt())
+        val locked = run.activeRoom != null
         for (y in y0..y1) for (x in x0..x1) {
-            when (gate.map[x, y]) {
+            when (map[x, y]) {
                 Tile.VOID -> Unit
                 Tile.WALL -> {
                     shapes.color = WALL
                     shapes.rect(x.toFloat(), y.toFloat(), 1f, 1f)
                     // A thin cyan rim where a wall faces floor reads as the System's hologram edge.
-                    if (gate.map.isWalkable(x, y - 1)) {
+                    if (map.isWalkable(x, y - 1)) {
                         shapes.color = RIM
                         shapes.rect(x.toFloat(), y.toFloat(), 1f, 0.08f)
                     }
                 }
-                Tile.FLOOR, Tile.DOOR -> {
-                    val role = gate.roomAt(Point(x, y))?.role
-                    shapes.color = when {
-                        gate.map[x, y] == Tile.DOOR -> DOOR
-                        role == RoomRole.ELITE -> FLOOR_ELITE
-                        role == RoomRole.BOSS -> FLOOR_BOSS
+                Tile.DOOR -> {
+                    shapes.color = if (locked) DOOR_LOCKED else DOOR
+                    shapes.rect(x.toFloat(), y.toFloat(), 1f, 1f)
+                }
+                Tile.FLOOR -> {
+                    shapes.color = when (run.gate.roomAt(Point(x, y))?.role) {
+                        RoomRole.ELITE -> FLOOR_ELITE
+                        RoomRole.BOSS -> FLOOR_BOSS
                         else -> FLOOR
                     }
                     shapes.rect(x + 0.03f, y + 0.03f, 0.94f, 0.94f)
                 }
             }
         }
-        // Where enemies will rise in M2: faint rift marks.
-        shapes.color = RIFT
-        gate.rooms.forEach { room -> room.spawns.forEach { shapes.circle(it.x + 0.5f, it.y + 0.5f, 0.3f, 16) } }
+        // Healing shrine in the choice room.
+        run.shrine?.let { s ->
+            val cx = s.x + 0.5f
+            val cy = s.y + 0.5f
+            val k = if (run.shrineUsed) 0.25f else 0.8f + 0.2f * MathUtils.sin(clock * 2.5f)
+            shapes.setColor(GOOD.r, GOOD.g, GOOD.b, 0.2f * k)
+            shapes.circle(cx, cy, 1.1f, 24)
+            shapes.setColor(GOOD.r, GOOD.g, GOOD.b, k)
+            diamond(cx, cy, 0.4f)
+        }
+        // Exit portal: a dim ring until the Warden falls.
+        val px = run.gate.portal.x + 0.5f
+        val py = run.gate.portal.y + 0.5f
+        if (run.portalOpen) {
+            val pulse = 0.85f + 0.15f * MathUtils.sin(clock * 3f)
+            shapes.setColor(GOLD.r, GOLD.g, GOLD.b, 0.2f)
+            shapes.circle(px, py, 1.3f * pulse, 32)
+            shapes.color = GOLD
+            shapes.circle(px, py, 0.55f * pulse, 32)
+        } else {
+            shapes.setColor(GOLD.r, GOLD.g, GOLD.b, 0.12f)
+            shapes.circle(px, py, 0.6f, 24)
+        }
     }
 
-    private fun drawPortal() {
-        val cx = gate.portal.x + 0.5f
-        val cy = gate.portal.y + 0.5f
-        val pulse = 0.85f + 0.15f * MathUtils.sin(time * 3f)
-        shapes.setColor(GOLD.r, GOLD.g, GOLD.b, 0.18f)
-        shapes.circle(cx, cy, 1.3f * pulse, 32)
-        shapes.color = GOLD
-        shapes.circle(cx, cy, 0.55f * pulse, 32)
+    private fun drawTelegraphs() {
+        for (f in run.foes) {
+            if (f.state != FoeState.WIND) continue
+            val k = f.windProgress
+            when (f.attack) {
+                FoeAttack.SLAM -> {
+                    val r = if (f.kind == FoeKind.WARDEN) Foe.WARDEN_SLAM_RADIUS else Foe.BRUTE_SLAM_RADIUS
+                    shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.10f)
+                    shapes.circle(f.x, f.y, r, 40)
+                    shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.22f)
+                    shapes.circle(f.x, f.y, r * k, 40)
+                }
+                FoeAttack.LUNGE, FoeAttack.CHARGE -> {
+                    val boss = f.kind == FoeKind.WARDEN
+                    val len = if (boss) Foe.WARDEN_CHARGE_LENGTH else Foe.SK_LUNGE_RANGE
+                    val w = if (boss) f.radius * 1.6f else 0.27f
+                    shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.25f + 0.35f * k)
+                    shapes.rectLine(f.x, f.y, f.x + f.aimX * len, f.y + f.aimY * len, w)
+                }
+                null -> Unit
+            }
+        }
+    }
+
+    private fun drawFoes() {
+        for (f in run.foes) {
+            val col = if (f.kind == FoeKind.SKIRMISHER) SKIRMISHER else BRUTE
+            val rise = if (f.state == FoeState.SPAWNING) 1f - (f.timer / Foe.SPAWN_TIME).coerceIn(0f, 1f) else 1f
+            val r = f.radius * (0.4f + 0.6f * rise)
+            // Glow, coloured outline, dark core.
+            shapes.setColor(col.r, col.g, col.b, 0.18f * rise)
+            shapes.circle(f.x, f.y, r * 1.7f, 24)
+            shapes.setColor(col.r, col.g, col.b, rise)
+            body(f, r)
+            shapes.setColor(PANEL.r, PANEL.g, PANEL.b, rise)
+            body(f, r * 0.72f)
+            if (f.elite) {
+                shapes.setColor(GOLD.r, GOLD.g, GOLD.b, rise)
+                shapes.circle(f.x, f.y, r * 0.18f, 12)
+            }
+            if (!f.kind.boss && f.state != FoeState.SPAWNING) {
+                val bw = f.radius * 2f
+                shapes.color = HP_BACK
+                shapes.rect(f.x - f.radius, f.y + f.radius + 0.25f, bw, 0.1f)
+                shapes.color = DANGER
+                shapes.rect(f.x - f.radius, f.y + f.radius + 0.25f, bw * (f.hp.toFloat() / f.maxHp).coerceIn(0f, 1f), 0.1f)
+            }
+        }
+    }
+
+    private fun body(f: Foe, r: Float) {
+        when (f.kind) {
+            FoeKind.SKIRMISHER -> shapes.triangle(f.x, f.y + r * 1.25f, f.x + r * 1.1f, f.y - r * 0.9f, f.x - r * 1.1f, f.y - r * 0.9f)
+            FoeKind.BRUTE, FoeKind.WARDEN -> shapes.rect(f.x - r, f.y - r, r * 2, r * 2)
+        }
     }
 
     private fun drawHunter() {
-        shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.2f)
-        shapes.circle(px, py, RADIUS * 2.2f, 24)
+        val h = run.hunter
+        val alpha = if (h.invulnerable > 0f) 0.55f else 1f
+        shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.2f * alpha)
+        shapes.circle(h.x, h.y, Moves.HUNTER_RADIUS * 2.2f, 24)
+        shapes.setColor(CYAN.r, CYAN.g, CYAN.b, alpha)
+        shapes.circle(h.x, h.y, Moves.HUNTER_RADIUS, 24)
+        val core = if (h.hurtFlash > 0f) HURT else PANEL
+        shapes.setColor(core.r, core.g, core.b, alpha)
+        shapes.circle(h.x, h.y, Moves.HUNTER_RADIUS * 0.72f, 24)
+        shapes.color = TEXT
+        shapes.rectLine(h.x + h.faceX * 0.2f, h.y + h.faceY * 0.2f, h.x + h.faceX * 0.66f, h.y + h.faceY * 0.66f, 0.07f)
+    }
+
+    private fun drawEffects() {
+        for (e in effects) {
+            val k = e.age / e.life
+            when (e) {
+                is Effect.Ring -> {
+                    shapes.setColor(e.color.r, e.color.g, e.color.b, 0.35f * (1f - k))
+                    shapes.circle(e.x, e.y, e.radius * (0.6f + 0.4f * k), 40)
+                }
+                is Effect.Cone -> {
+                    val deg = MathUtils.radiansToDegrees
+                    shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.35f * (1f - k))
+                    shapes.arc(e.x, e.y, Moves.BASH_RANGE, (e.angle - Moves.BASH_HALF_ANGLE) * deg, Moves.BASH_HALF_ANGLE * 2 * deg, 20)
+                }
+                is Effect.Slash -> {
+                    shapes.setColor(TEXT.r, TEXT.g, TEXT.b, 0.6f * (1f - k))
+                    shapes.circle(e.x, e.y, 0.4f * (0.5f + k), 16)
+                }
+                is Effect.Number, is Effect.Banner -> Unit
+            }
+        }
+    }
+
+    private fun diamond(cx: Float, cy: Float, r: Float) {
+        shapes.triangle(cx - r, cy, cx, cy + r, cx + r, cy)
+        shapes.triangle(cx - r, cy, cx, cy - r, cx + r, cy)
+    }
+
+    // ---- HUD ----
+
+    private fun drawHud() {
+        val w = hud.viewportWidth
+        val hgt = hud.viewportHeight
+        val d = max(1f, Gdx.graphics.density)
+        val pad = PAD * d
+        val h = run.hunter
+
+        shapes.projectionMatrix = hud.combined
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        if (run.slowMotion > 0f) {
+            shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.06f)
+            shapes.rect(0f, 0f, w, hgt)
+        }
+        // HP and energy, top left.
+        val barW = min(w * 0.42f, 220f * d)
+        val barH = 8f * d
+        val top = hgt - pad - 44f * d
+        shapes.color = HP_BACK
+        shapes.rect(pad, top, barW, barH)
+        shapes.color = if (h.hp < run.derived.maxHp * 0.3f) DANGER else GOOD
+        shapes.rect(pad, top, barW * (h.hp / run.derived.maxHp).coerceIn(0f, 1f), barH)
+        shapes.color = HP_BACK
+        shapes.rect(pad, top - barH * 1.8f, barW, barH * 0.7f)
         shapes.color = CYAN
-        shapes.circle(px, py, RADIUS, 24)
+        shapes.rect(pad, top - barH * 1.8f, barW * (h.energy / Moves.MAX_ENERGY), barH * 0.7f)
+
+        // Boss bar.
+        val boss = run.foes.firstOrNull { it.kind.boss }
+        val bossY = top - 40f * d
+        if (boss != null) {
+            val bw = w * 0.6f
+            shapes.color = HP_BACK
+            shapes.rect((w - bw) / 2, bossY, bw, barH)
+            shapes.color = BRUTE
+            shapes.rect((w - bw) / 2, bossY, bw * (boss.hp.toFloat() / boss.maxHp).coerceIn(0f, 1f), barH)
+        }
+        input.drawButtons(shapes, h)
+        input.drawStick(shapes)
+        if (run.state == RunState.DEAD) {
+            shapes.setColor(0f, 0f, 0f, 0.55f)
+            shapes.rect(0f, 0f, w, hgt)
+        }
+        shapes.end()
+
+        batch.projectionMatrix = hud.combined
+        batch.begin()
+        val room = run.roomOfHunter()
+        val where = room?.let { "ROOM ${it.index + 1}/${run.gate.rooms.size} ${it.role.name}" } ?: ""
+        font.color = MUTED
+        font.draw(batch, "[ SYSTEM ]  ${run.gate.rank}-RANK GATE   $where", pad, hgt - pad)
+        font.color = TEXT
+        font.draw(batch, "HP ${h.hp.toInt()} / ${run.derived.maxHp}", pad + barW + 10f * d, top + barH)
+        val secs = run.time.toInt()
+        font.draw(batch, "%d:%02d".format(secs / 60, secs % 60), w - pad - 60f * d, hgt - pad)
+        if (boss != null) {
+            font.color = BRUTE
+            centered(font, "THE WARDEN", w / 2, bossY + barH + font.lineHeight)
+        }
+        input.drawLabels(font)
+
+        // Floating numbers and System banners.
+        var bannerY = hgt * 0.72f
+        for (e in effects) {
+            val k = e.age / e.life
+            when (e) {
+                is Effect.Number -> {
+                    tmp.set(e.x, e.y + k * 0.9f, 0f)
+                    viewport.project(tmp)
+                    font.setColor(e.color.r, e.color.g, e.color.b, 1f - k)
+                    centered(font, e.text, tmp.x, tmp.y)
+                }
+                is Effect.Banner -> {
+                    font.setColor(CYAN.r, CYAN.g, CYAN.b, 1f - k * k)
+                    centered(font, e.text, w / 2, bannerY)
+                    bannerY -= font.lineHeight * 1.4f
+                }
+                else -> Unit
+            }
+        }
+        when (run.state) {
+            RunState.DEAD -> {
+                bigFont.color = DANGER
+                centered(bigFont, "YOU FELL", w / 2, hgt * 0.55f)
+                font.color = MUTED
+                centered(font, "This run's loot is lost. Your training isn't.", w / 2, hgt * 0.55f - bigFont.lineHeight * 1.2f)
+            }
+            RunState.CLEARED -> {
+                bigFont.color = GOLD
+                centered(bigFont, "GATE CLEARED", w / 2, hgt * 0.55f)
+            }
+            RunState.RUNNING -> Unit
+        }
+        batch.end()
+    }
+
+    private fun centered(f: BitmapFont, text: String, x: Float, y: Float) {
+        layout.setText(f, text)
+        f.draw(batch, layout, x - layout.width / 2, y)
     }
 
     override fun dispose() {
         shapes.dispose()
         batch.dispose()
         font.dispose()
+        bigFont.dispose()
     }
 
-    /** Floating thumb stick: touch anywhere on the left 60% of the screen, drag to move. WASD/arrows too. */
-    private inner class Stick : InputAdapter() {
-        private var pointer = -1
+    private sealed class Effect(val life: Float) {
+        var age = 0f
+
+        class Ring(val x: Float, val y: Float, val radius: Float, val color: Color) : Effect(0.4f)
+        class Cone(val x: Float, val y: Float, val angle: Float) : Effect(0.25f)
+        class Slash(val x: Float, val y: Float) : Effect(0.15f)
+        class Number(val x: Float, val y: Float, val text: String, val color: Color, life: Float = 0.8f) : Effect(life)
+        class Banner(val text: String) : Effect(1.8f)
+    }
+
+    /** Floating stick on the left, three skill buttons on the right; keyboard for the emulator. */
+    private inner class Controls : InputAdapter() {
+        private var stickPointer = -1
         private val origin = Vector2()
         private val current = Vector2()
         private val out = Vector2()
-        private val maxPx get() = 50f * maxOf(1f, Gdx.graphics.density)
+        private val knob = Vector2()
+        private val buttons = listOf(Button("DODGE"), Button("BASH"), Button("SLAM"))
+        private var dodge = false
+        private var bash = false
+        private var slam = false
+        private val stickMax get() = 50f * max(1f, Gdx.graphics.density)
+
+        fun layout(w: Float) {
+            val b = 34f * max(1f, Gdx.graphics.density)
+            buttons[0].set(w - b * 1.9f, b * 1.9f, b * 1.25f)
+            buttons[1].set(w - b * 4.4f, b * 1.4f, b * 0.95f)
+            buttons[2].set(w - b * 1.6f, b * 4.4f, b * 0.95f)
+        }
 
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (this.pointer != -1 || screenX > Gdx.graphics.width * 0.6f) return false
-            this.pointer = pointer
-            origin.set(screenX.toFloat(), Gdx.graphics.height - screenY.toFloat())
+            val x = screenX.toFloat()
+            val y = Gdx.graphics.height - screenY.toFloat()
+            buttons.forEachIndexed { i, b ->
+                if (b.contains(x, y)) {
+                    when (i) {
+                        0 -> dodge = true
+                        1 -> bash = true
+                        else -> slam = true
+                    }
+                    b.pressed = 0.12f
+                    return true
+                }
+            }
+            if (stickPointer != -1 || x > Gdx.graphics.width * 0.6f) return false
+            stickPointer = pointer
+            origin.set(x, y)
             current.set(origin)
             return true
         }
 
         override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
-            if (pointer != this.pointer) return false
+            if (pointer != stickPointer) return false
             current.set(screenX.toFloat(), Gdx.graphics.height - screenY.toFloat())
             return true
         }
 
         override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-            if (pointer != this.pointer) return false
-            this.pointer = -1
+            if (pointer != stickPointer) return false
+            stickPointer = -1
             return true
         }
 
         override fun touchCancelled(screenX: Int, screenY: Int, pointer: Int, button: Int) =
             touchUp(screenX, screenY, pointer, button)
 
+        override fun keyDown(keycode: Int): Boolean {
+            when (keycode) {
+                Input.Keys.SPACE -> dodge = true
+                Input.Keys.J -> bash = true
+                Input.Keys.K -> slam = true
+                else -> return false
+            }
+            return true
+        }
+
+        fun consumeDodge() = dodge.also { dodge = false }
+        fun consumeBash() = bash.also { bash = false }
+        fun consumeSlam() = slam.also { slam = false }
+
         fun direction(): Vector2 {
             out.setZero()
-            if (pointer != -1) {
+            if (stickPointer != -1) {
                 out.set(current).sub(origin)
                 val len = out.len()
-                // Small dead zone, then full speed at maxPx.
-                if (len < maxPx * 0.15f) out.setZero() else out.scl(min(1f, len / maxPx) / len)
+                // Small dead zone, then full speed at stickMax.
+                if (len < stickMax * 0.15f) out.setZero() else out.scl(min(1f, len / stickMax) / len)
             }
             val k = Gdx.input
             if (k.isKeyPressed(Input.Keys.A) || k.isKeyPressed(Input.Keys.LEFT)) out.x -= 1f
@@ -225,32 +532,83 @@ class GateGame(
             return out.limit(1f)
         }
 
-        fun draw(shapes: ShapeRenderer) {
-            if (pointer == -1) return
-            shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.35f)
-            shapes.circle(origin.x, origin.y, maxPx, 40)
-            val knob = Vector2(current).sub(origin).limit(maxPx).add(origin)
-            shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.8f)
-            shapes.circle(knob.x, knob.y, maxPx * 0.35f, 24)
+        fun drawStick(shapes: ShapeRenderer) {
+            if (stickPointer == -1) return
+            shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.12f)
+            shapes.circle(origin.x, origin.y, stickMax, 40)
+            knob.set(current).sub(origin).limit(stickMax).add(origin)
+            shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.5f)
+            shapes.circle(knob.x, knob.y, stickMax * 0.4f, 24)
+        }
+
+        /** Each button shows its cooldown as a sweep, and dims when you lack the energy. */
+        fun drawButtons(shapes: ShapeRenderer, h: Hunter) {
+            val dt = Gdx.graphics.deltaTime
+            val cooldowns = floatArrayOf(
+                h.dodgeIn / run.derived.dodgeCooldown,
+                h.bashIn / Moves.BASH_COOLDOWN,
+                h.slamIn / Moves.SLAM_COOLDOWN,
+            )
+            val affordable = booleanArrayOf(true, h.energy >= Moves.BASH_COST, h.energy >= Moves.SLAM_COST)
+            buttons.forEachIndexed { i, b ->
+                b.pressed -= dt
+                val cd = cooldowns[i]
+                val ready = cd <= 0f && affordable[i]
+                shapes.setColor(PANEL.r, PANEL.g, PANEL.b, 0.85f)
+                shapes.circle(b.x, b.y, b.r, 36)
+                shapes.setColor(CYAN.r, CYAN.g, CYAN.b, if (!ready) 0.1f else if (b.pressed > 0f) 0.6f else 0.32f)
+                shapes.circle(b.x, b.y, b.r * 0.92f, 36)
+                if (cd > 0f) {
+                    shapes.setColor(0f, 0f, 0f, 0.45f)
+                    shapes.arc(b.x, b.y, b.r * 0.92f, 90f, 360f * cd.coerceIn(0f, 1f), 36)
+                }
+            }
+        }
+
+        fun drawLabels(font: BitmapFont) {
+            font.color = TEXT
+            buttons.forEach { b -> centered(font, b.label, b.x, b.y + font.capHeight / 2) }
         }
     }
 
+    private class Button(val label: String) {
+        var x = 0f
+        var y = 0f
+        var r = 0f
+        var pressed = 0f
+
+        fun set(x: Float, y: Float, r: Float) {
+            this.x = x
+            this.y = y
+            this.r = r
+        }
+
+        fun contains(px: Float, py: Float) = Vector2.dst(px, py, x, y) <= r * 1.15f
+    }
+
     private companion object {
-        const val VIEW_TILES = 14f
-        const val RADIUS = 0.4f
-        const val PAD = 24f
+        const val VIEW_TILES = 15f
+        const val PAD = 16f
 
         // System palette, from the chosen demo.
         val BG: Color = Color.valueOf("0A0F18")
+        val PANEL: Color = Color.valueOf("0D1626")
         val FLOOR: Color = Color.valueOf("0D1626")
         val FLOOR_ELITE: Color = Color.valueOf("1A1420")
         val FLOOR_BOSS: Color = Color.valueOf("16122A")
         val DOOR: Color = Color.valueOf("12304A")
+        val DOOR_LOCKED: Color = Color.valueOf("5A1E26")
         val WALL: Color = Color.valueOf("1B2A40")
         val RIM: Color = Color.valueOf("4FC3F7").apply { a = 0.45f }
-        val RIFT: Color = Color.valueOf("FF6B6B").apply { a = 0.22f }
         val CYAN: Color = Color.valueOf("4FC3F7")
         val GOLD: Color = Color.valueOf("FFC857")
+        val DANGER: Color = Color.valueOf("FF6B6B")
+        val GOOD: Color = Color.valueOf("6EE7A8")
+        val TEXT: Color = Color.valueOf("E6F1FF")
         val MUTED: Color = Color.valueOf("8BA3C0")
+        val BRUTE: Color = Color.valueOf("FF8A5B")
+        val SKIRMISHER: Color = Color.valueOf("B78BFF")
+        val HP_BACK: Color = Color.valueOf("2A1416")
+        val HURT: Color = Color.valueOf("3A1A22")
     }
 }

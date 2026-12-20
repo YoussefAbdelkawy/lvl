@@ -23,9 +23,11 @@ Collected while building Phase 1. Each item says what I did instead, so nothing 
 - [ ] **Health Connect + Fitbit:** install a debug build, Gates → Tech checks → *Health Connect: last 7 days*. Grant
   access. The screen should list 7 days of steps and `com.fitbit.FitbitMobile` under sources once Fitbit has synced
   into Health Connect.
-- [ ] **First gate (Phase 2, M1):** Gates → Tech checks → *Gate prototype: walk to the portal*. Hold your thumb on
-  the left of the screen and drag to move through six rooms; step on the gold portal in the last room. The app should
-  come back showing "Cleared in … s". Each tap makes a new layout. Tell Claude if movement feels slow or floaty.
+- [ ] **Gate combat (Phase 2, M2):** Gates → Tech checks → *Enter an E-rank Gate*. Your real stats (with today's
+  buffs/debuffs) are shown under the button. Move with your left thumb; attacks are automatic; Dodge, Bash and Slam
+  are on the right. Red rings and lines are warnings: dodge out before they fill. Find the green shrine in the
+  middle room to heal, beat the Warden, then step on the gold portal. Tell Claude what felt too easy, too hard or
+  awkward.
 - [ ] **First run:** uninstall, install, and go through onboarding. At the end Android should ask for notifications
   once. Pick "Import my history" once to check it lands on the import screen.
 - [ ] **Reminder:** set the reminder a few minutes ahead in Settings on a training day, don't log anything, and lock

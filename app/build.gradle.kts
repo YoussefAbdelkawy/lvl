@@ -48,6 +48,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:data"))
+    implementation(project(":core:stats"))
     implementation(project(":core:health"))
     implementation(project(":feature:today"))
     implementation(project(":feature:train"))

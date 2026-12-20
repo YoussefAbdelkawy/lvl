@@ -35,6 +35,6 @@ class NavigationTest {
     fun gatesTabShowsPhaseTwoMessage() {
         compose.awaitApp()
         compose.onNodeWithText("Gates").performClick()
-        compose.onNodeWithText("Dungeon runs arrive in Phase 2", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Gates are being built", substring = true).assertIsDisplayed()
     }
 }

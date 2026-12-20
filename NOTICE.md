@@ -48,4 +48,5 @@ License 1.1; see [core/designsystem/OFL-fonts.txt](core/designsystem/OFL-fonts.t
 
 ## libGDX
 
-The `game` module uses [libGDX](https://libgdx.com/) under the Apache License 2.0.
+The `game` modules use [libGDX](https://libgdx.com/) and [gdx-ai](https://github.com/libgdx/gdx-ai) (enemy
+pathfinding) under the Apache License 2.0.
