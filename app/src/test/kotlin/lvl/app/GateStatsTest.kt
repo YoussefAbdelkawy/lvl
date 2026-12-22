@@ -24,6 +24,14 @@ class GateStatsTest {
     }
 
     @Test
+    fun wornGearAddsItsPercent() {
+        val ring = lvl.core.stats.GearItem("r", "Iron Band", lvl.core.stats.GearSlot.RING, lvl.core.stats.Rarity.RARE, 1, listOf(lvl.core.stats.Affix(Stat.STR, 10.0)))
+        val armory = lvl.core.stats.Armory().dropped(listOf(ring)).equip("r")
+        assertThat(gateStats(state(listOf(20, 10, 10, 10, 10)), armory)[0]).isEqualTo(22)
+        assertThat(gateStats(state(listOf(20, 10, 10, 10, 10)), lvl.core.stats.Armory().dropped(listOf(ring)))[0]).isEqualTo(20)
+    }
+
+    @Test
     fun missingStatsCountAsZero() {
         val s = state(emptyList())
         assertThat(gateStats(s).toList()).containsExactly(0, 0, 0, 0, 0)

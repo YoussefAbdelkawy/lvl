@@ -51,6 +51,8 @@ internal data class QuestChoices(
     val rerolls: Map<String, Int> = emptyMap(),
     val skipped: Set<String> = emptySet(),
     val claimed: Map<String, Int> = emptyMap(),
+    /** Essence charges used on gate runs. */
+    val spent: Int = 0,
 )
 
 /**
@@ -70,21 +72,23 @@ class QuestRepository @Inject constructor(
 ) {
     private fun today(): LocalDate = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
 
-    private fun observeChoices(): Flow<QuestChoices> = dao.observeEventsOfType(QUEST_EVENT_TYPES).map { rows ->
+    private fun observeChoices(): Flow<QuestChoices> = dao.observeEventsOfType(QUEST_EVENT_TYPES + "gate_run").map { rows ->
         val picks = mutableMapOf<String, MutableList<String>>()
         val rerolls = mutableMapOf<String, Int>()
         val skipped = mutableSetOf<String>()
         val claimed = mutableMapOf<String, Int>()
+        var spent = 0
         rows.forEach { row ->
             when (val e = runCatching { eventJson.decodeFromString(Event.serializer(), row.payload) }.getOrNull()) {
                 is Event.QuestPicked -> picks.getOrPut(e.week) { mutableListOf() }.let { if (e.questId !in it) it += e.questId }
                 is Event.QuestsRerolled -> rerolls.merge(e.week, 1, Int::plus)
                 is Event.QuestsSkipped -> skipped += e.week
                 is Event.QuestClaimed -> claimed.putIfAbsent(e.questId, e.essence)
+                is Event.GateRun -> spent += e.essenceSpent
                 else -> Unit
             }
         }
-        QuestChoices(picks, rerolls, skipped, claimed)
+        QuestChoices(picks, rerolls, skipped, claimed, spent)
     }
 
     fun observeBoard(): Flow<QuestBoard> = combine(
@@ -143,7 +147,7 @@ class QuestRepository @Inject constructor(
                 claimed = choices.claimed.keys,
                 skipped = skipped,
                 canReroll = rerolls < 1 && picked.size < QuestEngine.WEEKLY_PICKS && !skipped,
-                essence = workoutsForEssence * WORKOUT_ESSENCE + choices.claimed.values.sum(),
+                essence = (workoutsForEssence * WORKOUT_ESSENCE + choices.claimed.values.sum() - choices.spent).coerceAtLeast(0),
                 daysAway = if (trainedToday) null else QuestEngine.daysAway(today, sets),
                 streak = StreakEngine.compute(sets, trainingDaysPerWeek, today),
             )

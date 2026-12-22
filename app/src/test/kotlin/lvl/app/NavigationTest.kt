@@ -2,6 +2,7 @@ package lvl.app
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -32,9 +33,10 @@ class NavigationTest {
     }
 
     @Test
-    fun gatesTabShowsPhaseTwoMessage() {
+    fun gatesTabShowsTheTestGate() {
         compose.awaitApp()
         compose.onNodeWithText("Gates").performClick()
-        compose.onNodeWithText("Gates are being built", substring = true).assertIsDisplayed()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Enter the Gate").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Enter the Gate").assertIsDisplayed()
     }
 }

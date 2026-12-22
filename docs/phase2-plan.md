@@ -9,12 +9,23 @@ Each milestone ships as its own PRs and ends with something Master can play from
 | # | Milestone | What you can do on the phone | New pieces |
 |---|---|---|---|
 | M1 ✓ | Walkable E-rank Gate | Tap Gates, enter a seeded dungeon of 6 rooms (entrance, fight, choice, fight, elite, boss), move with a thumb stick, walls block you, reach the boss portal to clear | `:game:core` (pure Kotlin) with room templates and the seeded generator; `GateGame` rendering with a following camera |
-| **M2** | **Combat in rooms** | Doors lock when you enter a fight room; Skirmishers and Brutes spawn; auto attack, dodge, Shield Bash and Ground Slam from the demo; the Warden boss; a healing shrine in the choice room; HP and death | Combat sim in `:game:core` (stats → damage, speed, dodge as in the demo's `derive`), gdx-ai pathfinding and steering |
+| M2 ✓ | Combat in rooms | Doors lock when you enter a fight room; Skirmishers and Brutes spawn; auto attack, dodge, Shield Bash and Ground Slam from the demo; the Warden boss; a healing shrine in the choice room; HP and death | Combat sim in `:game:core` (stats → damage, speed, dodge as in the demo's `derive`), gdx-ai pathfinding and steering |
 | M3 | Look and feel | Sprites, hit flashes, screen shake, telegraph rings, SFX and music | Art pack, KTX assets, shapedrawer, texture atlas, LDtk-drawn room chunks |
-| M4 | Rewards | Clear screen with loot; gear with % stats; Essence; losing loot on death | `RunResult` carries loot; Room tables for gear and Essence in `:core:data` |
+| **M4** | **Rewards** | Clear screen with loot; gear with % stats; Essence; losing loot on death | `RunResult` carries loot; Room tables for gear and Essence in `:core:data` |
 | M5 | Skills from stats | Skill unlocks driven by STR/VIT/AGI/STA/SENSE; 2–3 equipped skills | Small ability system (cost, cooldown, targeting, effects) |
 | M6 | Gate Board and ranks | Daily board of 3–5 gates, E–C ranks with green/yellow/red badges against Power Rating; Caster and Swarm enemies | Board generator, rank scaling, adaptive difficulty 0.85–1.15× |
 | M7 | Hunt and Tower formats, Awakening | One-big-monster Hunt (~4 min); Tower floors; the 3-minute tutorial gate after the first workout | Format rules on top of the generator |
+
+## M4 notes
+
+- Gear rules are pure functions in `core:stats` (`Gear.kt`): 5 worn slots, Common to Mythic, 1 to 3 affixes of
+  "+x% of a stat", gear level = hunter level at the drop, bad-luck protection after 8 drops with nothing Rare,
+  and a +50% cap per stat from gear so training stays the main source of power.
+- A cleared E gate drops 2 items; an Essence charge adds a third and shifts the odds up one rank. A fall drops
+  nothing and refunds the charge. Runs, drops, equips and salvages are events in the log (no new table, no
+  migration), so backups carry them.
+- Left for later: Epic+ signature effects and weapon/relic skills (M5), auto-salvage and Hunt crafting (M7).
+  Salvage currently only counts items; what salvage gives back is open.
 
 ## M2 notes
 

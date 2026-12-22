@@ -82,7 +82,48 @@ sealed interface Event {
     /** A finished quest's reward was collected. Claiming twice is ignored when the log is read. */
     @Serializable @SerialName("quest_claimed")
     data class QuestClaimed(val questId: String, val essence: Int, val at: Long) : Event
+
+    /**
+     * A gate run ended. [drops] are stored as rolled, so tuning the loot tables never changes owned gear.
+     * [essenceSpent] is 1 when an Essence charge was used on a cleared run (a fall refunds it).
+     */
+    @Serializable @SerialName("gate_run")
+    data class GateRun(
+        val runSeed: Long,
+        val rank: String,
+        val cleared: Boolean,
+        val essenceSpent: Int,
+        val durationMillis: Long,
+        val drops: List<GearDrop> = emptyList(),
+        val at: Long,
+    ) : Event
+
+    @Serializable @SerialName("gear_equipped")
+    data class GearEquipped(val itemId: String, val slot: String) : Event
+
+    @Serializable @SerialName("gear_unequipped")
+    data class GearUnequipped(val slot: String) : Event
+
+    @Serializable @SerialName("gear_salvaged")
+    data class GearSalvaged(val itemId: String) : Event
 }
+
+/** A dropped item as stored in the log. Enum names are stored, so never rename GearSlot, Rarity or Stat entries. */
+@Serializable
+data class GearDrop(
+    val id: String,
+    val name: String,
+    val slot: String,
+    val rarity: String,
+    val level: Int,
+    val affixes: List<AffixDrop>,
+)
+
+@Serializable
+data class AffixDrop(val stat: String, val percent: Double)
+
+/** Gear facts, read straight from the log by GearRepository (and gate_run by QuestRepository for Essence spent). */
+internal val GEAR_EVENT_TYPES = listOf("gate_run", "gear_equipped", "gear_unequipped", "gear_salvaged")
 
 /** Quest choices are facts in the log with no table of their own; [QuestRepository] reads them back. */
 internal val QUEST_EVENT_TYPES = listOf("quest_picked", "quests_rerolled", "quests_skipped", "quest_claimed")
@@ -102,6 +143,10 @@ internal val Event.typeName: String
         is Event.QuestsRerolled -> "quests_rerolled"
         is Event.QuestsSkipped -> "quests_skipped"
         is Event.QuestClaimed -> "quest_claimed"
+        is Event.GateRun -> "gate_run"
+        is Event.GearEquipped -> "gear_equipped"
+        is Event.GearUnequipped -> "gear_unequipped"
+        is Event.GearSalvaged -> "gear_salvaged"
     }
 
 /** Events say which kind they are under "event", because set_logged has a field named "type". */

@@ -76,6 +76,8 @@ class EventLog @Inject constructor(
             is Event.ActivitySynced -> activity.upsert(ActivityDayEntity(e.day, e.steps, e.cardioMinutes, e.avgHeartRate, e.sleepMinutes, e.hrvMs, e.restingHr))
             // Read straight from the log by QuestRepository: no derived table.
             is Event.QuestPicked, is Event.QuestsRerolled, is Event.QuestsSkipped, is Event.QuestClaimed -> Unit
+            // Read straight from the log by GearRepository: no derived table.
+            is Event.GateRun, is Event.GearEquipped, is Event.GearUnequipped, is Event.GearSalvaged -> Unit
         }
     }
 }
