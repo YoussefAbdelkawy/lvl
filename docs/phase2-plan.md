@@ -18,14 +18,25 @@ Each milestone ships as its own PRs and ends with something Master can play from
 
 ## M4 notes
 
-- Gear rules are pure functions in `core:stats` (`Gear.kt`): 5 worn slots, Common to Mythic, 1 to 3 affixes of
-  "+x% of a stat", gear level = hunter level at the drop, bad-luck protection after 8 drops with nothing Rare,
-  and a +50% cap per stat from gear so training stays the main source of power.
-- A cleared E gate drops 2 items; an Essence charge adds a third and shifts the odds up one rank. A fall drops
-  nothing and refunds the charge. Runs, drops, equips and salvages are events in the log (no new table, no
-  migration), so backups carry them.
-- Left for later: Epic+ signature effects and weapon/relic skills (M5), auto-salvage and Hunt crafting (M7).
-  Salvage currently only counts items; what salvage gives back is open.
+Built to the loot/gear/Essence proposal Master decided on 2026-12-21
+(https://claude.ai/artifact/FmWGt5LutPSEFq5JCQWKzF):
+
+- Gear rules are pure functions in `core:stats` (`Gear.kt`). There are 5 worn slots and Common to Mythic rarity, each
+  with 1 to 3 affixes of "+x% of a stat" (Common 2-3% up to Mythic 5-7%). Worn gear adds at most **+25% per stat in
+  total**, refining included.
+- An item's level is the hunter's level when it drops. Once you outgrow it, it gives its share times item level /
+  hunter level, so it "stops scaling" until re-attuned.
+- A clear drops 1 to 3 items plus Shards. SENSE nudges the odds toward Rare. Bad-luck protection guarantees an Epic
+  every 10 clears and a Legendary every 40. A fall drops nothing.
+- **Essence comes only from training** (workout 3, daily quest 1, weekly quest 3). It is spent at the **Forge**:
+  re-attune for 2, refine +1 to +5 for 1/2/3/5/8 (each step +10% of every affix), and reroll an affix for 3 plus
+  5 Shards. Nothing can fail. This replaces the spec's per-run Essence charges.
+- Salvage gives Shards by rarity (1, 2, 4, 8, 15, 25).
+- Runs, drops and every Forge action are events in the log, so there's no new table and no migration.
+- Left for later:
+  - Epic+ signature effects and weapon/relic skills (M5).
+  - +1 Essence for a personal record (capped at 2 a day).
+  - Auto-salvage, cosmetics/Codex loot, and Hunt crafting (M7).
 
 ## M2 notes
 

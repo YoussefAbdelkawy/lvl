@@ -2,18 +2,15 @@ package lvl.app
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,6 +32,7 @@ import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 import lvl.core.designsystem.formatClock
 import lvl.core.stats.EquipSlot
+import lvl.core.stats.Forge
 import lvl.core.stats.GearItem
 import lvl.core.stats.Rarity
 import lvl.game.RunContract
@@ -46,9 +44,7 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
         return
     }
     val state by vm.state.collectAsStateWithLifecycle()
-    // Remembered across the trip into the game, so the result knows whether a charge was meant to be used.
-    var useCharge by rememberSaveable { mutableStateOf(true) }
-    val game = rememberLauncherForActivityResult(RunContract()) { r -> vm.finish(r, useCharge) }
+    val game = rememberLauncherForActivityResult(RunContract()) { r -> vm.finish(r) }
     val armory = state.gear.armory
 
     LazyColumn(
@@ -61,17 +57,7 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
                 SectionLabel("E-rank Gate · test build")
                 val s = state.stats
                 Text("STR ${s[0]} · VIT ${s[1]} · AGI ${s[2]} · STA ${s[3]} · SENSE ${s[4]}", color = LvlColors.Muted)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Use an Essence charge")
-                        Text(
-                            "You have ${state.essence}. Clearing with a charge drops an extra item and rolls better. A fall refunds it.",
-                            color = LvlColors.Muted,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    Switch(useCharge && state.essence > 0, { useCharge = it }, enabled = state.essence > 0)
-                }
+                Text("Essence ${state.essence} · Shards ${armory.shards}", color = LvlColors.Gold)
                 Button({ game.launch(vm.config(System.currentTimeMillis())) }, Modifier.fillMaxWidth()) { Text("Enter the Gate") }
             }
         }
@@ -79,18 +65,14 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
         item {
             Panel(Modifier.fillMaxWidth()) {
                 SectionLabel("Equipped")
-                EquipSlot.entries.forEach { slot ->
-                    val item = armory.worn[slot]
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(slot.label, color = LvlColors.Muted, modifier = Modifier.weight(0.3f))
-                        if (item == null) {
-                            Text("Empty", color = LvlColors.Muted, modifier = Modifier.weight(0.7f))
-                        } else {
-                            Column(Modifier.weight(0.55f)) { ItemText(item) }
-                            TextButton({ vm.unequip(slot) }) { Text("Remove") }
-                        }
-                    }
+                EquipSlot.entries.filter { it !in armory.worn }.forEach { slot ->
+                    Text("${slot.label}: empty", color = LvlColors.Muted)
                 }
+            }
+        }
+        items(armory.worn.entries.toList(), key = { "worn-" + it.value.id }) { (slot, item) ->
+            ItemCard(item, state, vm, worn = slot.label) {
+                TextButton({ vm.unequip(slot) }) { Text("Remove") }
             }
         }
         item { SectionLabel("Bag (${armory.bag.size})") }
@@ -98,12 +80,9 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
             item { Text("Clear a Gate to find gear.", color = LvlColors.Muted) }
         }
         items(armory.bag.sortedByDescending { it.rarity }, key = { it.id }) { item ->
-            Panel(Modifier.fillMaxWidth()) {
-                ItemText(item)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({ vm.equip(item.id) }) { Text("Equip") }
-                    OutlinedButton({ vm.salvage(item.id) }) { Text("Salvage") }
-                }
+            ItemCard(item, state, vm, worn = null) {
+                Button({ vm.equip(item.id) }) { Text("Equip") }
+                OutlinedButton({ vm.salvage(item.id) }) { Text("Salvage +${item.rarity.shards}") }
             }
         }
         item {
@@ -120,19 +99,57 @@ private fun LastRun(run: RunRecord) {
     Panel(Modifier.fillMaxWidth()) {
         SectionLabel("Last run")
         if (run.cleared) {
-            Text("Cleared in ${formatClock(run.durationMillis / 1000)}" + if (run.essenceSpent > 0) " · 1 Essence charge used" else "")
-            run.drops.forEach { ItemText(it) }
+            Text("Cleared in ${formatClock(run.durationMillis / 1000)} · +${run.shards} Shards")
+            run.drops.forEach { ItemText(it, hunterLevel = null) }
         } else {
             Text("You fell. Only that run's loot is lost; your training and gear are safe.", color = LvlColors.Muted)
         }
     }
 }
 
+/** An owned item with its actions and, when opened, the Forge. */
 @Composable
-private fun ItemText(item: GearItem) {
-    Text("${item.name} · ${item.rarity.label} ${item.slot.label}", color = item.rarity.color)
+private fun ItemCard(item: GearItem, state: GatesState, vm: GatesViewModel, worn: String?, actions: @Composable () -> Unit) {
+    var forge by rememberSaveable(item.id) { mutableStateOf(false) }
+    val essence = state.essence
+    Panel(Modifier.fillMaxWidth()) {
+        if (worn != null) Text("Worn · $worn", color = LvlColors.Accent, style = MaterialTheme.typography.bodySmall)
+        ItemText(item, state.hunterLevel)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            actions()
+            TextButton({ forge = !forge }) { Text(if (forge) "Close Forge" else "Forge") }
+        }
+        if (forge) {
+            if (Forge.canReattune(item, state.hunterLevel)) {
+                OutlinedButton({ vm.reattune(item.id) }, enabled = essence >= Forge.REATTUNE_COST) {
+                    Text("Re-attune to level ${state.hunterLevel} · ${Forge.REATTUNE_COST} Essence")
+                }
+            }
+            val cost = Forge.refineCost(item)
+            OutlinedButton({ vm.refine(item.id) }, enabled = cost != null && essence >= cost) {
+                Text(if (cost == null) "Fully refined" else "Refine to +${item.refine + 1} · $cost Essence")
+            }
+            item.affixes.forEachIndexed { i, a ->
+                OutlinedButton(
+                    { vm.reroll(item.id, i) },
+                    enabled = essence >= Forge.REROLL_ESSENCE && state.gear.armory.shards >= Forge.REROLL_SHARDS,
+                ) { Text("Reroll ${a.stat.name} · ${Forge.REROLL_ESSENCE} Essence + ${Forge.REROLL_SHARDS} Shards") }
+            }
+        }
+    }
+}
+
+/** Name, rarity and affixes. With a [hunterLevel], affixes show what they give right now (refine and level applied). */
+@Composable
+private fun ItemText(item: GearItem, hunterLevel: Int?) {
+    val refine = if (item.refine > 0) " +${item.refine}" else ""
+    Text("${item.name}$refine · ${item.rarity.label} ${item.slot.label}", color = item.rarity.color)
+    val faded = hunterLevel != null && item.scale(hunterLevel) < 1.0
     Text(
-        item.affixes.joinToString("  ") { "+${it.percent}% ${it.stat.name}" } + "  · Lv ${item.level}",
+        item.affixes.joinToString("  ") { a ->
+            val pct = if (hunterLevel == null) a.percent else item.effective(a, hunterLevel)
+            "+${"%.1f".format(java.util.Locale.US, pct)}% ${a.stat.name}"
+        } + "  · Lv ${item.level}" + if (faded) " (outgrown: re-attune)" else "",
         color = LvlColors.Muted,
         style = MaterialTheme.typography.bodySmall,
     )

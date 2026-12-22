@@ -51,7 +51,7 @@ internal data class QuestChoices(
     val rerolls: Map<String, Int> = emptyMap(),
     val skipped: Set<String> = emptySet(),
     val claimed: Map<String, Int> = emptyMap(),
-    /** Essence charges used on gate runs. */
+    /** Essence spent at the Forge. */
     val spent: Int = 0,
 )
 
@@ -72,7 +72,7 @@ class QuestRepository @Inject constructor(
 ) {
     private fun today(): LocalDate = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
 
-    private fun observeChoices(): Flow<QuestChoices> = dao.observeEventsOfType(QUEST_EVENT_TYPES + "gate_run").map { rows ->
+    private fun observeChoices(): Flow<QuestChoices> = dao.observeEventsOfType(QUEST_EVENT_TYPES + FORGE_EVENT_TYPES).map { rows ->
         val picks = mutableMapOf<String, MutableList<String>>()
         val rerolls = mutableMapOf<String, Int>()
         val skipped = mutableSetOf<String>()
@@ -84,7 +84,9 @@ class QuestRepository @Inject constructor(
                 is Event.QuestsRerolled -> rerolls.merge(e.week, 1, Int::plus)
                 is Event.QuestsSkipped -> skipped += e.week
                 is Event.QuestClaimed -> claimed.putIfAbsent(e.questId, e.essence)
-                is Event.GateRun -> spent += e.essenceSpent
+                is Event.GearReattuned -> spent += e.essence
+                is Event.GearRefined -> spent += e.essence
+                is Event.GearRerolled -> spent += e.essence
                 else -> Unit
             }
         }

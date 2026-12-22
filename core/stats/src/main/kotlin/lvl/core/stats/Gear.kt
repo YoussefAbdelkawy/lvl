@@ -16,16 +16,17 @@ enum class EquipSlot(val slot: GearSlot, val label: String) {
     RING_2(GearSlot.RING, "Ring"),
 }
 
-enum class Rarity(val label: String, val affixes: Int, val minPct: Double, val maxPct: Double) {
-    COMMON("Common", 1, 2.0, 4.0),
-    UNCOMMON("Uncommon", 1, 3.0, 6.0),
-    RARE("Rare", 2, 5.0, 8.0),
-    EPIC("Epic", 2, 7.0, 11.0),
-    LEGENDARY("Legendary", 3, 10.0, 14.0),
-    MYTHIC("Mythic", 3, 13.0, 18.0),
+/** Affix counts and ranges from the gear proposal Master signed off on 2026-12-21. Salvage gives [shards]. */
+enum class Rarity(val label: String, val affixes: Int, val minPct: Double, val maxPct: Double, val shards: Int) {
+    COMMON("Common", 1, 2.0, 3.0, 1),
+    UNCOMMON("Uncommon", 1, 3.0, 5.0, 2),
+    RARE("Rare", 2, 3.0, 5.0, 4),
+    EPIC("Epic", 2, 4.0, 6.0, 8),
+    LEGENDARY("Legendary", 3, 4.0, 6.0, 15),
+    MYTHIC("Mythic", 3, 5.0, 7.0, 25),
 }
 
-/** "+8% Strength": a share of the hunter's own stat, so gear grows with training and never replaces it. */
+/** "+4% STR": a share of the hunter's own trained stat, so gear can never stand in for training. */
 data class Affix(val stat: Stat, val percent: Double)
 
 data class GearItem(
@@ -33,24 +34,33 @@ data class GearItem(
     val name: String,
     val slot: GearSlot,
     val rarity: Rarity,
-    /** The hunter's level when it dropped (spec: gear level follows yours). */
+    /** The hunter's level when it dropped or was last re-attuned. */
     val level: Int,
     val affixes: List<Affix>,
-)
+    /** Forge refine steps, 0 to [Forge.MAX_REFINE]. Each adds 10% of every affix's value. */
+    val refine: Int = 0,
+) {
+    /**
+     * How much of this item counts for a hunter at [hunterLevel]. An item stops scaling at its own level: once you
+     * outgrow it, it keeps giving what it gave then, which as a share of your stat shrinks until you re-attune it.
+     */
+    fun scale(hunterLevel: Int): Double = if (hunterLevel <= level || hunterLevel <= 0) 1.0 else level.coerceAtLeast(1).toDouble() / hunterLevel
+
+    /** The affix as it works right now, after refining and level scaling, in percent. */
+    fun effective(affix: Affix, hunterLevel: Int): Double = affix.percent * (1 + 0.1 * refine) * scale(hunterLevel)
+}
 
 /**
  * Gate drops, as pure functions of the run. Rolled once when a run ends and then stored as facts, so tuning these
  * numbers later never changes gear someone already owns.
  */
 object LootEngine {
-    /** No stat can gain more than this from gear: training stays the main source of power. */
-    const val MAX_GEAR_BONUS = 0.5
+    /** All worn gear together, refining included, adds at most this to any one stat. Training is the way past it. */
+    const val MAX_GEAR_BONUS = 0.25
 
-    /** After this many drops with nothing Rare or better, the next one is at least Rare. */
-    const val PITY_AFTER = 8
-
-    /** Items for a cleared gate: one from the elite room, one from the boss. An Essence charge adds a third. */
-    const val BASE_DROPS = 2
+    /** Bad-luck protection, counted in cleared gates: an Epic at least every 10, a Legendary at least every 40. */
+    const val EPIC_EVERY = 10
+    const val LEGENDARY_EVERY = 40
 
     private val NAMES = mapOf(
         GearSlot.WEAPON to listOf("Blade", "Axe", "Spear", "Gauntlets", "Hammer"),
@@ -67,11 +77,11 @@ object LootEngine {
     )
 
     /**
-     * Rarity weights (out of 1000) by gate rank, Common to Mythic. Higher ranks shift toward better items;
-     * an Essence charge shifts one more step.
+     * Rarity weights (out of 1000) by gate rank, Common to Mythic. SENSE moves a little weight from Common to Rare
+     * (2 per level, at most 100), as the spec says.
      */
-    fun weights(rank: Char, charged: Boolean): IntArray {
-        val step = "EDCBAS".indexOf(rank.uppercaseChar()).coerceAtLeast(0) + if (charged) 1 else 0
+    fun weights(rank: Char, sense: Int = 0): IntArray {
+        val step = "EDCBAS".indexOf(rank.uppercaseChar()).coerceAtLeast(0)
         val table = arrayOf(
             intArrayOf(560, 300, 115, 22, 3, 0),
             intArrayOf(420, 340, 180, 50, 9, 1),
@@ -79,37 +89,56 @@ object LootEngine {
             intArrayOf(200, 310, 300, 140, 42, 8),
             intArrayOf(120, 260, 330, 190, 80, 20),
             intArrayOf(60, 200, 330, 240, 130, 40),
-            intArrayOf(30, 150, 320, 270, 170, 60),
         )
-        return table[min(step, table.lastIndex)]
+        val w = table[step].copyOf()
+        val shift = min(min(100, sense.coerceAtLeast(0) * 2), w[0])
+        w[0] -= shift
+        w[2] += shift
+        return w
     }
 
+    /** What a clear gives besides gear. */
+    data class Haul(val items: List<GearItem>, val shards: Int)
+
     /**
-     * What a run drops. Dying drops nothing (spec: you lose only that run's loot). [sinceRare] counts the hunter's
-     * drops since their last Rare or better, for bad-luck protection.
+     * What a run drops. Dying drops nothing (spec: you lose only that run's loot). A clear gives the boss's item, often
+     * the elite's, sometimes a third, plus a few Shards. [clearsSinceEpic] and [clearsSinceLegendary] count earlier
+     * clears without one, for bad-luck protection.
      */
     fun roll(
         runSeed: Long,
         rank: Char,
         cleared: Boolean,
-        charged: Boolean,
         hunterLevel: Int,
-        sinceRare: Int,
-    ): List<GearItem> {
-        if (!cleared) return emptyList()
+        sense: Int = 0,
+        clearsSinceEpic: Int = 0,
+        clearsSinceLegendary: Int = 0,
+    ): Haul {
+        if (!cleared) return Haul(emptyList(), 0)
         val rng = Random(runSeed xor 0x10070L)
-        val count = BASE_DROPS + if (charged) 1 else 0
-        var dry = sinceRare
-        return List(count) { i ->
-            var rarity = pickRarity(rng, weights(rank, charged))
-            if (dry + 1 >= PITY_AFTER && rarity < Rarity.RARE) rarity = Rarity.RARE
-            dry = if (rarity >= Rarity.RARE) 0 else dry + 1
-            item("$runSeed-$i", rng, rarity, hunterLevel)
+        val count = 1 + (if (rng.nextDouble() < 0.6) 1 else 0) + (if (rng.nextDouble() < 0.2) 1 else 0)
+        val rarities = MutableList(count) { pickRarity(rng, weights(rank, sense)) }
+        // The guarantee upgrades the first drop: the boss's.
+        if (clearsSinceLegendary + 1 >= LEGENDARY_EVERY && rarities.none { it >= Rarity.LEGENDARY }) {
+            rarities[0] = Rarity.LEGENDARY
+        } else if (clearsSinceEpic + 1 >= EPIC_EVERY && rarities.none { it >= Rarity.EPIC }) {
+            rarities[0] = Rarity.EPIC
         }
+        val rankStep = "EDCBAS".indexOf(rank.uppercaseChar()).coerceAtLeast(0)
+        val shards = 2 + rng.nextInt(3) + rankStep * 2
+        return Haul(rarities.mapIndexed { i, r -> item("$runSeed-$i", rng, r, hunterLevel) }, shards)
     }
 
-    /** Drops since the last Rare or better. [drops] is every drop ever, oldest first, salvaged ones included. */
-    fun sinceRare(drops: List<GearItem>): Int = drops.asReversed().takeWhile { it.rarity < Rarity.RARE }.size
+    /** Clears since the last one that dropped [atLeast] or better. [clears] is each clear's drops, oldest first. */
+    fun clearsSince(clears: List<List<GearItem>>, atLeast: Rarity): Int =
+        clears.asReversed().takeWhile { drops -> drops.none { it.rarity >= atLeast } }.size
+
+    /** A fresh affix for a stat the item doesn't already have, in its rarity's range. */
+    fun affix(rng: Random, rarity: Rarity, exclude: Collection<Stat>): Affix {
+        val stat = (Stat.entries - exclude.toSet()).ifEmpty { Stat.entries }.random(rng)
+        val pct = rarity.minPct + rng.nextDouble() * (rarity.maxPct - rarity.minPct)
+        return Affix(stat, (pct * 10).roundToInt() / 10.0)
+    }
 
     private fun pickRarity(rng: Random, weights: IntArray): Rarity {
         var roll = rng.nextInt(weights.sum())
@@ -122,33 +151,48 @@ object LootEngine {
 
     private fun item(id: String, rng: Random, rarity: Rarity, level: Int): GearItem {
         val slot = GearSlot.entries.random(rng)
-        val stats = Stat.entries.shuffled(rng).take(rarity.affixes)
-        // Higher-level drops roll slightly higher: +1% of the roll per 10 levels, at most +30%.
-        val levelBoost = 1.0 + min(0.3, level.coerceAtLeast(0) / 1000.0)
-        val affixes = stats.map { s ->
-            val pct = rarity.minPct + rng.nextDouble() * (rarity.maxPct - rarity.minPct)
-            Affix(s, ((pct * levelBoost) * 10).roundToInt() / 10.0)
-        }
+        val affixes = mutableListOf<Affix>()
+        repeat(rarity.affixes) { affixes += affix(rng, rarity, affixes.map { it.stat }) }
         val name = "${PREFIX.getValue(affixes.first().stat)} ${NAMES.getValue(slot).random(rng)}"
         return GearItem(id, name, slot, rarity, level.coerceAtLeast(0), affixes)
     }
+}
+
+/**
+ * The Forge: where gym-earned Essence makes gear better. Nothing can fail and nothing is ever lost (proposal decided
+ * 2026-12-21; it replaces the spec's per-run Essence charges).
+ */
+object Forge {
+    const val REATTUNE_COST = 2
+    const val MAX_REFINE = 5
+    /** Essence for refine steps +1 to +5 (19 in all). */
+    val REFINE_COSTS = intArrayOf(1, 2, 3, 5, 8)
+    const val REROLL_ESSENCE = 3
+    const val REROLL_SHARDS = 5
+
+    fun refineCost(item: GearItem): Int? = REFINE_COSTS.getOrNull(item.refine)
+
+    fun canReattune(item: GearItem, hunterLevel: Int) = hunterLevel > item.level
 }
 
 /** What the hunter owns and wears, rebuilt from gear facts in order. */
 data class Armory(
     val items: Map<String, GearItem> = emptyMap(),
     val equipped: Map<EquipSlot, String> = emptyMap(),
-    val salvaged: Int = 0,
+    /** Shards on hand: from clears and salvage, spent on rerolls. */
+    val shards: Int = 0,
 ) {
     val owned: List<GearItem> get() = items.values.toList()
     val worn: Map<EquipSlot, GearItem> get() = equipped.mapNotNull { (s, id) -> items[id]?.let { s to it } }.toMap()
     val bag: List<GearItem> get() = items.values.filter { it.id !in equipped.values }
 
     /** Total gear bonus on a stat, as a fraction (0.12 = +12%), capped at [LootEngine.MAX_GEAR_BONUS]. */
-    fun bonus(stat: Stat): Double =
-        min(LootEngine.MAX_GEAR_BONUS, worn.values.sumOf { item -> item.affixes.filter { it.stat == stat }.sumOf { it.percent } } / 100.0)
+    fun bonus(stat: Stat, hunterLevel: Int): Double = min(
+        LootEngine.MAX_GEAR_BONUS,
+        worn.values.sumOf { item -> item.affixes.filter { it.stat == stat }.sumOf { item.effective(it, hunterLevel) } } / 100.0,
+    )
 
-    fun dropped(new: List<GearItem>) = copy(items = items + new.associateBy { it.id })
+    fun dropped(new: List<GearItem>, shards: Int = 0) = copy(items = items + new.associateBy { it.id }, shards = this.shards + shards)
 
     /** Puts an item on. With no [target], a ring goes to the first empty ring slot, else replaces Ring 1. */
     fun equip(itemId: String, target: EquipSlot? = null): Armory {
@@ -167,7 +211,23 @@ data class Armory(
     fun unequip(slot: EquipSlot) = copy(equipped = equipped - slot)
 
     fun salvage(itemId: String): Armory {
-        if (itemId !in items) return this
-        return copy(items = items - itemId, equipped = equipped.filterValues { it != itemId }, salvaged = salvaged + 1)
+        val item = items[itemId] ?: return this
+        return copy(items = items - itemId, equipped = equipped.filterValues { it != itemId }, shards = shards + item.rarity.shards)
+    }
+
+    fun reattuned(itemId: String, level: Int) = update(itemId) { it.copy(level = maxOf(it.level, level)) }
+
+    fun refined(itemId: String) = update(itemId) { it.copy(refine = min(Forge.MAX_REFINE, it.refine + 1)) }
+
+    fun rerolled(itemId: String, index: Int, affix: Affix, shardCost: Int): Armory {
+        val item = items[itemId] ?: return this
+        if (index !in item.affixes.indices) return this
+        return update(itemId) { it.copy(affixes = it.affixes.toMutableList().also { a -> a[index] = affix }) }
+            .copy(shards = (shards - shardCost).coerceAtLeast(0))
+    }
+
+    private fun update(itemId: String, f: (GearItem) -> GearItem): Armory {
+        val item = items[itemId] ?: return this
+        return copy(items = items + (itemId to f(item)))
     }
 }

@@ -3,6 +3,7 @@ package lvl.core.data
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -12,6 +13,7 @@ import lvl.core.data.db.SessionDao
 import lvl.core.stats.Affix
 import lvl.core.stats.Armory
 import lvl.core.stats.EquipSlot
+import lvl.core.stats.Forge
 import lvl.core.stats.GearItem
 import lvl.core.stats.GearSlot
 import lvl.core.stats.LootEngine
@@ -23,19 +25,20 @@ data class RunRecord(
     val runSeed: Long,
     val rank: String,
     val cleared: Boolean,
-    val essenceSpent: Int,
     val durationMillis: Long,
     val drops: List<GearItem>,
+    val shards: Int,
     val at: Long,
 )
 
 data class GearState(
     val armory: Armory = Armory(),
-    /** Every drop ever, oldest first (salvaged ones too), for bad-luck protection. */
-    val drops: List<GearItem> = emptyList(),
     val runs: List<RunRecord> = emptyList(),
 ) {
     val lastRun: RunRecord? get() = runs.lastOrNull()
+
+    /** Each clear's drops, oldest first, for bad-luck protection. */
+    val clears: List<List<GearItem>> get() = runs.filter { it.cleared }.map { it.drops }
 }
 
 /**
@@ -51,46 +54,80 @@ class GearRepository @Inject constructor(
 ) {
     fun observe(): Flow<GearState> = dao.observeEventsOfType(GEAR_EVENT_TYPES).map { rows ->
         var armory = Armory()
-        val drops = mutableListOf<GearItem>()
         val runs = mutableListOf<RunRecord>()
         rows.forEach { row ->
             when (val e = runCatching { eventJson.decodeFromString(Event.serializer(), row.payload) }.getOrNull()) {
                 is Event.GateRun -> {
                     val items = e.drops.mapNotNull { it.toItem() }
-                    drops += items
-                    armory = armory.dropped(items)
-                    runs += RunRecord(e.runSeed, e.rank, e.cleared, e.essenceSpent, e.durationMillis, items, e.at)
+                    armory = armory.dropped(items, e.shards)
+                    runs += RunRecord(e.runSeed, e.rank, e.cleared, e.durationMillis, items, e.shards, e.at)
                 }
                 is Event.GearEquipped -> armory = armory.equip(e.itemId, enumOrNull<EquipSlot>(e.slot))
                 is Event.GearUnequipped -> enumOrNull<EquipSlot>(e.slot)?.let { armory = armory.unequip(it) }
                 is Event.GearSalvaged -> armory = armory.salvage(e.itemId)
+                is Event.GearReattuned -> armory = armory.reattuned(e.itemId, e.level)
+                is Event.GearRefined -> armory = armory.refined(e.itemId)
+                is Event.GearRerolled -> e.affix.toAffix()?.let { armory = armory.rerolled(e.itemId, e.index, it, e.shards) }
                 else -> Unit
             }
         }
-        GearState(armory, drops, runs)
+        GearState(armory, runs)
     }.flowOn(Dispatchers.Default)
 
-    /**
-     * Records a finished run and returns what dropped. A cleared run with [useCharge] spends one Essence charge and
-     * drops one extra, better-rolled item; a fall drops nothing and spends nothing.
-     */
-    suspend fun finishRun(runSeed: Long, rank: Char, cleared: Boolean, useCharge: Boolean, durationMillis: Long): List<GearItem> {
-        val state = observe().first()
-        val level = hunter.observeState().first().level
-        val charged = cleared && useCharge
-        val drops = LootEngine.roll(runSeed, rank, cleared, charged, level, LootEngine.sinceRare(state.drops))
+    /** Records a finished run and returns what dropped. A fall drops nothing (spec: lose only that run's loot). */
+    suspend fun finishRun(runSeed: Long, rank: Char, cleared: Boolean, durationMillis: Long): LootEngine.Haul {
+        val clears = observe().first().clears
+        val h = hunter.observeState().first()
+        val haul = LootEngine.roll(
+            runSeed = runSeed,
+            rank = rank,
+            cleared = cleared,
+            hunterLevel = h.level,
+            sense = h.stats[Stat.SENSE]?.level ?: 0,
+            clearsSinceEpic = LootEngine.clearsSince(clears, Rarity.EPIC),
+            clearsSinceLegendary = LootEngine.clearsSince(clears, Rarity.LEGENDARY),
+        )
         log.record(
             Event.GateRun(
                 runSeed = runSeed,
                 rank = rank.toString(),
                 cleared = cleared,
-                essenceSpent = if (charged) 1 else 0,
                 durationMillis = durationMillis,
-                drops = drops.map { it.toDrop() },
+                drops = haul.items.map { it.toDrop() },
+                shards = haul.shards,
                 at = clock.millis(),
             ),
         )
-        return drops
+        return haul
+    }
+
+    /** Forge: bring an item up to the hunter's level. Returns false if it can't be afforded or isn't needed. */
+    suspend fun reattune(itemId: String, essence: Int): Boolean {
+        val item = observe().first().armory.items[itemId] ?: return false
+        val level = hunter.observeState().first().level
+        if (!Forge.canReattune(item, level) || essence < Forge.REATTUNE_COST) return false
+        log.record(Event.GearReattuned(itemId, level, Forge.REATTUNE_COST))
+        return true
+    }
+
+    /** Forge: one refine step. */
+    suspend fun refine(itemId: String, essence: Int): Boolean {
+        val item = observe().first().armory.items[itemId] ?: return false
+        val cost = Forge.refineCost(item) ?: return false
+        if (essence < cost) return false
+        log.record(Event.GearRefined(itemId, cost))
+        return true
+    }
+
+    /** Forge: replace one affix with a fresh roll of the item's rarity, never a stat it already has. */
+    suspend fun reroll(itemId: String, index: Int, essence: Int, seed: Long = clock.millis()): Boolean {
+        val armory = observe().first().armory
+        val item = armory.items[itemId] ?: return false
+        if (index !in item.affixes.indices || essence < Forge.REROLL_ESSENCE || armory.shards < Forge.REROLL_SHARDS) return false
+        val others = item.affixes.filterIndexed { i, _ -> i != index }.map { it.stat }
+        val affix = LootEngine.affix(Random(seed xor itemId.hashCode().toLong()), item.rarity, others)
+        log.record(Event.GearRerolled(itemId, index, AffixDrop(affix.stat.name, affix.percent), Forge.REROLL_ESSENCE, Forge.REROLL_SHARDS))
+        return true
     }
 
     suspend fun equip(itemId: String, slot: EquipSlot? = null) {
@@ -113,8 +150,10 @@ private inline fun <reified T : Enum<T>> enumOrNull(name: String): T? = enumValu
 
 internal fun GearItem.toDrop() = GearDrop(id, name, slot.name, rarity.name, level, affixes.map { AffixDrop(it.stat.name, it.percent) })
 
+internal fun AffixDrop.toAffix(): Affix? = enumOrNull<Stat>(stat)?.let { Affix(it, percent) }
+
 internal fun GearDrop.toItem(): GearItem? {
     val slot = enumOrNull<GearSlot>(slot) ?: return null
     val rarity = enumOrNull<Rarity>(rarity) ?: return null
-    return GearItem(id, name, slot, rarity, level, affixes.mapNotNull { a -> enumOrNull<Stat>(a.stat)?.let { Affix(it, a.percent) } })
+    return GearItem(id, name, slot, rarity, level, affixes.mapNotNull { it.toAffix() })
 }

@@ -77,7 +77,7 @@ class EventLog @Inject constructor(
             // Read straight from the log by QuestRepository: no derived table.
             is Event.QuestPicked, is Event.QuestsRerolled, is Event.QuestsSkipped, is Event.QuestClaimed -> Unit
             // Read straight from the log by GearRepository: no derived table.
-            is Event.GateRun, is Event.GearEquipped, is Event.GearUnequipped, is Event.GearSalvaged -> Unit
+            is Event.GateRun, is Event.GearEquipped, is Event.GearUnequipped, is Event.GearSalvaged, is Event.GearReattuned, is Event.GearRefined, is Event.GearRerolled -> Unit
         }
     }
 }

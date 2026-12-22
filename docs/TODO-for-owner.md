@@ -24,10 +24,11 @@ Collected while building Phase 1. Each item says what I did instead, so nothing 
   access. The screen should list 7 days of steps and `com.fitbit.FitbitMobile` under sources once Fitbit has synced
   into Health Connect.
 - [ ] **Gates (Phase 2, M2 and M4):** open the Gates tab (test build). Your stats with today's buffs and worn gear
-  are at the top. Leave "Use an Essence charge" on if you have Essence, then Enter the Gate. Move with your left
+  are at the top, with your Essence and Shards. Enter the Gate. Move with your left
   thumb; attacks are automatic; Dodge, Bash and Slam are on the right. Red rings and lines are warnings. Heal at
   the green shrine, beat the Warden, step on the gold portal. Back in the app, the drops show under "Last run";
-  equip them and watch the stats at the top rise. Tell Claude what felt too easy, too hard or awkward.
+  equip them and watch the stats at the top rise. Tap Forge on an item to refine or reroll it with
+  Essence from your workouts. Tell Claude what felt too easy, too hard or awkward.
 - [ ] **First run:** uninstall, install, and go through onboarding. At the end Android should ask for notifications
   once. Pick "Import my history" once to check it lands on the import screen.
 - [ ] **Reminder:** set the reminder a few minutes ahead in Settings on a training day, don't log anything, and lock

@@ -70,7 +70,7 @@ data class DayPlan(
  */
 object QuestEngine {
     const val DAILY_ESSENCE = 1
-    const val WEEKLY_ESSENCE = 2
+    const val WEEKLY_ESSENCE = 3
     const val WEEKLY_PICKS = 2
     const val WEEKLY_OFFERS = 4
     const val REST_DAY_STEPS = 6_000
