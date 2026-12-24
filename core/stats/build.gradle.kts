@@ -2,6 +2,7 @@
 // so a formula fix can be unit tested and replayed over the whole event log.
 plugins {
     alias(libs.plugins.lvl.jvm.library)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {

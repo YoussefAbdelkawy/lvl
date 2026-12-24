@@ -45,6 +45,12 @@ including its Limited Use requirements. You can revoke access at any time in Hea
 lvl can show a training-day reminder (at most one a day) and a rest-timer notification during a workout. You can turn
 the reminder off in Settings or block notifications in Android settings.
 
+## Microphone
+
+When you tap the microphone to describe a workout, lvl listens until you tap again, for three minutes at most. A
+speech model inside the app turns the sound into text on your phone. The sound is never saved and never leaves the
+phone. You can type instead and never give this permission.
+
 ## Files you import or export
 
 Importing a Strong or Hevy export, exporting CSV, and backing up or restoring all use Android's file picker. lvl only

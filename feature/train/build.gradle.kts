@@ -7,5 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:stats"))
+    implementation(project(":core:speech"))
     implementation(libs.androidx.activity.compose)
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Only used while the user is dictating. The sound is turned into text on the phone and never stored. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Moonshine asks for the internet to download models. Ours is in the app, so lvl keeps its promise of having no internet access. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+</manifest>

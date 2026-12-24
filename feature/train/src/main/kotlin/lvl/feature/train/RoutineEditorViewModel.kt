@@ -22,7 +22,7 @@ import lvl.core.model.PlannedSet
 import lvl.core.model.Routine
 import lvl.core.model.RoutineDay
 import lvl.core.model.SetType
-import lvl.core.model.Tracking
+import lvl.core.stats.Prescription
 
 /** Pure edits on a routine, kept apart from the ViewModel so they are easy to test. */
 object RoutineEdits {
@@ -56,16 +56,7 @@ object RoutineEdits {
         return copy(exercises = list.map { if (it.supersetGroup != null && counts[it.supersetGroup] == 1) it.copy(supersetGroup = null) else it })
     }
 
-    fun newPlanned(e: Exercise, restSeconds: Int): PlannedExercise {
-        val set = when (e.tracking) {
-            Tracking.TIME -> PlannedSet(seconds = 45)
-            Tracking.CARDIO -> PlannedSet(seconds = 20 * 60)
-            Tracking.DISTANCE -> PlannedSet(meters = 40)
-            else -> PlannedSet(reps = 10)
-        }
-        val count = if (e.tracking == Tracking.CARDIO) 1 else 3
-        return PlannedExercise(e.id, List(count) { set }, restSeconds = if (e.tracking == Tracking.CARDIO) 0 else restSeconds)
-    }
+    fun newPlanned(e: Exercise, restSeconds: Int): PlannedExercise = Prescription().toPlan(e, restSeconds)
 
     fun PlannedExercise.addSet() = copy(sets = sets + (sets.lastOrNull()?.copy(type = SetType.WORKING) ?: PlannedSet(reps = 10)))
 
@@ -105,6 +96,11 @@ class RoutineEditorViewModel @Inject constructor(
                 r.editDay(dayIndex) { it.copy(exercises = it.exercises + newPlanned(e, settings.value.effectiveRestSeconds)) }
             }
         }
+    }
+
+    /** Adds exercises that already have their sets, such as those from a described workout. */
+    fun addPlanned(dayIndex: Int, planned: List<PlannedExercise>) = edit { r ->
+        with(RoutineEdits) { r.editDay(dayIndex) { it.copy(exercises = it.exercises + planned) } }
     }
 
     fun makeActive() = viewModelScope.launch { routines.setActive(id); routine.value = routine.value?.copy(active = true) }
