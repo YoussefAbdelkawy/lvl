@@ -1,0 +1,148 @@
+og:0025|barbell-bench-press|
+og:0047|incline-barbell-bench-press|
+og:0030|close-grip-barbell-bench-press|
+og:0289|dumbbell-bench-press|
+og:0314|incline-dumbbell-press|
+og:0308|dumbbell-fly|
+og:0576|lever-chest-press|
+og:0748|smith-machine-bench-press|
+og:0757|smith-machine-incline-bench-press|
+og:0662|push-up|
+og:0493|incline-push-up|
+og:0283|close-grip-push-up|Close-grip push-up
+og:0251|chest-dip|
+og:1755|bench-dip|Bench dip
+og:0375|dumbbell-pullover|
+og:0032|barbell-deadlift|
+og:0117|sumo-deadlift|
+og:0085|barbell-romanian-deadlift|
+og:0811|trap-bar-deadlift|
+og:0027|bent-over-barbell-row|
+og:3017|bent-over-barbell-row|Bent-over barbell row
+og:0293|bent-over-dumbbell-row|
+og:0292|one-arm-dumbbell-row|
+og:0861|seated-cable-row|
+og:0150|wide-grip-lat-pulldown|
+og:0198|wide-grip-lat-pulldown|
+og:1047|close-grip-lat-pulldown|
+og:0238|straight-arm-pulldown|
+og:1351|t-bar-row|T-bar row
+og:1350|lever-seated-row|
+og:0581|lever-high-row|
+og:0652|pull-up|
+og:1326|chin-up|
+og:0841|pull-up|Pull-up
+og:4102|chin-up|Chin-up
+og:0017|band-assisted-pull-up|Band-assisted pull-up
+og:0499|inverted-row|
+og:0489|back-extension|
+og:5035|back-extension|45° back extension
+og:0044|good-morning|
+og:0095|barbell-shrug|
+og:0406|dumbbell-shrug|
+og:5609|face-pull|
+og:5607|wger_1732|
+og:10329|one-arm-dumbbell-row|
+og:9698|incline-dumbbell-row|
+og:1162|standing-military-press|
+og:0091|seated-barbell-shoulder-press|
+og:0405|seated-dumbbell-shoulder-press|
+og:0426|standing-dumbbell-shoulder-press|
+og:2137|arnold-dumbbell-press|
+og:0603|lever-shoulder-press|
+og:0766|smith-machine-shoulder-press|
+og:0334|dumbbell-lateral-raise|
+og:0178|cable-lateral-raise|
+og:0310|dumbbell-front-raise|
+og:2487|seated-rear-delt-raise|Seated bent-over rear delt raise
+og:0602|reverse-machine-fly|
+og:3914|face-pull|Face pull
+og:0120|barbell-upright-row|
+og:0437|dumbbell-upright-row|
+og:0031|barbell-curl|
+og:0447|ez-bar-curl|
+og:0294|dumbbell-biceps-curl|
+og:0313|hammer-curl|
+og:0318|incline-dumbbell-curl|
+og:0297|concentration-curl|
+og:0070|preacher-curl|
+og:6406|preacher-curl|Preacher curl
+og:0868|cable-curl|
+og:0166|cable-rope-hammer-curl|
+og:0592|machine-preacher-curl|
+og:0080|reverse-barbell-curl|
+og:0201|triceps-pushdown|
+og:0200|rope-triceps-pushdown|
+og:0194|cable-rope-overhead-triceps-extension|
+og:0061|skull-crusher|
+og:5873|ez-bar-skull-crusher|
+og:2188|standing-dumbbell-triceps-extension|Standing dumbbell triceps extension
+og:0333|dumbbell-triceps-kickback|
+og:1399|bench-dip|
+og:0814|triceps-dip|
+og:0607|machine-triceps-extension|
+og:2133|farmers_carry|
+og:0043|barbell-back-squat|
+og:0042|barbell-front-squat|
+og:1436|barbell-back-squat|
+og:1435|barbell-back-squat|
+og:4962|barbell-box-squat|
+og:5701|barbell-back-squat|Barbell back squat
+og:1760|goblet-squat|
+og:0534|goblet-squat|Goblet squat
+og:0770|smith-machine-squat|
+og:5516|hack-squat|
+og:2224|leg-press|
+og:0585|leg-extension|
+og:0586|lying-leg-curl|
+og:0599|seated-leg-curl|
+og:0054|barbell-walking-lunge|Barbell walking lunge
+og:0336|dumbbell-forward-lunge|
+og:4295|wger_206|
+og:7326|dumbbell-reverse-lunge|Dumbbell reverse lunge
+og:2290|dumbbell-bulgarian-split-squat|
+og:0431|dumbbell-step-up|
+og:1459|dumbbell-stiff-leg-deadlift|Dumbbell stiff-leg deadlift
+og:0432|dumbbell-stiff-leg-deadlift|
+og:1757|single-leg-dumbbell-deadlift|
+og:1060|barbell-hip-thrust|
+og:1409|barbell-glute-bridge|
+og:4291|single-leg-glute-bridge|Single-leg glute bridge
+og:0597|hip-abduction-machine|
+og:0598|hip-adduction-machine|
+og:0605|standing-calf-raise-machine|
+og:0594|seated-calf-raise|
+og:0417|standing-dumbbell-calf-raise|
+og:1373|calf_raise|
+og:1391|leg-press-calf-raise|
+og:2984|wger_456|Pistol squat
+og:0274|crunch|
+og:0175|kneeling-cable-crunch|
+og:0472|hanging-leg-raise|
+og:0620|lying-leg-raise|
+og:0857|ab-wheel-rollout|
+og:0463|plank|
+og:0715|side-plank|
+og:0276|dead-bug|
+og:1241|bird_dog|
+og:0687|russian-twist|
+og:1202|pallof-press|
+og:11251|standing-cable-wood-chop|Standing cable wood chop
+og:0630|mountain-climber|
+og:1246|hollow_hold|
+og:6211|bicycle-crunch|
+og:0872|reverse-crunch|
+og:0549|wger_960|
+og:5148|split-squat-jump|
+og:3361|wger_1325|
+og:3095|wger_1325|Skater bound
+og:4428|sled_push|
+og:9939|sled_pull|
+lvl:running|run_km|
+lvl:rowing-machine|rowing|
+lvl:ski-erg|ski_erg|
+og:1943|wger_1872|
+og:1053|wger_1867|
+og:1059|wger_2687|
+og:4633|wger_1868|
+og:1947|wger_1875|Standing IT band stretch

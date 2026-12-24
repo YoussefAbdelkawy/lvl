@@ -31,6 +31,7 @@ import lvl.core.data.ExerciseRepository
 import lvl.core.data.HistoryRepository
 import lvl.core.data.ProgressPoint
 import lvl.core.data.SettingsRepository
+import lvl.core.designsystem.ExerciseVideo
 import lvl.core.designsystem.LineChart
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.formatNumber
@@ -92,6 +93,7 @@ fun ExerciseDetailScreen(onDone: () -> Unit, vm: ExerciseDetailViewModel = hiltV
         if (!ex.custom) {
             Text(ex.name, style = MaterialTheme.typography.headlineSmall)
             Text("Feeds ${ex.feeds.label} · ${ex.equipment.label}", color = LvlColors.Accent)
+            ExerciseVideo(ex.id, ex.name, Modifier.fillMaxWidth())
             Text("Main: " + ex.primary.joinToString { it.label })
             if (ex.secondary.isNotEmpty()) Text("Also: " + ex.secondary.joinToString { it.label }, color = LvlColors.Muted)
             if (ex.description.isNotBlank()) Text(ex.description)

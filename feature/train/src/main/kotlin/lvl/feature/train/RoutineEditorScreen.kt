@@ -1,5 +1,6 @@
 package lvl.feature.train
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -43,6 +44,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import kotlinx.coroutines.flow.StateFlow
+import lvl.core.designsystem.ExercisePreviewDialog
+import lvl.core.designsystem.ExerciseThumb
 import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.formatNumber
 import lvl.core.designsystem.Panel
@@ -201,19 +204,27 @@ private fun PlannedExerciseEditor(
     onToggleSuperset: () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
+    var preview by rememberSaveable { mutableStateOf(false) }
     val tracking = exercise?.tracking ?: Tracking.WEIGHT_REPS
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         if (linkedToPrevious) Text("SUPERSET with the one above", style = MaterialTheme.typography.labelSmall, color = LvlColors.Accent)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { open = !open }, modifier = Modifier.weight(1f)) {
-                Column(Modifier.fillMaxWidth()) {
-                    Text(exercise?.name ?: "Unknown exercise", style = MaterialTheme.typography.titleSmall)
+        val name = exercise?.name ?: "Unknown exercise"
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ExerciseThumb(pe.exerciseId, name, size = 72.dp, onClick = { preview = true })
+            Column(Modifier.weight(1f)) {
+                Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (open) "Hide sets" else "Edit sets") { open = !open }.padding(vertical = 6.dp)) {
+                    Text(name, style = MaterialTheme.typography.titleSmall)
                     Text(summary(pe, tracking, unit), style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
                 }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    IconButton({ onMove(-1) }) { Icon(Icons.Filled.KeyboardArrowUp, "Move up") }
+                    IconButton({ onMove(1) }) { Icon(Icons.Filled.KeyboardArrowDown, "Move down") }
+                    IconButton(onRemove) { Icon(Icons.Filled.Close, "Remove exercise") }
+                }
             }
-            IconButton({ onMove(-1) }) { Icon(Icons.Filled.KeyboardArrowUp, "Move up") }
-            IconButton({ onMove(1) }) { Icon(Icons.Filled.KeyboardArrowDown, "Move down") }
-            IconButton(onRemove) { Icon(Icons.Filled.Close, "Remove exercise") }
+        }
+        if (preview && exercise != null) {
+            ExercisePreviewDialog(exercise.id, exercise.name, exercise.muscleSummary(), onDismiss = { preview = false })
         }
         if (!open) return@Column
         pe.sets.forEachIndexed { si, set ->

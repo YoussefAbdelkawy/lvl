@@ -1,0 +1,150 @@
+# lvl exercise id -> clip. One line per exercise: id, source (f3d = free-exercise-3d, zf = zfour-motion), clip name.
+# "~" marks a stand-in: same movement, but the stance, grip, loading or machine differs a little from the name.
+og:0025 f3d barbell-bench-press
+og:0047 f3d incline-barbell-bench-press
+og:0030 f3d close-grip-barbell-bench-press
+og:0289 f3d dumbbell-bench-press
+og:0314 f3d incline-dumbbell-press
+og:0308 f3d dumbbell-fly
+og:0576 f3d lever-chest-press
+og:0748 f3d smith-machine-bench-press
+og:0757 f3d smith-machine-incline-bench-press
+og:0662 f3d push-up
+og:0493 f3d incline-push-up
+og:0283 f3d close-grip-push-up ~
+og:0251 f3d chest-dip
+og:1755 f3d bench-dip ~
+og:0375 f3d dumbbell-pullover
+og:0032 f3d barbell-deadlift
+og:0117 f3d sumo-deadlift
+og:0085 f3d barbell-romanian-deadlift
+og:0811 f3d trap-bar-deadlift
+og:0027 f3d bent-over-barbell-row
+og:3017 f3d bent-over-barbell-row ~
+og:0293 f3d bent-over-dumbbell-row
+og:0292 f3d one-arm-dumbbell-row
+og:0861 f3d seated-cable-row
+og:0150 f3d wide-grip-lat-pulldown
+og:0198 f3d wide-grip-lat-pulldown
+og:1047 f3d close-grip-lat-pulldown
+og:0238 f3d straight-arm-pulldown
+og:1351 f3d t-bar-row ~
+og:1350 f3d lever-seated-row
+og:0581 f3d lever-high-row
+og:0652 f3d pull-up
+og:1326 f3d chin-up
+og:0841 f3d pull-up ~
+og:4102 f3d chin-up ~
+og:0017 f3d band-assisted-pull-up ~
+og:0499 f3d inverted-row
+og:0489 f3d back-extension
+og:5035 f3d back-extension ~
+og:0044 f3d good-morning
+og:0095 f3d barbell-shrug
+og:0406 f3d dumbbell-shrug
+og:5609 f3d face-pull
+og:5607 zf wger_1732
+og:10329 f3d one-arm-dumbbell-row
+og:9698 f3d incline-dumbbell-row
+og:1162 f3d standing-military-press
+og:0091 f3d seated-barbell-shoulder-press
+og:0405 f3d seated-dumbbell-shoulder-press
+og:0426 f3d standing-dumbbell-shoulder-press
+og:2137 f3d arnold-dumbbell-press
+og:0603 f3d lever-shoulder-press
+og:0766 f3d smith-machine-shoulder-press
+og:0334 f3d dumbbell-lateral-raise
+og:0178 f3d cable-lateral-raise
+og:0310 f3d dumbbell-front-raise
+og:2487 f3d seated-rear-delt-raise ~
+og:0602 f3d reverse-machine-fly
+og:3914 f3d face-pull ~
+og:0120 f3d barbell-upright-row
+og:0437 f3d dumbbell-upright-row
+og:0031 f3d barbell-curl
+og:0447 f3d ez-bar-curl
+og:0294 f3d dumbbell-biceps-curl
+og:0313 f3d hammer-curl
+og:0318 f3d incline-dumbbell-curl
+og:0297 f3d concentration-curl
+og:0070 f3d preacher-curl
+og:6406 f3d preacher-curl ~
+og:0868 f3d cable-curl
+og:0166 f3d cable-rope-hammer-curl
+og:0592 f3d machine-preacher-curl
+og:0080 f3d reverse-barbell-curl
+og:0201 f3d triceps-pushdown
+og:0200 f3d rope-triceps-pushdown
+og:0194 f3d cable-rope-overhead-triceps-extension
+og:0061 f3d skull-crusher
+og:5873 f3d ez-bar-skull-crusher
+og:2188 f3d standing-dumbbell-triceps-extension ~
+og:0333 f3d dumbbell-triceps-kickback
+og:1399 f3d bench-dip
+og:0814 f3d triceps-dip
+og:0607 f3d machine-triceps-extension
+og:2133 zf farmers_carry
+og:0043 f3d barbell-back-squat
+og:0042 f3d barbell-front-squat
+og:1436 f3d barbell-back-squat
+og:1435 f3d barbell-back-squat
+og:4962 f3d barbell-box-squat
+og:5701 f3d barbell-back-squat ~
+og:1760 f3d goblet-squat
+og:0534 f3d goblet-squat ~
+og:0770 f3d smith-machine-squat
+og:5516 f3d hack-squat
+og:2224 f3d leg-press
+og:0585 f3d leg-extension
+og:0586 f3d lying-leg-curl
+og:0599 f3d seated-leg-curl
+og:0054 f3d barbell-walking-lunge ~
+og:0336 f3d dumbbell-forward-lunge
+og:4295 zf wger_206
+og:7326 f3d dumbbell-reverse-lunge ~
+og:2290 f3d dumbbell-bulgarian-split-squat
+og:0431 f3d dumbbell-step-up
+og:1459 f3d dumbbell-stiff-leg-deadlift ~
+og:0432 f3d dumbbell-stiff-leg-deadlift
+og:1757 f3d single-leg-dumbbell-deadlift
+og:1060 f3d barbell-hip-thrust
+og:1409 f3d barbell-glute-bridge
+og:4291 f3d single-leg-glute-bridge ~
+og:0597 f3d hip-abduction-machine
+og:0598 f3d hip-adduction-machine
+og:0605 f3d standing-calf-raise-machine
+og:0594 f3d seated-calf-raise
+og:0417 f3d standing-dumbbell-calf-raise
+og:1373 zf calf_raise
+og:1391 f3d leg-press-calf-raise
+og:2984 zf wger_456 ~
+og:0274 f3d crunch
+og:0175 f3d kneeling-cable-crunch
+og:0472 f3d hanging-leg-raise
+og:0620 f3d lying-leg-raise
+og:0857 f3d ab-wheel-rollout
+og:0463 f3d plank
+og:0715 f3d side-plank
+og:0276 f3d dead-bug
+og:1241 zf bird_dog
+og:0687 f3d russian-twist
+og:1202 f3d pallof-press
+og:11251 f3d standing-cable-wood-chop ~
+og:0630 f3d mountain-climber
+og:1246 zf hollow_hold
+og:6211 f3d bicycle-crunch
+og:0872 f3d reverse-crunch
+og:0549 zf wger_960
+og:5148 f3d split-squat-jump
+og:3361 zf wger_1325
+og:3095 zf wger_1325 ~
+og:4428 zf sled_push
+og:9939 zf sled_pull
+lvl:running zf run_km
+lvl:rowing-machine zf rowing
+lvl:ski-erg zf ski_erg
+og:1943 zf wger_1872
+og:1053 zf wger_1867
+og:1059 zf wger_2687
+og:4633 zf wger_1868
+og:1947 zf wger_1875 ~
