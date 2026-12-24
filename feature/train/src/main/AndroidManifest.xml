@@ -1,1 +1,4 @@
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Asked for on the Describe a workout screen. Lint only reads a module's own manifest, so it is repeated from core:speech. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+</manifest>
