@@ -224,7 +224,7 @@ private fun CardFront(card: CardFace, color: Color, onEdit: () -> Unit, modifier
     val name = card.exercise?.name ?: "No match yet"
     Surface(modifier, shape = CardShape, color = LvlColors.Panel, border = BorderStroke(1.dp, color)) {
         Column {
-            Box(Modifier.fillMaxWidth().weight(1f)) {
+            Box(Modifier.fillMaxWidth().weight(1.6f)) {
                 CardArt(card.exercise, color, Modifier.fillMaxSize())
                 Text(
                     (card.exercise?.primary?.firstOrNull()?.group?.label ?: "Unknown").uppercase(),
