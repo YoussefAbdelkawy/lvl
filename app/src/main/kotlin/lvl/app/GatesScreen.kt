@@ -35,6 +35,9 @@ import lvl.core.stats.EquipSlot
 import lvl.core.stats.Forge
 import lvl.core.stats.GearItem
 import lvl.core.stats.Rarity
+import lvl.core.stats.Skill
+import lvl.core.stats.SkillSlot
+import lvl.core.stats.Stat
 import lvl.game.RunContract
 
 @Composable
@@ -57,6 +60,7 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
                 SectionLabel("E-rank Gate · test build")
                 val s = state.stats
                 Text("STR ${s[0]} · VIT ${s[1]} · AGI ${s[2]} · STA ${s[3]} · SENSE ${s[4]}", color = LvlColors.Muted)
+                Text("Skills: ${state.skills.first.label} · ${state.skills.second.label}")
                 Text("Essence ${state.essence} · Shards ${armory.shards}", color = LvlColors.Gold)
                 Button({ game.launch(vm.config(System.currentTimeMillis())) }, Modifier.fillMaxWidth()) { Text("Enter the Gate") }
             }
@@ -85,6 +89,7 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
                 OutlinedButton({ vm.salvage(item.id) }) { Text("Salvage +${item.rarity.shards}") }
             }
         }
+        item { SkillsPanel(state) }
         item {
             Panel(Modifier.fillMaxWidth()) {
                 SectionLabel("Tech checks (debug builds only)")
@@ -100,9 +105,38 @@ private fun LastRun(run: RunRecord) {
         SectionLabel("Last run")
         if (run.cleared) {
             Text("Cleared in ${formatClock(run.durationMillis / 1000)} · +${run.shards} Shards")
-            run.drops.forEach { ItemText(it, hunterLevel = null) }
+            run.drops.forEach { ItemText(it, hunterLevel = null, levels = null) }
         } else {
             Text("You fell. Only that run's loot is lost; your training and gear are safe.", color = LvlColors.Muted)
+        }
+    }
+}
+
+/** Every skill, what unlocks it, and whether you have gear that carries it. */
+@Composable
+private fun SkillsPanel(state: GatesState) {
+    val owned = state.gear.armory.owned.mapNotNull { it.skill }.toSet()
+    Panel(Modifier.fillMaxWidth()) {
+        SectionLabel("Skills")
+        Text(
+            "Your Weapon sets skill 1 and your Relic sets skill 2. Skills come on gear and work once your training meets their need.",
+            color = LvlColors.Muted,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        SkillSlot.entries.forEach { slot ->
+            Text(slot.label.uppercase() + " SKILLS", color = LvlColors.Muted, style = MaterialTheme.typography.labelMedium)
+            Skill.entries.filter { it.slot == slot }.forEach { skill ->
+                val unlocked = skill.unlocked(state.levels)
+                val status = when {
+                    skill.default -> "Always yours"
+                    !unlocked -> skill.requirement
+                    skill in owned -> "Unlocked · you have gear with it"
+                    else -> "Unlocked · find a ${slot.label} with it"
+                }
+                Text(skill.label, color = if (unlocked) LvlColors.Text else LvlColors.Muted)
+                Text("${skill.description} $status. ${skill.cost.toInt()} energy, ${"%.1f".format(java.util.Locale.US, skill.cooldown)} s.",
+                    color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
@@ -114,7 +148,7 @@ private fun ItemCard(item: GearItem, state: GatesState, vm: GatesViewModel, worn
     val essence = state.essence
     Panel(Modifier.fillMaxWidth()) {
         if (worn != null) Text("Worn · $worn", color = LvlColors.Accent, style = MaterialTheme.typography.bodySmall)
-        ItemText(item, state.hunterLevel)
+        ItemText(item, state.hunterLevel, state.levels)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             actions()
             TextButton({ forge = !forge }) { Text(if (forge) "Close Forge" else "Forge") }
@@ -141,7 +175,7 @@ private fun ItemCard(item: GearItem, state: GatesState, vm: GatesViewModel, worn
 
 /** Name, rarity and affixes. With a [hunterLevel], affixes show what they give right now (refine and level applied). */
 @Composable
-private fun ItemText(item: GearItem, hunterLevel: Int?) {
+private fun ItemText(item: GearItem, hunterLevel: Int?, levels: Map<Stat, Int>?) {
     val refine = if (item.refine > 0) " +${item.refine}" else ""
     Text("${item.name}$refine · ${item.rarity.label} ${item.slot.label}", color = item.rarity.color)
     val faded = hunterLevel != null && item.scale(hunterLevel) < 1.0
@@ -153,6 +187,14 @@ private fun ItemText(item: GearItem, hunterLevel: Int?) {
         color = LvlColors.Muted,
         style = MaterialTheme.typography.bodySmall,
     )
+    item.skill?.let { skill ->
+        val locked = levels != null && !skill.unlocked(levels)
+        Text(
+            "${item.slot.label} skill: ${skill.label}" + if (locked) " (needs ${skill.need?.name} ${skill.needLevel}; until then you get ${Skill.defaultFor(skill.slot).label})" else "",
+            color = if (locked) LvlColors.Muted else LvlColors.Accent,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
 }
 
 private val Rarity.color: Color

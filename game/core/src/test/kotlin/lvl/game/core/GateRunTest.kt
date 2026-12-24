@@ -193,7 +193,7 @@ class GateRunTest {
      * A plain bot: walk to the next room (gdx-ai path), and in a fight close in, use skills on cooldown, and dodge
      * away from any telegraph that's about to land.
      */
-    private fun autopilot(run: GateRun): GateRun {
+    internal fun autopilot(run: GateRun): GateRun {
         val pathing = Pathing(run.gate.map)
         val dt = 1 / 30f
         var t = 0f
@@ -221,8 +221,8 @@ class GateRunTest {
                     run.dodge((h.x - danger.x) / d, (h.y - danger.y) / d)
                 } else if (target != null) {
                     val d = hypot(target.x - h.x, target.y - h.y)
-                    if (d < Moves.SLAM_RADIUS) run.slam()
-                    if (d < Moves.BASH_RANGE) run.bash()
+                    if (d < Moves.SLAM_RADIUS) run.useSkill(1)
+                    if (d < Moves.BASH_RANGE) run.useSkill(0)
                     if (d > 1.4f + target.radius) {
                         pathing.nextWaypoint(h.x, h.y, target.x, target.y, Moves.HUNTER_RADIUS)?.let { (wx, wy) ->
                             val w = hypot(wx - h.x, wy - h.y)

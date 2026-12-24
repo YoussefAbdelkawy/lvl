@@ -18,6 +18,7 @@ import lvl.core.stats.GearItem
 import lvl.core.stats.GearSlot
 import lvl.core.stats.LootEngine
 import lvl.core.stats.Rarity
+import lvl.core.stats.Skill
 import lvl.core.stats.Stat
 
 /** A finished gate run as the Gates screen shows it. */
@@ -148,12 +149,12 @@ class GearRepository @Inject constructor(
 
 private inline fun <reified T : Enum<T>> enumOrNull(name: String): T? = enumValues<T>().firstOrNull { it.name == name }
 
-internal fun GearItem.toDrop() = GearDrop(id, name, slot.name, rarity.name, level, affixes.map { AffixDrop(it.stat.name, it.percent) })
+internal fun GearItem.toDrop() = GearDrop(id, name, slot.name, rarity.name, level, affixes.map { AffixDrop(it.stat.name, it.percent) }, skill?.name)
 
 internal fun AffixDrop.toAffix(): Affix? = enumOrNull<Stat>(stat)?.let { Affix(it, percent) }
 
 internal fun GearDrop.toItem(): GearItem? {
     val slot = enumOrNull<GearSlot>(slot) ?: return null
     val rarity = enumOrNull<Rarity>(rarity) ?: return null
-    return GearItem(id, name, slot, rarity, level, affixes.mapNotNull { it.toAffix() })
+    return GearItem(id, name, slot, rarity, level, affixes.mapNotNull { it.toAffix() }, skill = skill?.let { enumOrNull<Skill>(it) })
 }

@@ -85,17 +85,36 @@ object Moves {
     const val MAX_ENERGY = 100f
     const val START_ENERGY = 60f
 
-    const val BASH_COST = 25f
-    const val BASH_COOLDOWN = 3f
     const val BASH_RANGE = 3.2f
     const val BASH_HALF_ANGLE = (Math.PI / 3.2).toFloat()
     const val BASH_MULTIPLIER = 2.2f
     const val BASH_STAGGER = 0.7f
 
-    const val SLAM_COST = 40f
-    const val SLAM_COOLDOWN = 7f
     const val SLAM_RADIUS = 4.2f
     const val SLAM_MULTIPLIER = 3f
+
+    const val CLEAVE_RADIUS = 2.8f
+    const val CLEAVE_MULTIPLIER = 2.0f
+    const val CLEAVE_KNOCKBACK = 1.0f
+
+    const val LUNGE_LENGTH = 5f
+    const val LUNGE_WIDTH = 0.6f
+    const val LUNGE_MULTIPLIER = 1.8f
+    /** Long enough to cover [LUNGE_LENGTH] at a normal hunter's dash speed. */
+    const val LUNGE_TIME = 0.3f
+
+    const val FANGS_RANGE = 2.8f
+    const val FANGS_MULTIPLIER = 1.6f
+    const val FANGS_EXTRA_CRIT = 0.25f
+
+    const val SECOND_WIND_HEAL = 0.15f
+    const val IRON_SKIN_TIME = 4f
+    const val IRON_SKIN_SHARE = 0.5f
+    const val STILLNESS_RADIUS = 5f
+    const val STILLNESS_TIME = 3f
+    const val STILLNESS_SCALE = 0.5f
+    const val MARK_TIME = 6f
+    const val MARK_MULTIPLIER = 1.5f
 
     /** The choice room's shrine heals this share of max HP, once. */
     const val SHRINE_HEAL = 0.35f

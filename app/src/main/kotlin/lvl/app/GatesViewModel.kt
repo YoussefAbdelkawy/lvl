@@ -26,7 +26,12 @@ data class GatesState(
     val essence: Int = 0,
     val gear: GearState = GearState(),
     val hunterLevel: Int = 0,
-)
+    /** Training level per stat (no buffs or gear), for skill unlocks. */
+    val levels: Map<Stat, Int> = emptyMap(),
+) {
+    /** The two skills a run gets from the worn Weapon and Relic. */
+    val skills get() = gear.armory.skills(levels)
+}
 
 @HiltViewModel
 class GatesViewModel @Inject constructor(
@@ -35,12 +40,13 @@ class GatesViewModel @Inject constructor(
     private val gearRepo: GearRepository,
 ) : ViewModel() {
     val state = combine(hunter.observeState(), quests.observeBoard(), gearRepo.observe()) { h, board, gear ->
-        GatesState(gateStats(h, gear.armory), board.essence, gear, h.level)
+        GatesState(gateStats(h, gear.armory), board.essence, gear, h.level, h.stats.mapValues { it.value.level })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GatesState())
 
     fun config(seed: Long): RunConfig {
         val s = state.value.stats
-        return RunConfig(seed, s[0], s[1], s[2], s[3], s[4])
+        val (skill1, skill2) = state.value.skills
+        return RunConfig(seed, s[0], s[1], s[2], s[3], s[4], skill1, skill2)
     }
 
     fun finish(result: RunResult) {
