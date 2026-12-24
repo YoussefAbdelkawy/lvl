@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -72,7 +73,8 @@ class HunterFlowTest {
         compose.awaitApp()
         compose.onNodeWithText("Hunter").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Heavy sets of 1–6 reps. Only logged lifts raise it").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Heavy sets of 1–6 reps. Only logged lifts raise it").performTouchInput { longClick() }
+        // Today's condition panel (the workouts just logged give a Post-Workout Surge) can push the stats below the fold.
+        compose.onNodeWithText("Heavy sets of 1–6 reps. Only logged lifts raise it").performScrollTo().performTouchInput { longClick() }
         compose.waitUntil(5_000) { compose.onAllNodesWithText("No health reading measures strength", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("TRAINING").assertExists()
         compose.onNodeWithText("Close").performClick()
