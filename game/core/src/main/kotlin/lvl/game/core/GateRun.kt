@@ -421,6 +421,7 @@ class GateRun(
     }
 
     private fun updateFoe(f: Foe, realDt: Float) {
+        f.flash -= realDt
         f.slowed -= realDt
         f.marked -= realDt
         // Stillness: half speed for movement and wind-ups alike.
@@ -666,6 +667,7 @@ class GateRun(
         val mark = if (f.marked > 0f) Moves.MARK_MULTIPLIER else 1f
         val dmg = (amount * mark * (if (crit) 2f else 1f) * (if (f.kind.armored) derived.armorBreak else 1f)).roundToInt()
         f.hp -= dmg
+        f.flash = FLASH_TIME
         damageDealt += dmg
         events += CombatEvent.Damage(f.x, f.y + f.radius + 0.3f, dmg, crit)
     }
@@ -696,6 +698,9 @@ class GateRun(
     fun roomOfHunter(): Room? = gate.roomAt(Point(floor(hunter.x).toInt(), floor(hunter.y).toInt()))
 
     companion object {
+        /** How long an enemy flashes white when hit. */
+        const val FLASH_TIME = 0.08f
+
         /** The Awakening's enemies have half health and hit half as hard: it's a tutorial. */
         const val AWAKENING_HEALTH = 0.5f
 
