@@ -44,6 +44,12 @@ data class ActivityDay(
     val hrvMs: Double? = null,
     /** Resting heart rate on this day, bpm. */
     val restingHr: Int? = null,
+    /** When last night's sleep started, in minutes after noon the day before (23:00 = 660, 01:00 = 780). */
+    val bedtimeMinute: Int? = null,
+    /** Minutes marked awake during last night's sleep. */
+    val awakeMinutes: Int? = null,
+    /** Minutes of deep plus REM sleep last night, when the watch records stages. */
+    val deepRemMinutes: Int? = null,
 )
 
 data class StatValue(val xp: Double, val level: Int, val progress: Double)
@@ -118,13 +124,29 @@ object StatEngine {
         else -> mapOf(Stat.VIT to 1.0)
     }
 
+    /** The stats a group of sets trained, for Post-Workout Surge. */
+    fun statsTrained(sets: List<SetRecord>): Set<Stat> = sets.filter { it.type != SetType.WARMUP }.flatMap { s ->
+        when (s.feeds) {
+            StatFeed.STRENGTH -> routeStrength(s.reps ?: 10).keys
+            StatFeed.AGILITY -> setOf(Stat.AGI)
+            StatFeed.SENSE -> setOf(Stat.SENSE)
+            StatFeed.STAMINA -> setOf(Stat.STA)
+        }
+    }.toSet()
+
     /** STA for a day: cardio minutes weighted by heart rate, plus steps, capped. */
     fun stamina(cardioMinutes: Int, steps: Long, avgHeartRate: Int?): Double {
         val hr = avgHeartRate?.let { (it / 130.0).coerceIn(0.7, 1.3) } ?: 1.0
         return min(STA_DAILY_CAP, cardioMinutes * 2.0 * hr + steps / 1000.0)
     }
 
-    fun compute(sets: List<SetRecord>, activity: List<ActivityDay>, today: LocalDate, profile: Profile = Profile()): HunterState {
+    fun compute(
+        sets: List<SetRecord>,
+        activity: List<ActivityDay>,
+        today: LocalDate,
+        profile: Profile = Profile(),
+        context: DayContext = DayContext(),
+    ): HunterState {
         val statXp = Stat.entries.associateWith { 0.0 }.toMutableMap()
         val groupXp = BodyGroup.entries.associateWith { 0.0 }.toMutableMap()
         val daily = mutableMapOf<LocalDate, MutableMap<Stat, Double>>() // for Current Form
@@ -139,6 +161,7 @@ object StatEngine {
         val muscleSetsToday = mutableMapOf<Pair<LocalDate, Muscle>, Int>()
         val loggedCardio = mutableMapOf<LocalDate, Int>()
         val comeback = comebackDays(sets)
+        val prDays = mutableSetOf<LocalDate>()
 
         for (s in sets.sortedBy { it.day }) {
             if (s.type == SetType.WARMUP) continue
@@ -185,7 +208,10 @@ object StatEngine {
             val prev = allTimeBest[s.exerciseId]
             if (prev != null && s.source != WorkoutSource.PLANNED && load != null) {
                 val bonus = prBonus(size, prev)
-                if (bonus > 0) routes.forEach { (stat, share) -> add(stat, bonus * share, s.day) }
+                if (bonus > 0) {
+                    routes.forEach { (stat, share) -> add(stat, bonus * share, s.day) }
+                    prDays += s.day
+                }
             }
             if (s.source != WorkoutSource.PLANNED) allTimeBest[s.exerciseId] = max(prev ?: 0.0, size)
             past += s.day to size
@@ -225,7 +251,10 @@ object StatEngine {
             build = buildName(training.mapValues { it.value.level }),
             form = form(daily, today),
             activeWeeks = active.size,
-            recovery = Recovery.status(activity, today),
+            recovery = Recovery.status(
+                activity, today, sets,
+                context.copy(prDays = context.prDays + prDays, staLevel = stats[Stat.STA]?.level ?: 0),
+            ),
             base = base,
             training = training,
             health = HealthBase.current(activity, today, profile),
@@ -236,6 +265,31 @@ object StatEngine {
      * Training days that earn the comeback bonus: the first [COMEBACK_DAYS] training days after a gap of
      * [COMEBACK_GAP_DAYS] or more. Coming back is rewarded, never the time away punished.
      */
+    /**
+     * Personal records per day, counted the same way as the PR bonus: a weighted set that beats the exercise's best
+     * earlier set (logged set by set, never "did it as planned").
+     */
+    fun prsByDay(sets: List<SetRecord>): Map<LocalDate, Int> {
+        val best = mutableMapOf<String, Double>()
+        val out = mutableMapOf<LocalDate, Int>()
+        for (s in sets.sortedBy { it.day }) {
+            if (s.type == SetType.WARMUP || s.feeds == StatFeed.STAMINA || s.source == WorkoutSource.PLANNED) continue
+            val reps = s.reps
+            val load = s.weightKg?.takeIf { it > 0 }
+            val size = when {
+                load != null && reps != null && reps > 0 -> e1rm(load, reps)
+                reps != null && reps > 0 -> reps.toDouble()
+                s.seconds != null && s.seconds > 0 -> s.seconds.toDouble()
+                s.meters != null && s.meters > 0 -> s.meters.toDouble()
+                else -> continue
+            }
+            val prev = best[s.exerciseId]
+            if (prev != null && load != null && prBonus(size, prev) > 0) out.merge(s.day, 1, Int::plus)
+            best[s.exerciseId] = max(prev ?: 0.0, size)
+        }
+        return out
+    }
+
     fun comebackDays(sets: List<SetRecord>): Set<LocalDate> {
         val days = sets.filter { it.type != SetType.WARMUP }.map { it.day }.distinct().sorted()
         val out = mutableSetOf<LocalDate>()

@@ -18,7 +18,9 @@ import lvl.core.stats.DayPlan
 import lvl.core.stats.Quest
 import lvl.core.stats.QuestEngine
 import lvl.core.stats.QuestProgress
+import lvl.core.stats.Recovery
 import lvl.core.stats.SetRecord
+import lvl.core.stats.StatEngine
 import lvl.core.stats.Streak
 import lvl.core.stats.StreakEngine
 
@@ -117,6 +119,8 @@ class QuestRepository @Inject constructor(
     companion object {
         /** Essence per finished workout (spec section 9: about 3 per session). Imports from other apps earn none. */
         const val WORKOUT_ESSENCE = 3
+        /** A personal record gives 1 Essence, at most 2 a day. */
+        const val PR_ESSENCE_DAILY_CAP = 2
 
         internal fun board(
             today: LocalDate,
@@ -149,9 +153,12 @@ class QuestRepository @Inject constructor(
                 claimed = choices.claimed.keys,
                 skipped = skipped,
                 canReroll = rerolls < 1 && picked.size < QuestEngine.WEEKLY_PICKS && !skipped,
-                essence = (workoutsForEssence * WORKOUT_ESSENCE + choices.claimed.values.sum() - choices.spent).coerceAtLeast(0),
+                essence = (
+                    workoutsForEssence * WORKOUT_ESSENCE + choices.claimed.values.sum() +
+                        StatEngine.prsByDay(sets).values.sumOf { minOf(it, PR_ESSENCE_DAILY_CAP) } - choices.spent
+                    ).coerceAtLeast(0),
                 daysAway = if (trainedToday) null else QuestEngine.daysAway(today, sets),
-                streak = StreakEngine.compute(sets, trainingDaysPerWeek, today),
+                streak = StreakEngine.compute(sets, trainingDaysPerWeek, today, Recovery.weatherDays(activity)),
             )
         }
     }

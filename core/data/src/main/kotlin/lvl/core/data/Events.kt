@@ -65,6 +65,9 @@ sealed interface Event {
         val sleepMinutes: Int? = null,
         val hrvMs: Double? = null,
         val restingHr: Int? = null,
+        val bedtimeMinute: Int? = null,
+        val awakeMinutes: Int? = null,
+        val deepRemMinutes: Int? = null,
     ) : Event
 
     /** A weekly quest the user chose for the week starting [week] (a Monday, ISO date). */
