@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
-import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -59,7 +58,7 @@ class GatesViewModel @Inject constructor(
     val state = combine(hunter.observeState(), quests.observeBoard(), gearRepo.observe()) { h, board, gear ->
         val stats = gateStats(h, gear.armory)
         // The board re-rolls at local midnight.
-        val day = LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault()).toEpochDay()
+        val day = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
         GatesState(stats, board.essence, gear, h.level, h.stats.mapValues { it.value.level }, GateBoard.today(day, GateBoard.power(stats)))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GatesState())
 

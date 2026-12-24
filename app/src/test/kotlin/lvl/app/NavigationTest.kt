@@ -40,7 +40,7 @@ class NavigationTest {
     fun gatesTabShowsTheGateBoard() {
         compose.awaitApp()
         compose.onNodeWithText("Gates").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Gate Board · test build").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Power Rating", substring = true).fetchSemanticsNodes().isNotEmpty() }
         // A brand-new hunter's board is all E-rank gates. The list is lazy, so scroll the first one into view.
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Enter E-rank Gate"))
         compose.onAllNodesWithText("Enter E-rank Gate").onFirst().assertIsDisplayed()
