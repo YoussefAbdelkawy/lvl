@@ -19,6 +19,9 @@ enum class FoeKind(
     SWARM(radius = 0.26f, health = 48, speed = 3.6f, armored = false),
     CASTER(radius = 0.42f, health = 170, speed = 2.4f, armored = false),
     WARDEN(radius = 1.27f, health = 2600, speed = 2.1f, armored = true, boss = true),
+
+    /** The Hunt's one big monster: a bigger, slower Warden that calls its pack twice. */
+    BEHEMOTH(radius = 1.6f, health = 7000, speed = 1.9f, armored = false, boss = true),
 }
 
 enum class FoeState {
@@ -59,6 +62,14 @@ class Foe(val id: Int, val kind: FoeKind, var x: Float, var y: Float, val maxHp:
 
     val alive get() = hp > 0
     val radius get() = kind.radius
+
+    /** How far this enemy's slam reaches (Brute, Warden or Behemoth). */
+    val slamRadius
+        get() = when (kind) {
+            FoeKind.WARDEN -> WARDEN_SLAM_RADIUS
+            FoeKind.BEHEMOTH -> BEHEMOTH_SLAM_RADIUS
+            else -> BRUTE_SLAM_RADIUS
+        }
 
     /** 0 when the telegraph starts, 1 when it lands. */
     val windProgress: Float
@@ -119,5 +130,9 @@ class Foe(val id: Int, val kind: FoeKind, var x: Float, var y: Float, val maxHp:
         const val WARDEN_CHARGE_LENGTH = 8.7f
         const val WARDEN_RECOVER_SLAM = 1.1f
         const val WARDEN_RECOVER_CHARGE = 0.9f
+
+        // Behemoth: the Warden's moves, bigger, and a pack at 2/3 and 1/3 health
+        const val BEHEMOTH_SLAM_RADIUS = 5f
+        const val BEHEMOTH_SLAM_DAMAGE = 170
     }
 }

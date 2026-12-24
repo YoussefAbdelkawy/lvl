@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.TimeUtils
@@ -21,6 +22,7 @@ import lvl.game.core.Foe
 import lvl.game.core.FoeAttack
 import lvl.game.core.FoeKind
 import lvl.game.core.FoeState
+import lvl.core.stats.GateFormat
 import lvl.game.core.GateGenerator
 import lvl.game.core.GateRank
 import lvl.game.core.GateRun
@@ -64,7 +66,7 @@ class GateGame(
 
     override fun create() {
         run = GateRun(
-            GateGenerator.generate(config.seed, GateRank.entries.firstOrNull { it.name[0] == config.rank } ?: GateRank.E),
+            GateGenerator.generate(config.seed, GateRank.entries.firstOrNull { it.name[0] == config.rank } ?: GateRank.E, config.format),
             HunterStats(config.str, config.vit, config.agi, config.sta, config.sense),
             listOf(config.skill1, config.skill2),
             threats = config.threats.map { FoeKind.valueOf(it.name) },
@@ -167,6 +169,8 @@ class GateGame(
             is CombatEvent.RoomCleared ->
                 if (run.gate.rooms[e.room].role != RoomRole.BOSS) effects += Effect.Banner("[ SYSTEM ] ROOM CLEARED")
             CombatEvent.PortalOpened -> effects += Effect.Banner("[ SYSTEM ] THE PORTAL IS OPEN")
+            // The buff cards are drawn from run.offer.
+            CombatEvent.BoonOffered -> Unit
             CombatEvent.Healed -> effects += Effect.Banner("[ SYSTEM ] THE SHRINE RESTORES YOU")
             CombatEvent.PerfectDodge -> Unit
         }
@@ -240,7 +244,7 @@ class GateGame(
             val k = f.windProgress
             when (f.attack) {
                 FoeAttack.SLAM -> {
-                    val r = if (f.kind == FoeKind.WARDEN) Foe.WARDEN_SLAM_RADIUS else Foe.BRUTE_SLAM_RADIUS
+                    val r = f.slamRadius
                     shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.10f)
                     shapes.circle(f.x, f.y, r, 40)
                     shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.22f)
@@ -258,7 +262,7 @@ class GateGame(
                     shapes.circle(f.x, f.y, f.radius + Foe.SWARM_REACH * k, 16)
                 }
                 FoeAttack.LUNGE, FoeAttack.CHARGE -> {
-                    val boss = f.kind == FoeKind.WARDEN
+                    val boss = f.kind.boss
                     val len = if (boss) Foe.WARDEN_CHARGE_LENGTH else Foe.SK_LUNGE_RANGE
                     val w = if (boss) f.radius * 1.6f else 0.27f
                     shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.25f + 0.35f * k)
@@ -309,6 +313,8 @@ class GateGame(
         when (f.kind) {
             FoeKind.SKIRMISHER -> shapes.triangle(f.x, f.y + r * 1.25f, f.x + r * 1.1f, f.y - r * 0.9f, f.x - r * 1.1f, f.y - r * 0.9f)
             FoeKind.BRUTE, FoeKind.WARDEN -> shapes.rect(f.x - r, f.y - r, r * 2, r * 2)
+            // A hexagon.
+            FoeKind.BEHEMOTH -> shapes.circle(f.x, f.y, r * 1.1f, 6)
             FoeKind.SWARM -> shapes.circle(f.x, f.y, r, 10)
             // A diamond.
             FoeKind.CASTER -> {
@@ -369,6 +375,8 @@ class GateGame(
         val h = run.hunter
 
         shapes.projectionMatrix = hud.combined
+        // A SpriteBatch turns blending off when it ends; the HUD's see-through layers need it back on.
+        Gdx.gl.glEnable(GL20.GL_BLEND)
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         if (run.slowMotion > 0f) {
             shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.06f)
@@ -403,6 +411,17 @@ class GateGame(
             shapes.setColor(0f, 0f, 0f, 0.55f)
             shapes.rect(0f, 0f, w, hgt)
         }
+        run.offer?.let { offer ->
+            // Tower: dim the floor and show the three buffs as cards.
+            shapes.setColor(BG.r, BG.g, BG.b, 0.85f)
+            shapes.rect(0f, 0f, w, hgt)
+            boonCards(w, hgt).forEach { r ->
+                shapes.color = PANEL
+                shapes.rect(r.x, r.y, r.width, r.height)
+                shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.9f)
+                shapes.rect(r.x, r.y, r.width, 3f * d)
+            }
+        }
         shapes.end()
 
         batch.projectionMatrix = hud.combined
@@ -410,14 +429,15 @@ class GateGame(
         val room = run.roomOfHunter()
         val where = room?.let { "ROOM ${it.index + 1}/${run.gate.rooms.size} ${it.role.name}" } ?: ""
         font.color = MUTED
-        font.draw(batch, "[ SYSTEM ]  ${run.gate.rank}-RANK GATE   $where", pad, hgt - pad)
+        val title = if (run.gate.format == GateFormat.GATE) "GATE" else run.gate.format.name
+        font.draw(batch, "[ SYSTEM ]  ${run.gate.rank}-RANK $title   $where", pad, hgt - pad)
         font.color = TEXT
         font.draw(batch, "HP ${h.hp.toInt()} / ${run.derived.maxHp}", pad + barW + 10f * d, top + barH)
         val secs = run.time.toInt()
         font.draw(batch, "%d:%02d".format(secs / 60, secs % 60), w - pad - 60f * d, hgt - pad)
         if (boss != null) {
             font.color = BRUTE
-            centered(font, "THE WARDEN", w / 2, bossY + barH + font.lineHeight)
+            centered(font, "THE ${boss.kind.name}", w / 2, bossY + barH + font.lineHeight)
         }
         input.drawLabels(font)
 
@@ -432,7 +452,8 @@ class GateGame(
                     font.setColor(e.color.r, e.color.g, e.color.b, 1f - k)
                     centered(font, e.text, tmp.x, tmp.y)
                 }
-                is Effect.Banner -> {
+                // Banners would sit on top of the Tower buff cards.
+                is Effect.Banner -> if (run.offer == null) {
                     font.setColor(CYAN.r, CYAN.g, CYAN.b, 1f - k * k)
                     centered(font, e.text, w / 2, bannerY)
                     bannerY -= font.lineHeight * 1.4f
@@ -453,7 +474,28 @@ class GateGame(
             }
             RunState.RUNNING -> Unit
         }
+        run.offer?.let { offer ->
+            font.color = CYAN
+            centered(font, "[ SYSTEM ]  FLOOR CLEARED", w / 2, hgt * 0.7f)
+            font.color = MUTED
+            centered(font, "Choose a buff for the rest of this climb", w / 2, hgt * 0.7f - font.lineHeight * 1.3f)
+            boonCards(w, hgt).zip(offer).forEach { (r, boon) ->
+                font.color = GOLD
+                centered(font, boon.title.uppercase(), r.x + r.width / 2, r.y + r.height * 0.68f)
+                font.color = MUTED
+                centered(font, boon.text, r.x + r.width / 2, r.y + r.height * 0.36f)
+            }
+        }
         batch.end()
+    }
+
+    /** Where the three Tower buff cards sit, stacked in the middle of the screen. */
+    private fun boonCards(w: Float, h: Float): List<Rectangle> {
+        val cw = w * 0.84f
+        val ch = h * 0.13f
+        val gap = h * 0.025f
+        val top = h * 0.62f
+        return (0..2).map { i -> Rectangle((w - cw) / 2, top - (i + 1) * ch - i * gap, cw, ch) }
     }
 
     private fun centered(f: BitmapFont, text: String, x: Float, y: Float) {
@@ -501,6 +543,14 @@ class GateGame(
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
             val x = screenX.toFloat()
             val y = Gdx.graphics.height - screenY.toFloat()
+            if (run.offer != null) {
+                tmp.set(screenX.toFloat(), screenY.toFloat(), 0f)
+                hud.unproject(tmp)
+                boonCards(hud.viewportWidth, hud.viewportHeight).indexOfFirst { it.contains(tmp.x, tmp.y) }
+                    .takeIf { it >= 0 }?.let(run::choose)
+                stickPointer = -1
+                return true
+            }
             buttons.forEachIndexed { i, b ->
                 if (b.contains(x, y)) {
                     when (i) {
@@ -535,6 +585,15 @@ class GateGame(
             touchUp(screenX, screenY, pointer, button)
 
         override fun keyDown(keycode: Int): Boolean {
+            if (run.offer != null) {
+                when (keycode) {
+                    Input.Keys.NUM_1 -> run.choose(0)
+                    Input.Keys.NUM_2 -> run.choose(1)
+                    Input.Keys.NUM_3 -> run.choose(2)
+                    else -> return false
+                }
+                return true
+            }
             when (keycode) {
                 Input.Keys.SPACE -> dodge = true
                 Input.Keys.J -> bash = true

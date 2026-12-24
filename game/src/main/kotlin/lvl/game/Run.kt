@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
+import lvl.core.stats.GateFormat
 import lvl.core.stats.Skill
 import lvl.core.stats.Threat
 
@@ -23,6 +24,7 @@ data class RunConfig(
     val rank: Char = 'E',
     val threats: List<Threat> = DEFAULT_THREATS,
     val difficulty: Float = 1f,
+    val format: GateFormat = GateFormat.GATE,
 ) {
     fun toIntent(context: Context) = Intent(context, GameActivity::class.java)
         .putExtra(SEED, seed)
@@ -31,6 +33,7 @@ data class RunConfig(
         .putExtra(RANK, rank.toString())
         .putExtra(THREATS, threats.map { it.name }.toTypedArray())
         .putExtra(DIFFICULTY, difficulty)
+        .putExtra(FORMAT, format.name)
 
     companion object {
         private const val SEED = "lvl.game.seed"
@@ -39,6 +42,7 @@ data class RunConfig(
         private const val RANK = "lvl.game.rank"
         private const val THREATS = "lvl.game.threats"
         private const val DIFFICULTY = "lvl.game.difficulty"
+        private const val FORMAT = "lvl.game.format"
 
         /** The M2 gate: Skirmishers and Brutes. */
         val DEFAULT_THREATS = listOf(Threat.SKIRMISHER, Threat.BRUTE)
@@ -55,6 +59,7 @@ data class RunConfig(
                 intent.getLongExtra(SEED, 0L), s[0], s[1], s[2], s[3], s[4],
                 skill(0, Skill.SHIELD_BASH), skill(1, Skill.GROUND_SLAM),
                 rank, threats, intent.getFloatExtra(DIFFICULTY, 1f).coerceIn(0.85f, 1.15f),
+                GateFormat.entries.firstOrNull { it.name == intent.getStringExtra(FORMAT) } ?: GateFormat.GATE,
             )
         }
     }

@@ -199,6 +199,8 @@ class GateRunTest {
         var t = 0f
         while (run.state == RunState.RUNNING && t < 15 * 60f) {
             t += dt
+            // In a Tower, take the first buff on offer.
+            if (run.offer != null) run.choose(0)
             val h = run.hunter
             var mx = 0f
             var my = 0f

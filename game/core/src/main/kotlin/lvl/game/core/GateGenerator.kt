@@ -1,6 +1,7 @@
 package lvl.game.core
 
 import kotlin.random.Random
+import lvl.core.stats.GateFormat
 
 /**
  * Builds a gate from a seed. Same seed and rank, same gate, so friends can race the same layout later.
@@ -15,15 +16,30 @@ import kotlin.random.Random
 object GateGenerator {
     val BEATS = listOf(RoomRole.ENTRANCE, RoomRole.FIGHT, RoomRole.CHOICE, RoomRole.FIGHT, RoomRole.ELITE, RoomRole.BOSS)
 
+    /**
+     * Each format's beats. A Hunt is a warm-up room and the big monster; the Awakening is short and guided; a Tower
+     * is 5 to 7 floors (fights, then an elite floor and the Warden) with a buff to pick after each.
+     */
+    fun beats(format: GateFormat, seed: Long = 0): List<RoomRole> = when (format) {
+        GateFormat.GATE -> BEATS
+        GateFormat.TOWER -> {
+            val floors = 5 + Math.floorMod(seed, 3L).toInt()
+            listOf(RoomRole.ENTRANCE) + List(floors - 2) { RoomRole.FIGHT } + listOf(RoomRole.ELITE, RoomRole.BOSS)
+        }
+        GateFormat.HUNT -> listOf(RoomRole.ENTRANCE, RoomRole.FIGHT, RoomRole.BOSS)
+        GateFormat.AWAKENING -> listOf(RoomRole.ENTRANCE, RoomRole.FIGHT, RoomRole.FIGHT, RoomRole.BOSS)
+    }
+
     /** Space between neighbouring rooms' floors: a wall each side and a corridor of at least 4 tiles. */
     private const val GAP = 6
     private const val MARGIN = 1
     private const val CORRIDOR_HALF_WIDTH = 1
 
-    fun generate(seed: Long, rank: GateRank = GateRank.E): Gate {
+    fun generate(seed: Long, rank: GateRank = GateRank.E, format: GateFormat = GateFormat.GATE): Gate {
         val rng = Random(seed)
-        val cells = walk(rng)
-        val templates = BEATS.map { RoomTemplates.forRole(it).random(rng) }
+        val beats = beats(format, seed)
+        val cells = walk(rng, beats.size)
+        val templates = beats.map { RoomTemplates.forRole(it).random(rng) }
         // Each grid column is as wide as its widest room plus GAP, each row as tall as its tallest, so corridors
         // stay short. Rooms are centred in their column and row, which keeps neighbours' centres on one axis.
         val colWidth = IntArray(cells.maxOf { it.x } + 1)
@@ -39,7 +55,7 @@ object GateGenerator {
         var start: Point? = null
         var portal: Point? = null
         val rooms = cells.mapIndexed { i, cell ->
-            val role = BEATS[i]
+            val role = beats[i]
             val template = templates[i]
             val ox = colStart[cell.x] + (colWidth[cell.x] - template.width) / 2
             val oy = rowStart[cell.y] + (rowHeight[cell.y] - template.height) / 2
@@ -66,6 +82,7 @@ object GateGenerator {
         return Gate(
             seed = seed,
             rank = rank,
+            format = format,
             map = map,
             rooms = rooms,
             start = checkNotNull(start) { "entrance templates need an @" },
@@ -73,25 +90,25 @@ object GateGenerator {
         )
     }
 
-    /** Self-avoiding walk of BEATS.size cells, shifted so the smallest coordinates are 0. */
-    private fun walk(rng: Random): List<Point> {
+    /** Self-avoiding walk of [n] cells, shifted so the smallest coordinates are 0. */
+    private fun walk(rng: Random, n: Int): List<Point> {
         val dirs = listOf(Point(1, 0), Point(-1, 0), Point(0, 1), Point(0, -1))
         repeat(100) {
             val path = mutableListOf(Point(0, 0))
-            while (path.size < BEATS.size) {
+            while (path.size < n) {
                 val last = path.last()
                 val options = dirs.map { Point(last.x + it.x, last.y + it.y) }.filter { it !in path }
                 if (options.isEmpty()) break
                 path += options.random(rng)
             }
-            if (path.size == BEATS.size) {
+            if (path.size == n) {
                 val minX = path.minOf { it.x }
                 val minY = path.minOf { it.y }
                 return path.map { Point(it.x - minX, it.y - minY) }
             }
         }
         // A 6-step self-avoiding walk practically never traps itself 100 times; fall back to a straight line.
-        return BEATS.indices.map { Point(it, 0) }
+        return (0 until n).map { Point(it, 0) }
     }
 
     private fun carveCorridor(map: TileMap, a: Bounds, b: Bounds) {

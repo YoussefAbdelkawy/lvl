@@ -36,6 +36,7 @@ import lvl.core.stats.BoardGate
 import lvl.core.stats.EquipSlot
 import lvl.core.stats.Forge
 import lvl.core.stats.GateBoard
+import lvl.core.stats.GateFormat
 import lvl.core.stats.GearItem
 import lvl.core.stats.Rarity
 import lvl.core.stats.Skill
@@ -67,6 +68,16 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
                 Text("Skills: ${state.skills.first.label} · ${state.skills.second.label}")
                 Text("Essence ${state.essence} · Shards ${armory.shards}", color = LvlColors.Gold)
                 Text("New gates every day at midnight.", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (state.awakening) {
+            item {
+                Panel(Modifier.fillMaxWidth()) {
+                    SectionLabel("Awakening")
+                    Text(GateFormat.AWAKENING.blurb)
+                    Text("Takes about 3 minutes. Hints show you the controls as you go.", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+                    Button({ game.launch(vm.config(GateBoard.AWAKENING)) }, Modifier.fillMaxWidth()) { Text("Begin the Awakening") }
+                }
             }
         }
         items(state.board, key = { "gate-" + it.seed }) { gate ->
@@ -117,9 +128,10 @@ private fun BoardGateCard(gate: BoardGate, state: GatesState, onEnter: () -> Uni
     }
     Panel(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("${gate.rank}-rank Gate", style = MaterialTheme.typography.titleMedium)
+            Text("${gate.rank}-rank ${gate.format.label}", style = MaterialTheme.typography.titleMedium)
             Text(badge.label, color = color, style = MaterialTheme.typography.labelLarge)
         }
+        if (gate.format != GateFormat.GATE) Text(gate.format.blurb, style = MaterialTheme.typography.bodySmall)
         Text(gate.threats.joinToString(" · ") { "${it.label} (${it.counter.name})" }, color = LvlColors.Muted)
         gate.threats.forEach { Text(it.hint, color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall) }
         if (badge != Badge.GREEN) {
@@ -130,7 +142,7 @@ private fun BoardGateCard(gate: BoardGate, state: GatesState, onEnter: () -> Uni
             )
         }
         if (gate.seed in state.cleared) Text("Cleared today", color = LvlColors.Green, style = MaterialTheme.typography.bodySmall)
-        Button(onEnter, Modifier.fillMaxWidth()) { Text("Enter ${gate.rank}-rank Gate") }
+        Button(onEnter, Modifier.fillMaxWidth()) { Text("Enter ${gate.rank}-rank ${gate.format.label}") }
     }
 }
 

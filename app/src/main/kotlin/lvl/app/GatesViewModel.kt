@@ -41,6 +41,9 @@ data class GatesState(
     /** Power Rating: today's five gate stats added up (spec §8). */
     val power get() = GateBoard.power(stats)
 
+    /** The Awakening is offered until you've run your first gate. */
+    val awakening get() = gear.runs.isEmpty()
+
     /** Board gates you've cleared at least once. */
     val cleared: Set<Long> get() = gear.runs.filter { it.cleared }.mapNotNull { it.gateSeed }.toSet()
 
@@ -66,7 +69,7 @@ class GatesViewModel @Inject constructor(
         val st = state.value
         val s = st.stats
         val (skill1, skill2) = st.skills
-        return RunConfig(gate.seed, s[0], s[1], s[2], s[3], s[4], skill1, skill2, gate.rank, gate.threats, st.difficulty(gate.rank))
+        return RunConfig(gate.seed, s[0], s[1], s[2], s[3], s[4], skill1, skill2, gate.rank, gate.threats, st.difficulty(gate.rank), gate.format)
     }
 
     fun finish(result: RunResult) {
