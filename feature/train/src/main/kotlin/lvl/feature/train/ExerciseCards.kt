@@ -224,7 +224,7 @@ private fun CardFront(card: CardFace, color: Color, onEdit: () -> Unit, modifier
     val name = card.exercise?.name ?: "No match yet"
     Surface(modifier, shape = CardShape, color = LvlColors.Panel, border = BorderStroke(1.dp, color)) {
         Column {
-            Box(Modifier.fillMaxWidth().weight(1.6f)) {
+            Box(Modifier.fillMaxWidth().weight(1f)) {
                 CardArt(card.exercise, color, Modifier.fillMaxSize())
                 Text(
                     (card.exercise?.primary?.firstOrNull()?.group?.label ?: "Unknown").uppercase(),
@@ -240,7 +240,7 @@ private fun CardFront(card: CardFace, color: Color, onEdit: () -> Unit, modifier
             }
             // Scrolls rather than cuts off when the user's text size is very large.
             Column(
-                Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(20.dp),
+                Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (!card.sure) Text(
