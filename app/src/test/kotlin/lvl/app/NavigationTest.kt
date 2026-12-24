@@ -1,11 +1,14 @@
 package lvl.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -38,8 +41,8 @@ class NavigationTest {
         compose.awaitApp()
         compose.onNodeWithText("Gates").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Gate Board · test build").fetchSemanticsNodes().isNotEmpty() }
-        // A brand-new hunter's board is all E-rank gates.
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Enter E-rank Gate").fetchSemanticsNodes().isNotEmpty() }
+        // A brand-new hunter's board is all E-rank gates. The list is lazy, so scroll the first one into view.
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Enter E-rank Gate"))
         compose.onAllNodesWithText("Enter E-rank Gate").onFirst().assertIsDisplayed()
     }
 }
