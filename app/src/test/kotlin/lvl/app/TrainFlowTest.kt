@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -68,6 +69,10 @@ class TrainFlowTest {
         compose.onNodeWithText("Search exercises").performTextInput("full squat")
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Barbell Full Squat").fetchSemanticsNodes().isNotEmpty() }
         compose.screenshot("exercise-library")
+        compose.onNodeWithContentDescription("Show how to do Barbell Full Squat").performClick()
+        compose.onNodeWithContentDescription("Video of Barbell Full Squat").assertIsDisplayed()
+        compose.screenshot("exercise-preview")
+        compose.onNodeWithText("Close").performClick()
         compose.onAllNodesWithText("Barbell Full Squat").onFirst().performClick()
         compose.onNodeWithText("Feeds STR / VIT", substring = true).assertIsDisplayed()
     }

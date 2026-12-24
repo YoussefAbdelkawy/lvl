@@ -20,6 +20,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -34,6 +37,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import lvl.core.data.ExerciseRepository
+import lvl.core.designsystem.ExercisePreviewDialog
+import lvl.core.designsystem.ExerciseThumb
 import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
 import lvl.core.model.BodyGroup
@@ -59,8 +64,10 @@ class ExerciseLibraryViewModel @Inject constructor(repo: ExerciseRepository) : V
     }
 }
 
+/** The exercise list. With [picking], choosing one adds it to the plan or workout that opened this screen. */
 @Composable
 fun ExerciseLibraryScreen(
+    picking: Boolean,
     onSelect: (String) -> Unit,
     onNewCustom: () -> Unit,
     vm: ExerciseLibraryViewModel = hiltViewModel(),
@@ -68,6 +75,7 @@ fun ExerciseLibraryScreen(
     val query by vm.query.collectAsStateWithLifecycle()
     val group by vm.group.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
+    var previewId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -85,7 +93,7 @@ fun ExerciseLibraryScreen(
                 }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(results, key = { it.id }) { e -> ExerciseRow(e) { onSelect(e.id) } }
+                items(results, key = { it.id }) { e -> ExerciseRow(e, onPreview = { previewId = e.id }) { onSelect(e.id) } }
                 item { Box(Modifier.padding(bottom = 88.dp)) }
             }
         }
@@ -96,12 +104,22 @@ fun ExerciseLibraryScreen(
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
+
+    results.firstOrNull { it.id == previewId }?.let { e ->
+        ExercisePreviewDialog(
+            exerciseId = e.id, name = e.name, details = e.muscleSummary(),
+            onDismiss = { previewId = null },
+            confirm = if (picking) "Add" else "Details",
+            onConfirm = { previewId = null; onSelect(e.id) },
+        )
+    }
 }
 
 @Composable
-private fun ExerciseRow(e: Exercise, onClick: () -> Unit) {
+private fun ExerciseRow(e: Exercise, onPreview: () -> Unit, onClick: () -> Unit) {
     Panel(Modifier.fillMaxWidth(), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ExerciseThumb(e.id, e.name, size = 72.dp, onClick = onPreview)
             Column(Modifier.weight(1f)) {
                 Text(e.name, style = MaterialTheme.typography.titleSmall)
                 Text(
@@ -114,3 +132,9 @@ private fun ExerciseRow(e: Exercise, onClick: () -> Unit) {
         }
     }
 }
+
+internal fun Exercise.muscleSummary(): String = listOfNotNull(
+    "Main: " + primary.joinToString { it.label },
+    secondary.takeIf { it.isNotEmpty() }?.let { s -> "Also: " + s.joinToString { it.label } },
+    equipment.label,
+).joinToString("\n")

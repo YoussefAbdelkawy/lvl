@@ -59,6 +59,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import lvl.core.data.ActiveSession
 import lvl.core.designsystem.EmptyState
+import lvl.core.designsystem.ExerciseThumb
 import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.formatClock
@@ -158,8 +159,13 @@ fun SessionScreen(
                     if (alts.isEmpty()) Text("No close match in the library.", color = LvlColors.Muted)
                     alts.forEach { alt ->
                         Panel(Modifier.fillMaxWidth(), onClick = { vm.swap(workoutId, slot, alt); swapSlot = null }) {
-                            Text(alt.name, style = MaterialTheme.typography.titleSmall)
-                            Text(alt.equipment.label + " · " + alt.primary.joinToString { it.label }, color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                ExerciseThumb(alt.id, alt.name, size = 56.dp)
+                                Column(Modifier.weight(1f)) {
+                                    Text(alt.name, style = MaterialTheme.typography.titleSmall)
+                                    Text(alt.equipment.label + " · " + alt.primary.joinToString { it.label }, color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                         }
                     }
                     Text("Remaining sets move over, with the weight converted or taken from your last time.", style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)

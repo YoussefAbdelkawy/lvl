@@ -53,6 +53,7 @@ fun NavGraphBuilder.trainGraph(nav: NavController) {
     composable(TrainRoutes.LIBRARY, listOf(navArgument("pick") { type = NavType.BoolType; defaultValue = false })) { entry ->
         val pick = entry.arguments?.getBoolean("pick") == true
         ExerciseLibraryScreen(
+            picking = pick,
             onSelect = { id ->
                 if (pick) {
                     nav.previousBackStackEntry?.savedStateHandle?.set(TrainRoutes.PICKED, id)
