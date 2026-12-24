@@ -22,6 +22,7 @@ import lvl.game.core.FoeAttack
 import lvl.game.core.FoeKind
 import lvl.game.core.FoeState
 import lvl.game.core.GateGenerator
+import lvl.game.core.GateRank
 import lvl.game.core.GateRun
 import lvl.game.core.Hunter
 import lvl.game.core.HunterStats
@@ -63,9 +64,11 @@ class GateGame(
 
     override fun create() {
         run = GateRun(
-            GateGenerator.generate(config.seed),
+            GateGenerator.generate(config.seed, GateRank.entries.firstOrNull { it.name[0] == config.rank } ?: GateRank.E),
             HunterStats(config.str, config.vit, config.agi, config.sta, config.sense),
             listOf(config.skill1, config.skill2),
+            threats = config.threats.map { FoeKind.valueOf(it.name) },
+            difficulty = config.difficulty,
         )
         shapes = ShapeRenderer()
         batch = SpriteBatch()
@@ -124,6 +127,7 @@ class GateGame(
                         cleared = run.state == RunState.CLEARED,
                         durationMillis = TimeUtils.timeSinceMillis(startedAt),
                         seed = config.seed,
+                        rank = config.rank,
                     ),
                 )
             }
@@ -242,6 +246,17 @@ class GateGame(
                     shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.22f)
                     shapes.circle(f.x, f.y, r * k, 40)
                 }
+                FoeAttack.CAST -> {
+                    // The marked circle where the blast will land.
+                    shapes.setColor(CASTER.r, CASTER.g, CASTER.b, 0.12f)
+                    shapes.circle(f.aimX, f.aimY, Foe.CASTER_RADIUS, 32)
+                    shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.25f)
+                    shapes.circle(f.aimX, f.aimY, Foe.CASTER_RADIUS * k, 32)
+                }
+                FoeAttack.BITE -> {
+                    shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.2f + 0.3f * k)
+                    shapes.circle(f.x, f.y, f.radius + Foe.SWARM_REACH * k, 16)
+                }
                 FoeAttack.LUNGE, FoeAttack.CHARGE -> {
                     val boss = f.kind == FoeKind.WARDEN
                     val len = if (boss) Foe.WARDEN_CHARGE_LENGTH else Foe.SK_LUNGE_RANGE
@@ -256,7 +271,12 @@ class GateGame(
 
     private fun drawFoes() {
         for (f in run.foes) {
-            val col = if (f.kind == FoeKind.SKIRMISHER) SKIRMISHER else BRUTE
+            val col = when (f.kind) {
+                FoeKind.SKIRMISHER -> SKIRMISHER
+                FoeKind.SWARM -> SWARM
+                FoeKind.CASTER -> CASTER
+                else -> BRUTE
+            }
             val rise = if (f.state == FoeState.SPAWNING) 1f - (f.timer / Foe.SPAWN_TIME).coerceIn(0f, 1f) else 1f
             val r = f.radius * (0.4f + 0.6f * rise)
             // Glow, coloured outline, dark core. Stillness tints the glow cyan; Hunter's Mark adds a red halo.
@@ -289,6 +309,12 @@ class GateGame(
         when (f.kind) {
             FoeKind.SKIRMISHER -> shapes.triangle(f.x, f.y + r * 1.25f, f.x + r * 1.1f, f.y - r * 0.9f, f.x - r * 1.1f, f.y - r * 0.9f)
             FoeKind.BRUTE, FoeKind.WARDEN -> shapes.rect(f.x - r, f.y - r, r * 2, r * 2)
+            FoeKind.SWARM -> shapes.circle(f.x, f.y, r, 10)
+            // A diamond.
+            FoeKind.CASTER -> {
+                shapes.triangle(f.x, f.y + r * 1.3f, f.x + r, f.y, f.x - r, f.y)
+                shapes.triangle(f.x, f.y - r * 1.3f, f.x + r, f.y, f.x - r, f.y)
+            }
         }
     }
 
@@ -614,6 +640,8 @@ class GateGame(
         val MUTED: Color = Color.valueOf("8BA3C0")
         val BRUTE: Color = Color.valueOf("FF8A5B")
         val SKIRMISHER: Color = Color.valueOf("B78BFF")
+        val SWARM: Color = Color.valueOf("8BE36A")
+        val CASTER: Color = Color.valueOf("FF6FD8")
         val HP_BACK: Color = Color.valueOf("2A1416")
         val HURT: Color = Color.valueOf("3A1A22")
     }

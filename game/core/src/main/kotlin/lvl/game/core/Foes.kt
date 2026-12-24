@@ -3,7 +3,8 @@ package lvl.game.core
 /**
  * Enemy archetypes from the spec's "enemy types vs stats" table. Numbers are the demo's, in tiles.
  * Skirmisher tests AGI (dodge the lunge), Brute tests STR (armour), the Warden tests everything.
- * Swarm (VIT), Attrition (STA) and Caster (SENSE) arrive with the Gate Board in M6.
+ * Swarm (VIT) comes in packs that chip away at you; Caster (SENSE) drops telegraphed blasts from range, and
+ * SENSE gives you longer to read them. Attrition (STA) is still to come.
  */
 enum class FoeKind(
     val radius: Float,
@@ -15,6 +16,8 @@ enum class FoeKind(
 ) {
     SKIRMISHER(radius = 0.37f, health = 130, speed = 4.2f, armored = false),
     BRUTE(radius = 0.73f, health = 460, speed = 1.8f, armored = true),
+    SWARM(radius = 0.26f, health = 48, speed = 3.6f, armored = false),
+    CASTER(radius = 0.42f, health = 170, speed = 2.4f, armored = false),
     WARDEN(radius = 1.27f, health = 2600, speed = 2.1f, armored = true, boss = true),
 }
 
@@ -30,7 +33,7 @@ enum class FoeState {
     RECOVER,
 }
 
-enum class FoeAttack { LUNGE, SLAM, CHARGE }
+enum class FoeAttack { LUNGE, SLAM, CHARGE, BITE, CAST }
 
 class Foe(val id: Int, val kind: FoeKind, var x: Float, var y: Float, val maxHp: Int, val elite: Boolean) {
     var hp = maxHp
@@ -38,7 +41,7 @@ class Foe(val id: Int, val kind: FoeKind, var x: Float, var y: Float, val maxHp:
     var timer = SPAWN_TIME
     var attack: FoeAttack? = null
 
-    /** Locked direction of a lunge or charge. */
+    /** Locked direction of a lunge or charge, or a Caster's target point. */
     var aimX = 0f
     var aimY = 0f
     var hitDone = false
@@ -87,6 +90,21 @@ class Foe(val id: Int, val kind: FoeKind, var x: Float, var y: Float, val maxHp:
         const val BRUTE_SLAM_RADIUS = 2.8f
         const val BRUTE_RECOVER = 1f
         const val BRUTE_DAMAGE = 160
+
+        // Swarm: three to a pack, a quick bite on contact
+        const val SWARM_PACK = 3
+        const val SWARM_WIND = 0.3f
+        const val SWARM_REACH = 0.35f
+        const val SWARM_RECOVER = 0.7f
+        const val SWARM_DAMAGE = 30
+
+        // Caster: keeps its distance and drops a blast where you stand
+        const val CASTER_FAR = 7f
+        const val CASTER_NEAR = 3.5f
+        const val CASTER_WIND = 0.9f
+        const val CASTER_RADIUS = 1.7f
+        const val CASTER_RECOVER = 1.5f
+        const val CASTER_DAMAGE = 120
 
         // Warden
         const val WARDEN_KEEP = 3f

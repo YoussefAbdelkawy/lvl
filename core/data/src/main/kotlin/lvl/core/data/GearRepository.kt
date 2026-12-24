@@ -30,6 +30,7 @@ data class RunRecord(
     val drops: List<GearItem>,
     val shards: Int,
     val at: Long,
+    val gateSeed: Long? = null,
 )
 
 data class GearState(
@@ -61,7 +62,7 @@ class GearRepository @Inject constructor(
                 is Event.GateRun -> {
                     val items = e.drops.mapNotNull { it.toItem() }
                     armory = armory.dropped(items, e.shards)
-                    runs += RunRecord(e.runSeed, e.rank, e.cleared, e.durationMillis, items, e.shards, e.at)
+                    runs += RunRecord(e.runSeed, e.rank, e.cleared, e.durationMillis, items, e.shards, e.at, e.gateSeed)
                 }
                 is Event.GearEquipped -> armory = armory.equip(e.itemId, enumOrNull<EquipSlot>(e.slot))
                 is Event.GearUnequipped -> enumOrNull<EquipSlot>(e.slot)?.let { armory = armory.unequip(it) }
@@ -76,7 +77,11 @@ class GearRepository @Inject constructor(
     }.flowOn(Dispatchers.Default)
 
     /** Records a finished run and returns what dropped. A fall drops nothing (spec: lose only that run's loot). */
-    suspend fun finishRun(runSeed: Long, rank: Char, cleared: Boolean, durationMillis: Long): LootEngine.Haul {
+    /**
+     * Records a run and rolls its loot from [runSeed]. [gateSeed] names the board gate it was, so the board can
+     * show it as cleared; the loot seed must differ per attempt so replaying a gate doesn't repeat its drops.
+     */
+    suspend fun finishRun(runSeed: Long, rank: Char, cleared: Boolean, durationMillis: Long, gateSeed: Long? = null): LootEngine.Haul {
         val clears = observe().first().clears
         val h = hunter.observeState().first()
         val haul = LootEngine.roll(
@@ -97,6 +102,7 @@ class GearRepository @Inject constructor(
                 drops = haul.items.map { it.toDrop() },
                 shards = haul.shards,
                 at = clock.millis(),
+                gateSeed = gateSeed,
             ),
         )
         return haul

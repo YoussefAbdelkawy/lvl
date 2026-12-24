@@ -67,6 +67,13 @@ class GearRepositoryTest {
         assertThat(state.clears).containsExactly(haul.items)
     }
 
+    @Test fun aBoardRunRemembersItsGateAndRank() = runTest {
+        gear.finishRun(runSeed = 99, rank = 'D', cleared = true, durationMillis = 60_000, gateSeed = 1234)
+        val run = gear.observe().first().runs.single()
+        assertThat(run.gateSeed).isEqualTo(1234)
+        assertThat(run.rank).isEqualTo("D")
+    }
+
     @Test fun theForgeSpendsGymEssence() = runTest {
         val item = gear.finishRun(1, 'E', cleared = true, durationMillis = 1).items.first()
         // Nothing earned yet, so nothing can be bought.

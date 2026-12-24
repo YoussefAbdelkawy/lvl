@@ -2,11 +2,13 @@ package lvl.game.core
 
 import kotlin.math.acos
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.random.Random
 import lvl.core.stats.Skill
 
@@ -56,6 +58,10 @@ class GateRun(
     stats: HunterStats,
     /** Skill 1 (weapon) and skill 2 (relic). */
     val skills: List<Skill> = listOf(Skill.SHIELD_BASH, Skill.GROUND_SLAM),
+    /** The enemy families this gate mixes (from the Gate Board). Brutes and Skirmishers by default. */
+    val threats: List<FoeKind> = DEFAULT_THREATS,
+    /** Hidden adaptive difficulty within the rank, 0.85 to 1.15: scales enemy health and damage. */
+    val difficulty: Float = 1f,
 ) {
     val derived = Derived.of(stats)
     val hunter = Hunter(gate.start.x + 0.5f, gate.start.y + 0.5f, derived)
@@ -337,22 +343,38 @@ class GateRun(
     private fun spawnFor(room: Room) {
         val points = room.spawns.shuffled(rng)
         fun add(kind: FoeKind, p: Point, elite: Boolean = false) {
-            val scale = if (kind.boss) gate.rank.bossHealth else gate.rank.foeHealth
+            val scale = (if (kind.boss) gate.rank.bossHealth else gate.rank.foeHealth) * difficulty
             val hp = (kind.health * scale * (if (elite) 1.3f else 1f)).roundToInt()
-            foes += Foe(nextFoeId++, kind, p.x + 0.5f, p.y + 0.5f, hp, elite)
+            if (kind == FoeKind.SWARM) {
+                // A pack rises around the spawn point.
+                repeat(Foe.SWARM_PACK) { i ->
+                    val a = i * 2.1f
+                    val (x, y) = Movement.move(walkable, p.x + 0.5f, p.y + 0.5f, cos(a) * 0.7f, sin(a) * 0.7f, kind.radius)
+                    foes += Foe(nextFoeId++, kind, x, y, hp, elite)
+                }
+            } else {
+                foes += Foe(nextFoeId++, kind, p.x + 0.5f, p.y + 0.5f, hp, elite)
+            }
         }
+        val others = threats.filter { it != FoeKind.BRUTE && !it.boss }.ifEmpty { listOf(FoeKind.SKIRMISHER) }
+        fun other() = if (others.size == 1) others[0] else others[rng.nextInt(others.size)]
+        val brutes = FoeKind.BRUTE in threats
         when (room.role) {
             RoomRole.FIGHT -> {
-                // The first fight is gentler: 3 enemies, then 4. At most one Brute.
-                val count = min(points.size, if (room.index <= 1) 3 else 4)
-                val bruteAt = if (rng.nextFloat() < 0.6f) rng.nextInt(count) else -1
-                points.take(count).forEachIndexed { i, p -> add(if (i == bruteAt) FoeKind.BRUTE else FoeKind.SKIRMISHER, p) }
+                // The first fight is gentler: 3 enemies, then 4, and 5 from C rank. At most one Brute.
+                val base = if (room.index <= 1) 3 else 4
+                val count = min(points.size, base + if (gate.rank >= GateRank.C && room.index > 1) 1 else 0)
+                val bruteAt = if (brutes && rng.nextFloat() < 0.6f) rng.nextInt(count) else -1
+                points.take(count).forEachIndexed { i, p -> add(if (i == bruteAt) FoeKind.BRUTE else other(), p) }
             }
             RoomRole.ELITE -> {
                 // Two elite Brutes from D rank up; E keeps one so a new hunter's low STR isn't a wall.
+                // Without Brutes in the mix, the room's heavy hitters are elites of the gate's other families.
                 val count = min(points.size, 4)
-                val brutes = if (gate.rank == GateRank.E) 1 else 2
-                points.take(count).forEachIndexed { i, p -> add(if (i < brutes) FoeKind.BRUTE else FoeKind.SKIRMISHER, p, elite = true) }
+                val heavy = if (gate.rank == GateRank.E) 1 else 2
+                points.take(count).forEachIndexed { i, p ->
+                    add(if (i < heavy && brutes) FoeKind.BRUTE else other(), p, elite = true)
+                }
             }
             RoomRole.BOSS -> add(FoeKind.WARDEN, points.first())
             else -> Unit
@@ -373,7 +395,7 @@ class GateRun(
             if (f.timer <= 0f) f.state = FoeState.MOVE
             return
         }
-        val dmg = gate.rank.foeDamage
+        val dmg = gate.rank.foeDamage * difficulty
         when (f.kind) {
             FoeKind.SKIRMISHER -> when (f.state) {
                 FoeState.MOVE ->
@@ -416,6 +438,47 @@ class GateRun(
                 FoeState.RECOVER -> if (f.timer <= 0f) f.state = FoeState.MOVE
                 else -> f.state = FoeState.MOVE
             }
+            FoeKind.SWARM -> when (f.state) {
+                FoeState.MOVE ->
+                    if (d > f.radius + Moves.HUNTER_RADIUS + Foe.SWARM_REACH) walk(f, dt) else f.windUp(FoeAttack.BITE, Foe.SWARM_WIND)
+                FoeState.WIND -> if (f.timer <= 0f) {
+                    if (d < f.radius + Moves.HUNTER_RADIUS + Foe.SWARM_REACH + 0.25f) {
+                        hurtHunter((Foe.SWARM_DAMAGE * dmg * (if (f.elite) 1.15f else 1f)).roundToInt())
+                    }
+                    f.state = FoeState.RECOVER
+                    f.timer = Foe.SWARM_RECOVER
+                }
+                FoeState.RECOVER -> if (f.timer <= 0f) f.state = FoeState.MOVE
+                else -> f.state = FoeState.MOVE
+            }
+            FoeKind.CASTER -> when (f.state) {
+                FoeState.MOVE -> {
+                    val sees = pathing.clearLine(f.x, f.y, h.x, h.y, 0.1f)
+                    when {
+                        d > Foe.CASTER_FAR || !sees -> walk(f, dt)
+                        d < Foe.CASTER_NEAR -> {
+                            // Back away from the hunter.
+                            val step = f.kind.speed * dt
+                            val (nx, ny) = Movement.move(walkable, f.x, f.y, -dx / d * step, -dy / d * step, f.radius)
+                            if (nx == f.x && ny == f.y) castAt(f, h) else {
+                                f.x = nx
+                                f.y = ny
+                            }
+                        }
+                        else -> castAt(f, h)
+                    }
+                }
+                FoeState.WIND -> if (f.timer <= 0f) {
+                    events += CombatEvent.Ring(f.aimX, f.aimY, Foe.CASTER_RADIUS, danger = true)
+                    if (dist(f.aimX, f.aimY, h.x, h.y) < Foe.CASTER_RADIUS + Moves.HUNTER_RADIUS) {
+                        hurtHunter((Foe.CASTER_DAMAGE * dmg * (if (f.elite) 1.15f else 1f)).roundToInt())
+                    }
+                    f.state = FoeState.RECOVER
+                    f.timer = Foe.CASTER_RECOVER
+                }
+                FoeState.RECOVER -> if (f.timer <= 0f) f.state = FoeState.MOVE
+                else -> f.state = FoeState.MOVE
+            }
             FoeKind.WARDEN -> updateWarden(f, dt, dx, dy, d, dmg)
         }
     }
@@ -428,7 +491,7 @@ class GateRun(
                 .orEmpty()
                 .ifEmpty { listOf(Point(f.x.toInt() + 2, f.y.toInt()), Point(f.x.toInt() - 2, f.y.toInt())) }
                 .let { pts ->
-                    val hp = (FoeKind.SKIRMISHER.health * gate.rank.foeHealth).roundToInt()
+                    val hp = (FoeKind.SKIRMISHER.health * gate.rank.foeHealth * difficulty).roundToInt()
                     // Two Skirmishers rise beside the Warden.
                     listOf(-2.5f, 2.5f).forEach { ox ->
                         val sx = f.x + ox
@@ -488,6 +551,13 @@ class GateRun(
             }
             else -> f.state = FoeState.MOVE
         }
+    }
+
+    /** A Caster marks where the hunter stands. SENSE stretches the warning (derived.tellTime). */
+    private fun castAt(f: Foe, h: Hunter) {
+        f.windUp(FoeAttack.CAST, Foe.CASTER_WIND * derived.tellTime)
+        f.aimX = h.x
+        f.aimY = h.y
     }
 
     /** Walk toward the hunter: straight when the way is clear, else along a gdx-ai A* path. */
@@ -580,6 +650,8 @@ class GateRun(
     fun roomOfHunter(): Room? = gate.roomAt(Point(floor(hunter.x).toInt(), floor(hunter.y).toInt()))
 
     companion object {
+        /** The M2 mix, for runs started without a board gate. */
+        val DEFAULT_THREATS = listOf(FoeKind.SKIRMISHER, FoeKind.BRUTE)
         private val FIGHT_ROLES = setOf(RoomRole.FIGHT, RoomRole.ELITE, RoomRole.BOSS)
         private const val REPATH = 0.4f
 
