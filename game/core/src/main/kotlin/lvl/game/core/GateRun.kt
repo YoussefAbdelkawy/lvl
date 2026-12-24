@@ -10,6 +10,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
+import lvl.core.stats.GateFormat
 import lvl.core.stats.Skill
 
 /** Things the renderer shows once: numbers, rings, flashes. Drained every frame with [GateRun.drainEvents]. */
@@ -97,7 +98,7 @@ class GateRun(
     private val pathing = Pathing(gate.map)
     private val events = mutableListOf<CombatEvent>()
     private var nextFoeId = 0
-    private var bossCalledForAid = false
+    private var aidCalls = 0
 
     /** Doors close while a fight is on, for the hunter and the enemies alike. */
     val walkable: (Int, Int) -> Boolean = { x, y ->
@@ -338,12 +339,20 @@ class GateRun(
         activeRoom = room
         spawnFor(room)
         events += CombatEvent.RoomLocked(room.index)
+        if (gate.format == GateFormat.AWAKENING) {
+            TUTORIAL.getOrNull(room.index - 1)?.let { events += CombatEvent.Text(h.x, h.y + 2.5f, it, important = true) }
+        }
     }
+
+    private val others = threats.filter { it != FoeKind.BRUTE && !it.boss }.ifEmpty { listOf(FoeKind.SKIRMISHER) }
+
+    private fun other() = if (others.size == 1) others[0] else others[rng.nextInt(others.size)]
 
     private fun spawnFor(room: Room) {
         val points = room.spawns.shuffled(rng)
         fun add(kind: FoeKind, p: Point, elite: Boolean = false) {
-            val scale = (if (kind.boss) gate.rank.bossHealth else gate.rank.foeHealth) * difficulty
+            val awakening = if (gate.format == GateFormat.AWAKENING) AWAKENING_HEALTH else 1f
+            val scale = (if (kind.boss) gate.rank.bossHealth else gate.rank.foeHealth) * difficulty * awakening
             val hp = (kind.health * scale * (if (elite) 1.3f else 1f)).roundToInt()
             if (kind == FoeKind.SWARM) {
                 // A pack rises around the spawn point.
@@ -356,8 +365,6 @@ class GateRun(
                 foes += Foe(nextFoeId++, kind, p.x + 0.5f, p.y + 0.5f, hp, elite)
             }
         }
-        val others = threats.filter { it != FoeKind.BRUTE && !it.boss }.ifEmpty { listOf(FoeKind.SKIRMISHER) }
-        fun other() = if (others.size == 1) others[0] else others[rng.nextInt(others.size)]
         val brutes = FoeKind.BRUTE in threats
         when (room.role) {
             RoomRole.FIGHT -> {
@@ -376,7 +383,7 @@ class GateRun(
                     add(if (i < heavy && brutes) FoeKind.BRUTE else other(), p, elite = true)
                 }
             }
-            RoomRole.BOSS -> add(FoeKind.WARDEN, points.first())
+            RoomRole.BOSS -> add(if (gate.format == GateFormat.HUNT) FoeKind.BEHEMOTH else FoeKind.WARDEN, points.first())
             else -> Unit
         }
     }
@@ -395,7 +402,7 @@ class GateRun(
             if (f.timer <= 0f) f.state = FoeState.MOVE
             return
         }
-        val dmg = gate.rank.foeDamage * difficulty
+        val dmg = gate.rank.foeDamage * difficulty * (if (gate.format == GateFormat.AWAKENING) AWAKENING_HEALTH else 1f)
         when (f.kind) {
             FoeKind.SKIRMISHER -> when (f.state) {
                 FoeState.MOVE ->
@@ -479,28 +486,34 @@ class GateRun(
                 FoeState.RECOVER -> if (f.timer <= 0f) f.state = FoeState.MOVE
                 else -> f.state = FoeState.MOVE
             }
-            FoeKind.WARDEN -> updateWarden(f, dt, dx, dy, d, dmg)
+            FoeKind.WARDEN, FoeKind.BEHEMOTH -> updateWarden(f, dt, dx, dy, d, dmg)
         }
     }
 
     private fun updateWarden(f: Foe, dt: Float, dx: Float, dy: Float, d: Float, dmg: Float) {
         val h = hunter
-        if (!bossCalledForAid && f.hp < f.maxHp / 2) {
-            bossCalledForAid = true
-            activeRoom?.spawns?.filter { dist(it.x + 0.5f, it.y + 0.5f, f.x, f.y) > 0.1f }
+        // The Warden calls two Skirmishers at half health; the Behemoth calls its pack at 2/3 and 1/3.
+        val behemoth = f.kind == FoeKind.BEHEMOTH
+        val thresholds = if (behemoth) listOf(2f / 3f, 1f / 3f) else listOf(0.5f)
+        if (aidCalls < thresholds.size && f.hp < f.maxHp * thresholds[aidCalls]) {
+            aidCalls++
+            val kind = if (behemoth) other() else FoeKind.SKIRMISHER
+            val fallback = activeRoom?.spawns?.filter { dist(it.x + 0.5f, it.y + 0.5f, f.x, f.y) > 0.1f }
                 .orEmpty()
                 .ifEmpty { listOf(Point(f.x.toInt() + 2, f.y.toInt()), Point(f.x.toInt() - 2, f.y.toInt())) }
-                .let { pts ->
-                    val hp = (FoeKind.SKIRMISHER.health * gate.rank.foeHealth * difficulty).roundToInt()
-                    // Two Skirmishers rise beside the Warden.
-                    listOf(-2.5f, 2.5f).forEach { ox ->
-                        val sx = f.x + ox
-                        val (px, py) = if (!Movement.blocked(walkable, sx, f.y, FoeKind.SKIRMISHER.radius)) sx to f.y
-                        else pts.first().let { it.x + 0.5f to it.y + 0.5f }
-                        foes += Foe(nextFoeId++, FoeKind.SKIRMISHER, px, py, hp, elite = false)
-                    }
+                .first()
+            val hp = (kind.health * gate.rank.foeHealth * difficulty).roundToInt()
+            listOf(-2.5f, 2.5f).forEach { ox ->
+                val sx = f.x + ox
+                val (px, py) = if (!Movement.blocked(walkable, sx, f.y, kind.radius)) sx to f.y else fallback.x + 0.5f to fallback.y + 0.5f
+                if (kind == FoeKind.SWARM) {
+                    repeat(Foe.SWARM_PACK) { i -> foes += Foe(nextFoeId++, kind, px + (i - 1) * 0.3f, py, hp, elite = false) }
+                } else {
+                    foes += Foe(nextFoeId++, kind, px, py, hp, elite = false)
                 }
-            events += CombatEvent.Text(f.x, f.y + f.radius + 1f, "THE WARDEN CALLS FOR AID", important = true)
+            }
+            val name = if (behemoth) "THE BEHEMOTH" else "THE WARDEN"
+            events += CombatEvent.Text(f.x, f.y + f.radius + 1f, "$name CALLS FOR AID", important = true)
         }
         when (f.state) {
             FoeState.MOVE -> {
@@ -522,9 +535,9 @@ class GateRun(
             }
             FoeState.WIND -> if (f.timer <= 0f) {
                 if (f.attack == FoeAttack.SLAM) {
-                    events += CombatEvent.Ring(f.x, f.y, Foe.WARDEN_SLAM_RADIUS, danger = true)
-                    if (dist(f.x, f.y, h.x, h.y) < Foe.WARDEN_SLAM_RADIUS + Moves.HUNTER_RADIUS) {
-                        hurtHunter((Foe.WARDEN_SLAM_DAMAGE * dmg).roundToInt())
+                    events += CombatEvent.Ring(f.x, f.y, f.slamRadius, danger = true)
+                    if (dist(f.x, f.y, h.x, h.y) < f.slamRadius + Moves.HUNTER_RADIUS) {
+                        hurtHunter(((if (behemoth) Foe.BEHEMOTH_SLAM_DAMAGE else Foe.WARDEN_SLAM_DAMAGE) * dmg).roundToInt())
                     }
                     f.state = FoeState.RECOVER
                     f.timer = Foe.WARDEN_RECOVER_SLAM
@@ -650,6 +663,16 @@ class GateRun(
     fun roomOfHunter(): Room? = gate.roomAt(Point(floor(hunter.x).toInt(), floor(hunter.y).toInt()))
 
     companion object {
+        /** The Awakening's enemies have half health and hit half as hard: it's a tutorial. */
+        const val AWAKENING_HEALTH = 0.5f
+
+        /** The Awakening's hints, one per room after the entrance. */
+        val TUTORIAL = listOf(
+            "YOU ATTACK ON YOUR OWN. MOVE WITH YOUR LEFT THUMB",
+            "RED MEANS AN ATTACK IS COMING. DODGE THROUGH IT",
+            "SKILLS COST ENERGY. USE THEM ON THE WARDEN",
+        )
+
         /** The M2 mix, for runs started without a board gate. */
         val DEFAULT_THREATS = listOf(FoeKind.SKIRMISHER, FoeKind.BRUTE)
         private val FIGHT_ROLES = setOf(RoomRole.FIGHT, RoomRole.ELITE, RoomRole.BOSS)

@@ -1,5 +1,7 @@
 package lvl.game.core
 
+import lvl.core.stats.GateFormat
+
 /** A tile position. y grows upwards, the same way libGDX world space does. */
 data class Point(val x: Int, val y: Int)
 
@@ -67,6 +69,7 @@ data class Room(
 class Gate(
     val seed: Long,
     val rank: GateRank,
+    val format: GateFormat = GateFormat.GATE,
     val map: TileMap,
     val rooms: List<Room>,
     /** Where the hunter appears. */

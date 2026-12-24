@@ -51,6 +51,14 @@ class GateBoardTest {
         assertThat(seen).containsExactlyElementsIn(Threat.entries)
     }
 
+    @Test fun mostDaysOfferAHuntAndNeverMoreThanOne() {
+        val hunts = (0L until 100L).map { d -> GateBoard.today(d, 60).count { it.format == GateFormat.HUNT } }
+        assertThat(hunts.max()).isEqualTo(1)
+        assertThat(hunts.count { it == 1 }).isIn(55..85)
+        // The Awakening is never on the board.
+        assertThat((0L until 100L).flatMap { GateBoard.today(it, 0) }.map { it.format }).doesNotContain(GateFormat.AWAKENING)
+    }
+
     @Test fun adaptiveDifficultyStaysBetween085And115() {
         assertThat(GateBoard.difficulty(emptyList())).isEqualTo(1f)
         assertThat(GateBoard.difficulty(List(10) { false })).isWithin(1e-4f).of(0.85f)

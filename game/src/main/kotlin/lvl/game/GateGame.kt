@@ -21,6 +21,7 @@ import lvl.game.core.Foe
 import lvl.game.core.FoeAttack
 import lvl.game.core.FoeKind
 import lvl.game.core.FoeState
+import lvl.core.stats.GateFormat
 import lvl.game.core.GateGenerator
 import lvl.game.core.GateRank
 import lvl.game.core.GateRun
@@ -64,7 +65,7 @@ class GateGame(
 
     override fun create() {
         run = GateRun(
-            GateGenerator.generate(config.seed, GateRank.entries.firstOrNull { it.name[0] == config.rank } ?: GateRank.E),
+            GateGenerator.generate(config.seed, GateRank.entries.firstOrNull { it.name[0] == config.rank } ?: GateRank.E, config.format),
             HunterStats(config.str, config.vit, config.agi, config.sta, config.sense),
             listOf(config.skill1, config.skill2),
             threats = config.threats.map { FoeKind.valueOf(it.name) },
@@ -240,7 +241,7 @@ class GateGame(
             val k = f.windProgress
             when (f.attack) {
                 FoeAttack.SLAM -> {
-                    val r = if (f.kind == FoeKind.WARDEN) Foe.WARDEN_SLAM_RADIUS else Foe.BRUTE_SLAM_RADIUS
+                    val r = f.slamRadius
                     shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.10f)
                     shapes.circle(f.x, f.y, r, 40)
                     shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.22f)
@@ -258,7 +259,7 @@ class GateGame(
                     shapes.circle(f.x, f.y, f.radius + Foe.SWARM_REACH * k, 16)
                 }
                 FoeAttack.LUNGE, FoeAttack.CHARGE -> {
-                    val boss = f.kind == FoeKind.WARDEN
+                    val boss = f.kind.boss
                     val len = if (boss) Foe.WARDEN_CHARGE_LENGTH else Foe.SK_LUNGE_RANGE
                     val w = if (boss) f.radius * 1.6f else 0.27f
                     shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.25f + 0.35f * k)
@@ -309,6 +310,8 @@ class GateGame(
         when (f.kind) {
             FoeKind.SKIRMISHER -> shapes.triangle(f.x, f.y + r * 1.25f, f.x + r * 1.1f, f.y - r * 0.9f, f.x - r * 1.1f, f.y - r * 0.9f)
             FoeKind.BRUTE, FoeKind.WARDEN -> shapes.rect(f.x - r, f.y - r, r * 2, r * 2)
+            // A hexagon.
+            FoeKind.BEHEMOTH -> shapes.circle(f.x, f.y, r * 1.1f, 6)
             FoeKind.SWARM -> shapes.circle(f.x, f.y, r, 10)
             // A diamond.
             FoeKind.CASTER -> {
@@ -410,14 +413,15 @@ class GateGame(
         val room = run.roomOfHunter()
         val where = room?.let { "ROOM ${it.index + 1}/${run.gate.rooms.size} ${it.role.name}" } ?: ""
         font.color = MUTED
-        font.draw(batch, "[ SYSTEM ]  ${run.gate.rank}-RANK GATE   $where", pad, hgt - pad)
+        val title = if (run.gate.format == GateFormat.GATE) "GATE" else run.gate.format.name
+        font.draw(batch, "[ SYSTEM ]  ${run.gate.rank}-RANK $title   $where", pad, hgt - pad)
         font.color = TEXT
         font.draw(batch, "HP ${h.hp.toInt()} / ${run.derived.maxHp}", pad + barW + 10f * d, top + barH)
         val secs = run.time.toInt()
         font.draw(batch, "%d:%02d".format(secs / 60, secs % 60), w - pad - 60f * d, hgt - pad)
         if (boss != null) {
             font.color = BRUTE
-            centered(font, "THE WARDEN", w / 2, bossY + barH + font.lineHeight)
+            centered(font, "THE ${boss.kind.name}", w / 2, bossY + barH + font.lineHeight)
         }
         input.drawLabels(font)
 

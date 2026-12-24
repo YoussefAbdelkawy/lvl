@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import lvl.core.stats.GateFormat
 import lvl.core.stats.Skill
 import lvl.core.stats.Threat
 import org.junit.Test
@@ -17,7 +18,7 @@ class RunContractTest {
     fun configSurvivesTheIntent() {
         val config = RunConfig(
             seed = 42, str = 1, vit = 2, agi = 3, sta = 4, sense = 5, skill1 = Skill.PIERCING_LUNGE, skill2 = Skill.STILLNESS,
-            rank = 'C', threats = listOf(Threat.SWARM, Threat.CASTER), difficulty = 0.91f,
+            rank = 'C', threats = listOf(Threat.SWARM, Threat.CASTER), difficulty = 0.91f, format = GateFormat.HUNT,
         )
         val intent = contract.createIntent(ApplicationProvider.getApplicationContext(), config)
         assertThat(intent.component?.className).isEqualTo(GameActivity::class.java.name)
@@ -38,10 +39,12 @@ class RunContractTest {
         intent.removeExtra("lvl.game.rank")
         intent.removeExtra("lvl.game.threats")
         intent.removeExtra("lvl.game.difficulty")
+        intent.removeExtra("lvl.game.format")
         val config = RunConfig.from(intent)
         assertThat(config.rank).isEqualTo('E')
         assertThat(config.threats).isEqualTo(RunConfig.DEFAULT_THREATS)
         assertThat(config.difficulty).isEqualTo(1f)
+        assertThat(config.format).isEqualTo(GateFormat.GATE)
     }
 
     @Test
