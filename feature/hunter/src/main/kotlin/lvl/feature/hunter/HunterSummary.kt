@@ -105,9 +105,10 @@ fun RecoveryPanel(r: RecoveryStatus, modifier: Modifier = Modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             r.effects.forEach { e ->
                 fun pct(share: Double) = (share * 100).roundToInt().let { if (it > 0) "+$it%" else "$it%" }
-                val shares = e.modifiers.values.toSet()
-                val mods = if (e.modifiers.size == Stat.entries.size && shares.size == 1) "All stats ${pct(shares.first())}"
-                else e.modifiers.entries.joinToString(", ") { (stat, share) -> "${stat.name} ${pct(share)}" }
+                val m = r.modifiers(e)
+                val shares = m.values.toSet()
+                val mods = if (m.size == Stat.entries.size && shares.size == 1) "All stats ${pct(shares.first())}"
+                else m.entries.joinToString(", ") { (stat, share) -> "${stat.name} ${pct(share)}" }
                 Column(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(
                         (if (e.buff) "BUFF · " else "DEBUFF · ") + e.title,
@@ -115,12 +116,16 @@ fun RecoveryPanel(r: RecoveryStatus, modifier: Modifier = Modifier) {
                         color = if (e.buff) LvlColors.Green else LvlColors.Red,
                     )
                     Text(mods, style = MaterialTheme.typography.labelMedium)
+                    Text(e.cause, style = MaterialTheme.typography.bodySmall)
                     Text(e.advice, style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted)
                 }
             }
         }
+        val softened = ((1 - r.debuffScale) * 100).roundToInt()
         Text(
-            "Buffs and debuffs last today only and change your stats in the Gates. They never cost XP.",
+            "Buffs and debuffs last today only and change your stats in the Gates. They never cost XP. " +
+                "Together they add at most +20% or take at most 15% from a stat." +
+                if (softened > 0) " Your Stamina softens debuffs by $softened%." else "",
             style = MaterialTheme.typography.bodySmall, color = LvlColors.Muted,
         )
     }

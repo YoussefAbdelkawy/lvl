@@ -52,5 +52,12 @@ class MigrationTest {
                 assertThat(c.isNull(1) && c.isNull(2) && c.isNull(3)).isTrue()
             }
         }
+        helper.runMigrationsAndValidate(name, 6, true).use { db ->
+            db.query("SELECT steps, bedtimeMinute, awakeMinutes, deepRemMinutes FROM activity_day").use { c ->
+                c.moveToFirst()
+                assertThat(c.getLong(0)).isEqualTo(9000)
+                assertThat(c.isNull(1) && c.isNull(2) && c.isNull(3)).isTrue()
+            }
+        }
     }
 }

@@ -28,8 +28,9 @@ object StreakEngine {
     /**
      * Walks every finished week from the first training week to last week. A missed week spends a token from the
      * month that week starts in; with none left, the streak ends. A covered week keeps the streak but doesn't add to it.
+     * A missed week with an Under the Weather day in it ([restDays]) is covered for free, without a token.
      */
-    fun compute(sets: List<SetRecord>, target: Int, today: LocalDate): Streak {
+    fun compute(sets: List<SetRecord>, target: Int, today: LocalDate, restDays: Set<LocalDate> = emptySet()): Streak {
         val goal = target.coerceIn(1, 7)
         val days = sets.filter { it.type != SetType.WARMUP }.map { it.day }.toSortedSet()
         val thisWeekStart = QuestEngine.weekStart(today)
@@ -45,6 +46,7 @@ object StreakEngine {
                 val month = YearMonth.from(week)
                 when {
                     count >= goal -> run++
+                    restDays.any { it >= week && it < week.plusDays(7) } -> Unit
                     (used[month] ?: 0) < TOKENS_PER_MONTH -> used.merge(month, 1, Int::plus)
                     else -> run = 0
                 }

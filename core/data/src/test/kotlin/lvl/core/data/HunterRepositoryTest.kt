@@ -43,6 +43,14 @@ class HunterRepositoryTest {
         assertThat(hunter.observeActivity().first().single().steps).isEqualTo(9_000)
     }
 
+    @Test fun sleepTimingAndStagesSurviveARebuild() = runTest {
+        val day = LocalDate.of(2026, 11, 2)
+        val d = ActivityDay(day, 8_000, 0, sleepMinutes = 430, bedtimeMinute = 670, awakeMinutes = 25, deepRemMinutes = 140)
+        hunter.sync(listOf(d))
+        log.rebuild()
+        assertThat(hunter.observeActivity().first().single()).isEqualTo(d)
+    }
+
     @Test fun aLoggedWorkoutRaisesStatsAndBodyGroups() = runTest {
         exercises.seedCatalogue()
         val id = routines.save(Routine(name = "R", active = true, days = listOf(RoutineDay(name = "A", exercises = listOf(
@@ -57,5 +65,8 @@ class HunterRepositoryTest {
         assertThat(state.stats.getValue(Stat.VIT).xp).isGreaterThan(0.0)
         assertThat(state.groups.getValue(lvl.core.model.BodyGroup.LEGS).xp).isGreaterThan(state.groups.getValue(lvl.core.model.BodyGroup.ARMS).xp)
         assertThat(state.level).isAtLeast(1)
+        // Just finished, so the trained stats are surging.
+        assertThat(state.recovery.effects).contains(lvl.core.stats.StatusEffect.POST_WORKOUT_SURGE)
+        assertThat(state.recovery.surgeStats).containsAtLeast(Stat.STR, Stat.VIT)
     }
 }
