@@ -12,9 +12,13 @@ Each milestone ships as its own PRs and ends with something Master can play from
 | M2 ✓ | Combat in rooms | Doors lock when you enter a fight room; Skirmishers and Brutes spawn; auto attack, dodge, Shield Bash and Ground Slam from the demo; the Warden boss; a healing shrine in the choice room; HP and death | Combat sim in `:game:core` (stats → damage, speed, dodge as in the demo's `derive`), gdx-ai pathfinding and steering |
 | M3 | Look and feel | Sprites, hit flashes, screen shake, telegraph rings, SFX and music | Art pack, KTX assets, shapedrawer, texture atlas, LDtk-drawn room chunks |
 | M4 ✓ | Rewards | Clear screen with loot; gear with % stats; Essence; losing loot on death | `RunResult` carries loot; Room tables for gear and Essence in `:core:data` |
-| M5 | Skills from stats | Skill unlocks driven by STR/VIT/AGI/STA/SENSE; 2–3 equipped skills | Small ability system (cost, cooldown, targeting, effects) |
+| M5 ✓ | Skills from stats | Skill unlocks driven by STR/VIT/AGI/STA/SENSE; 2–3 equipped skills | Small ability system (cost, cooldown, targeting, effects) |
 | M6 | Gate Board and ranks | Daily board of 3–5 gates, E–C ranks with green/yellow/red badges against Power Rating; Caster and Swarm enemies | Board generator, rank scaling, adaptive difficulty 0.85–1.15× |
 | M7 | Hunt and Tower formats, Awakening | One-big-monster Hunt (~4 min); Tower floors; the 3-minute tutorial gate after the first workout | Format rules on top of the generator |
+
+## M5 notes
+
+Skills come on Weapons and Relics and unlock with training levels; see ADR 0017.
 
 ## M4 notes
 
@@ -35,7 +39,7 @@ Built to the loot/gear/Essence proposal Master decided on 2026-12-21
 - Runs, drops and every Forge action are events in the log, so there's no new table and no migration.
 - The 12 new buffs and debuffs and +1 Essence per PR followed in a second PR (ADR 0016).
 - Left for later:
-  - Epic+ signature effects and weapon/relic skills (M5).
+  - Epic+ signature effects.
   - Auto-salvage, cosmetics/Codex loot, and Hunt crafting (M7).
 
 ## M2 notes

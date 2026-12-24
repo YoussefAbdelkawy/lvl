@@ -131,6 +131,8 @@ data class GearDrop(
     val rarity: String,
     val level: Int,
     val affixes: List<AffixDrop>,
+    /** Skill name for Weapons and Relics; null on other slots and on drops from before skills. */
+    val skill: String? = null,
 )
 
 @Serializable

@@ -8,6 +8,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import lvl.core.stats.Skill
 
 /** Things the renderer shows once: numbers, rings, flashes. Drained every frame with [GateRun.drainEvents]. */
 sealed interface CombatEvent {
@@ -34,8 +35,10 @@ class Hunter(var x: Float, var y: Float, val derived: Derived) {
     var faceY = 1f
     var attackIn = 0f
     var dodgeIn = 0f
-    var bashIn = 0f
-    var slamIn = 0f
+    /** Cooldown left on skill 1 and skill 2. */
+    val skillIn = FloatArray(2)
+    /** Seconds left of Iron Skin. */
+    var ironSkin = 0f
     var dashTime = 0f
     var dashX = 0f
     var dashY = 0f
@@ -48,7 +51,12 @@ class Hunter(var x: Float, var y: Float, val derived: Derived) {
  * One gate run, start to finish, as plain state and rules. The libGDX screen feeds it input and draws it; tests
  * drive it directly. Ported from the chosen combat demo; rooms lock while a fight is on, like the spec's beats.
  */
-class GateRun(val gate: Gate, stats: HunterStats) {
+class GateRun(
+    val gate: Gate,
+    stats: HunterStats,
+    /** Skill 1 (weapon) and skill 2 (relic). */
+    val skills: List<Skill> = listOf(Skill.SHIELD_BASH, Skill.GROUND_SLAM),
+) {
     val derived = Derived.of(stats)
     val hunter = Hunter(gate.start.x + 0.5f, gate.start.y + 0.5f, derived)
     val foes = mutableListOf<Foe>()
@@ -114,44 +122,108 @@ class GateRun(val gate: Gate, stats: HunterStats) {
         h.dodgeIn = derived.dodgeCooldown
     }
 
-    /** Shield Bash: a cone in front, staggers an enemy mid wind-up. */
-    fun bash() {
+    /** Use skill 1 (slot 0) or skill 2 (slot 1), if it is off cooldown and there is energy for it. */
+    fun useSkill(slot: Int) {
         val h = hunter
-        if (state != RunState.RUNNING || h.bashIn > 0f || h.energy < Moves.BASH_COST) return
-        h.energy -= Moves.BASH_COST
-        h.bashIn = Moves.BASH_COOLDOWN
-        events += CombatEvent.Cone(h.x, h.y, atan2(h.faceY, h.faceX))
-        for (f in foes.toList()) {
-            if (!f.alive || f.state == FoeState.SPAWNING) continue
-            val dx = f.x - h.x
-            val dy = f.y - h.y
-            val d = hypot(dx, dy)
-            if (d > Moves.BASH_RANGE + f.radius) continue
-            val angle = acos(((dx * h.faceX + dy * h.faceY) / (if (d > 0f) d else 1f)).coerceIn(-1f, 1f))
-            if (angle > Moves.BASH_HALF_ANGLE) continue
-            hit(f, derived.damage * Moves.BASH_MULTIPLIER * derived.skillPower, canCrit = true)
-            if (!f.kind.boss && f.state == FoeState.WIND) {
-                f.state = FoeState.RECOVER
-                f.timer = Moves.BASH_STAGGER
-                events += CombatEvent.Text(f.x, f.y + f.radius + 0.6f, "STAGGER")
+        val skill = skills.getOrNull(slot) ?: return
+        if (state != RunState.RUNNING || h.skillIn[slot] > 0f || h.energy < skill.cost) return
+        h.energy -= skill.cost
+        h.skillIn[slot] = skill.cooldown
+        val power = derived.damage * derived.skillPower
+        when (skill) {
+            Skill.SHIELD_BASH -> {
+                events += CombatEvent.Cone(h.x, h.y, atan2(h.faceY, h.faceX))
+                for (f in targets()) {
+                    val dx = f.x - h.x
+                    val dy = f.y - h.y
+                    val d = hypot(dx, dy)
+                    if (d > Moves.BASH_RANGE + f.radius) continue
+                    val angle = acos(((dx * h.faceX + dy * h.faceY) / (if (d > 0f) d else 1f)).coerceIn(-1f, 1f))
+                    if (angle > Moves.BASH_HALF_ANGLE) continue
+                    hit(f, power * Moves.BASH_MULTIPLIER, canCrit = true)
+                    if (!f.kind.boss && f.state == FoeState.WIND) {
+                        f.state = FoeState.RECOVER
+                        f.timer = Moves.BASH_STAGGER
+                        events += CombatEvent.Text(f.x, f.y + f.radius + 0.6f, "STAGGER")
+                    }
+                }
+            }
+            Skill.CLEAVE -> {
+                events += CombatEvent.Ring(h.x, h.y, Moves.CLEAVE_RADIUS, danger = false)
+                for (f in targets()) {
+                    val d = dist(f.x, f.y, h.x, h.y)
+                    if (d >= Moves.CLEAVE_RADIUS + f.radius) continue
+                    hit(f, power * Moves.CLEAVE_MULTIPLIER, canCrit = true)
+                    if (!f.kind.boss && d > 0f) {
+                        val (nx, ny) = Movement.move(walkable, f.x, f.y, (f.x - h.x) / d * Moves.CLEAVE_KNOCKBACK, (f.y - h.y) / d * Moves.CLEAVE_KNOCKBACK, f.radius)
+                        f.x = nx
+                        f.y = ny
+                    }
+                }
+            }
+            Skill.PIERCING_LUNGE -> {
+                // Everything on the line ahead is hit at once; then the hunter dashes along it, untouchable.
+                val ex = h.x + h.faceX * Moves.LUNGE_LENGTH
+                val ey = h.y + h.faceY * Moves.LUNGE_LENGTH
+                for (f in targets()) {
+                    if (segmentDistance(f.x, f.y, h.x, h.y, ex, ey) < f.radius + Moves.LUNGE_WIDTH) hit(f, power * Moves.LUNGE_MULTIPLIER, canCrit = true)
+                }
+                h.dashX = h.faceX
+                h.dashY = h.faceY
+                h.dashTime = Moves.LUNGE_TIME
+                h.invulnerable = Moves.LUNGE_TIME + 0.1f
+                h.invulnerableSince = -9f
+                events += CombatEvent.Slash(h.x + h.faceX * 1.5f, h.y + h.faceY * 1.5f)
+            }
+            Skill.TWIN_FANGS -> {
+                val f = nearestFoe()?.takeIf { dist(it.x, it.y, h.x, h.y) < Moves.FANGS_RANGE + it.radius } ?: run {
+                    // Nothing in reach: the swing is refunded rather than wasted.
+                    h.energy += skill.cost
+                    h.skillIn[slot] = 0f
+                    return
+                }
+                repeat(2) { hit(f, power * Moves.FANGS_MULTIPLIER, canCrit = true, extraCrit = Moves.FANGS_EXTRA_CRIT) }
+                events += CombatEvent.Slash(f.x, f.y)
+            }
+            Skill.GROUND_SLAM -> {
+                events += CombatEvent.Ring(h.x, h.y, Moves.SLAM_RADIUS, danger = false)
+                for (f in targets()) {
+                    if (dist(f.x, f.y, h.x, h.y) < Moves.SLAM_RADIUS + f.radius) hit(f, power * Moves.SLAM_MULTIPLIER, canCrit = true)
+                }
+            }
+            Skill.SECOND_WIND -> {
+                val heal = derived.maxHp * Moves.SECOND_WIND_HEAL * derived.skillPower
+                h.hp = min(derived.maxHp.toFloat(), h.hp + heal)
+                events += CombatEvent.Healed
+                events += CombatEvent.Text(h.x, h.y + 1f, "+${heal.roundToInt()} HP")
+            }
+            Skill.IRON_SKIN -> {
+                h.ironSkin = Moves.IRON_SKIN_TIME
+                events += CombatEvent.Text(h.x, h.y + 1f, "IRON SKIN")
+            }
+            Skill.STILLNESS -> {
+                events += CombatEvent.Ring(h.x, h.y, Moves.STILLNESS_RADIUS, danger = false)
+                for (f in targets()) if (dist(f.x, f.y, h.x, h.y) < Moves.STILLNESS_RADIUS + f.radius) f.slowed = Moves.STILLNESS_TIME
+            }
+            Skill.HUNTERS_MARK -> {
+                val f = nearestFoe() ?: run {
+                    h.energy += skill.cost
+                    h.skillIn[slot] = 0f
+                    return
+                }
+                f.marked = Moves.MARK_TIME
+                events += CombatEvent.Text(f.x, f.y + f.radius + 0.6f, "MARKED")
             }
         }
     }
 
-    /** Ground Slam: big ring around you. */
-    fun slam() {
-        val h = hunter
-        if (state != RunState.RUNNING || h.slamIn > 0f || h.energy < Moves.SLAM_COST) return
-        h.energy -= Moves.SLAM_COST
-        h.slamIn = Moves.SLAM_COOLDOWN
-        events += CombatEvent.Ring(h.x, h.y, Moves.SLAM_RADIUS, danger = false)
-        for (f in foes.toList()) {
-            if (!f.alive || f.state == FoeState.SPAWNING) continue
-            if (dist(f.x, f.y, h.x, h.y) < Moves.SLAM_RADIUS + f.radius) {
-                hit(f, derived.damage * Moves.SLAM_MULTIPLIER * derived.skillPower, canCrit = true)
-            }
-        }
-    }
+    /** Skill 1 with the default loadout. Kept for tests and the keyboard. */
+    fun bash() = useSkill(0)
+
+    /** Skill 2 with the default loadout. */
+    fun slam() = useSkill(1)
+
+    private fun targets() = foes.filter { it.alive && it.state != FoeState.SPAWNING }
 
     // ---- simulation ----
 
@@ -187,8 +259,9 @@ class GateRun(val gate: Gate, stats: HunterStats) {
 
         h.invulnerable -= dt
         h.dodgeIn -= dt
-        h.bashIn -= dt
-        h.slamIn -= dt
+        h.skillIn[0] -= dt
+        h.skillIn[1] -= dt
+        h.ironSkin -= dt
         h.hurtFlash -= dt
         h.attackIn -= dt
         h.energy = min(Moves.MAX_ENERGY, h.energy + derived.energyRegen * dt)
@@ -286,7 +359,11 @@ class GateRun(val gate: Gate, stats: HunterStats) {
         }
     }
 
-    private fun updateFoe(f: Foe, dt: Float) {
+    private fun updateFoe(f: Foe, realDt: Float) {
+        f.slowed -= realDt
+        f.marked -= realDt
+        // Stillness: half speed for movement and wind-ups alike.
+        val dt = if (f.slowed > 0f) realDt * Moves.STILLNESS_SCALE else realDt
         val h = hunter
         val dx = h.x - f.x
         val dy = h.y - f.y
@@ -468,9 +545,10 @@ class GateRun(val gate: Gate, stats: HunterStats) {
         }
     }
 
-    private fun hit(f: Foe, amount: Float, canCrit: Boolean) {
-        val crit = canCrit && rng.nextFloat() < derived.critChance
-        val dmg = (amount * (if (crit) 2f else 1f) * (if (f.kind.armored) derived.armorBreak else 1f)).roundToInt()
+    private fun hit(f: Foe, amount: Float, canCrit: Boolean, extraCrit: Float = 0f) {
+        val crit = canCrit && rng.nextFloat() < derived.critChance + extraCrit
+        val mark = if (f.marked > 0f) Moves.MARK_MULTIPLIER else 1f
+        val dmg = (amount * mark * (if (crit) 2f else 1f) * (if (f.kind.armored) derived.armorBreak else 1f)).roundToInt()
         f.hp -= dmg
         damageDealt += dmg
         events += CombatEvent.Damage(f.x, f.y + f.radius + 0.3f, dmg, crit)
@@ -488,11 +566,12 @@ class GateRun(val gate: Gate, stats: HunterStats) {
             }
             return
         }
-        h.hp -= amount
-        damageTaken += amount
+        val taken = if (h.ironSkin > 0f) (amount * Moves.IRON_SKIN_SHARE).roundToInt() else amount
+        h.hp -= taken
+        damageTaken += taken
         h.hurtFlash = 0.2f
-        events += CombatEvent.HunterHurt(amount)
-        events += CombatEvent.Damage(h.x, h.y + 0.9f, -amount, crit = false)
+        events += CombatEvent.HunterHurt(taken)
+        events += CombatEvent.Damage(h.x, h.y + 0.9f, -taken, crit = false)
     }
 
     fun nearestFoe(): Foe? = foes.filter { it.alive && it.state != FoeState.SPAWNING }
@@ -505,5 +584,14 @@ class GateRun(val gate: Gate, stats: HunterStats) {
         private const val REPATH = 0.4f
 
         private fun dist(ax: Float, ay: Float, bx: Float, by: Float) = hypot(ax - bx, ay - by)
+
+        /** Distance from (px, py) to the segment from (ax, ay) to (bx, by). */
+        internal fun segmentDistance(px: Float, py: Float, ax: Float, ay: Float, bx: Float, by: Float): Float {
+            val vx = bx - ax
+            val vy = by - ay
+            val len2 = vx * vx + vy * vy
+            val t = if (len2 == 0f) 0f else (((px - ax) * vx + (py - ay) * vy) / len2).coerceIn(0f, 1f)
+            return dist(px, py, ax + t * vx, ay + t * vy)
+        }
     }
 }

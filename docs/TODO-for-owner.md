@@ -28,7 +28,7 @@ Collected while building Phase 1. Each item says what I did instead, so nothing 
   thumb; attacks are automatic; Dodge, Bash and Slam are on the right. Red rings and lines are warnings. Heal at
   the green shrine, beat the Warden, step on the gold portal. Back in the app, the drops show under "Last run";
   equip them and watch the stats at the top rise. Tap Forge on an item to refine or reroll it with
-  Essence from your workouts. Tell Claude what felt too easy, too hard or awkward.
+  Essence from your workouts. Weapons and Relics carry a skill; the Skills list shows what each needs. Tell Claude what felt too easy, too hard or awkward.
 - [ ] **First run:** uninstall, install, and go through onboarding. At the end Android should ask for notifications
   once. Pick "Import my history" once to check it lands on the import screen.
 - [ ] **Reminder:** set the reminder a few minutes ahead in Settings on a training day, don't log anything, and lock

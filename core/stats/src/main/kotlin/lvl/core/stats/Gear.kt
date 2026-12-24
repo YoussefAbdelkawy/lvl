@@ -39,6 +39,8 @@ data class GearItem(
     val affixes: List<Affix>,
     /** Forge refine steps, 0 to [Forge.MAX_REFINE]. Each adds 10% of every affix's value. */
     val refine: Int = 0,
+    /** Weapons set skill 1 and Relics skill 2. Null on other slots and on gear from before skills. */
+    val skill: Skill? = null,
 ) {
     /**
      * How much of this item counts for a hunter at [hunterLevel]. An item stops scaling at its own level: once you
@@ -154,7 +156,12 @@ object LootEngine {
         val affixes = mutableListOf<Affix>()
         repeat(rarity.affixes) { affixes += affix(rng, rarity, affixes.map { it.stat }) }
         val name = "${PREFIX.getValue(affixes.first().stat)} ${NAMES.getValue(slot).random(rng)}"
-        return GearItem(id, name, slot, rarity, level.coerceAtLeast(0), affixes)
+        val skill = when (slot) {
+            GearSlot.WEAPON -> Skill.dropsFor(SkillSlot.WEAPON).random(rng)
+            GearSlot.RELIC -> Skill.dropsFor(SkillSlot.RELIC).random(rng)
+            else -> null
+        }
+        return GearItem(id, name, slot, rarity, level.coerceAtLeast(0), affixes, skill = skill)
     }
 }
 
@@ -191,6 +198,16 @@ data class Armory(
         LootEngine.MAX_GEAR_BONUS,
         worn.values.sumOf { item -> item.affixes.filter { it.stat == stat }.sumOf { item.effective(it, hunterLevel) } } / 100.0,
     )
+
+    /**
+     * The two skills a Gate run gets: the worn Weapon's and Relic's, when the hunter's [levels] meet their need, else
+     * the slot's default.
+     */
+    fun skills(levels: Map<Stat, Int>): Pair<Skill, Skill> {
+        fun pick(slot: EquipSlot, skillSlot: SkillSlot) =
+            worn[slot]?.skill?.takeIf { it.slot == skillSlot && it.unlocked(levels) } ?: Skill.defaultFor(skillSlot)
+        return pick(EquipSlot.WEAPON, SkillSlot.WEAPON) to pick(EquipSlot.RELIC, SkillSlot.RELIC)
+    }
 
     fun dropped(new: List<GearItem>, shards: Int = 0) = copy(items = items + new.associateBy { it.id }, shards = this.shards + shards)
 

@@ -43,6 +43,10 @@ class Foe(val id: Int, val kind: FoeKind, var x: Float, var y: Float, val maxHp:
     var aimY = 0f
     var hitDone = false
 
+    /** Seconds left of Stillness (half speed) and Hunter's Mark (+50% damage taken). */
+    var slowed = 0f
+    var marked = 0f
+
     /** Boss only: time to the next attack, and which one. */
     var cooldown = 1.2f
     var nextAttack = FoeAttack.SLAM

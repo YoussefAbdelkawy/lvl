@@ -4,8 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
+import lvl.core.stats.Skill
 
-/** What the app hands the game: the hunter's stats and a seed (the seed picks the gate layout). Grows in Phase 2 (gear, gate rank). */
+/** What the app hands the game: the hunter's stats, the two skills from their gear, and a seed (the seed picks the gate layout). */
 data class RunConfig(
     val seed: Long,
     val str: Int,
@@ -13,18 +14,24 @@ data class RunConfig(
     val agi: Int,
     val sta: Int,
     val sense: Int,
+    val skill1: Skill = Skill.SHIELD_BASH,
+    val skill2: Skill = Skill.GROUND_SLAM,
 ) {
     fun toIntent(context: Context) = Intent(context, GameActivity::class.java)
         .putExtra(SEED, seed)
         .putExtra(STATS, intArrayOf(str, vit, agi, sta, sense))
+        .putExtra(SKILLS, arrayOf(skill1.name, skill2.name))
 
     companion object {
         private const val SEED = "lvl.game.seed"
         private const val STATS = "lvl.game.stats"
+        private const val SKILLS = "lvl.game.skills"
 
         fun from(intent: Intent): RunConfig {
             val s = intent.getIntArrayExtra(STATS) ?: IntArray(5)
-            return RunConfig(intent.getLongExtra(SEED, 0L), s[0], s[1], s[2], s[3], s[4])
+            val k = intent.getStringArrayExtra(SKILLS).orEmpty()
+            fun skill(i: Int, fallback: Skill) = Skill.entries.firstOrNull { it.name == k.getOrNull(i) } ?: fallback
+            return RunConfig(intent.getLongExtra(SEED, 0L), s[0], s[1], s[2], s[3], s[4], skill(0, Skill.SHIELD_BASH), skill(1, Skill.GROUND_SLAM))
         }
     }
 }

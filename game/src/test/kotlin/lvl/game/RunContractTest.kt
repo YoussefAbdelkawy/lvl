@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import lvl.core.stats.Skill
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -13,10 +14,18 @@ class RunContractTest {
 
     @Test
     fun configSurvivesTheIntent() {
-        val config = RunConfig(seed = 42, str = 1, vit = 2, agi = 3, sta = 4, sense = 5)
+        val config = RunConfig(seed = 42, str = 1, vit = 2, agi = 3, sta = 4, sense = 5, skill1 = Skill.PIERCING_LUNGE, skill2 = Skill.STILLNESS)
         val intent = contract.createIntent(ApplicationProvider.getApplicationContext(), config)
         assertThat(intent.component?.className).isEqualTo(GameActivity::class.java.name)
         assertThat(RunConfig.from(intent)).isEqualTo(config)
+    }
+
+    @Test
+    fun missingSkillsFallBackToTheDefaults() {
+        val intent = contract.createIntent(ApplicationProvider.getApplicationContext(), RunConfig(1, 0, 0, 0, 0, 0))
+        intent.removeExtra("lvl.game.skills")
+        assertThat(RunConfig.from(intent).skill1).isEqualTo(Skill.SHIELD_BASH)
+        assertThat(RunConfig.from(intent).skill2).isEqualTo(Skill.GROUND_SLAM)
     }
 
     @Test

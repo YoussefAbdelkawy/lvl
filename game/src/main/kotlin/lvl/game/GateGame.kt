@@ -35,8 +35,8 @@ import kotlin.math.min
 
 /**
  * Phase 2: an E-rank gate with combat. Rules live in `:game:core` ([GateRun]); this class only reads input and
- * draws. Move with the floating stick on the left; the hunter attacks the nearest enemy by itself; Dodge, Bash
- * and Slam are the buttons on the right (Space, J and K on a keyboard).
+ * draws. Move with the floating stick on the left; the hunter attacks the nearest enemy by itself; Dodge and the two
+ * skills (from the worn Weapon and Relic) are the buttons on the right (Space, J and K on a keyboard).
  */
 class GateGame(
     private val config: RunConfig,
@@ -65,6 +65,7 @@ class GateGame(
         run = GateRun(
             GateGenerator.generate(config.seed),
             HunterStats(config.str, config.vit, config.agi, config.sta, config.sense),
+            listOf(config.skill1, config.skill2),
         )
         shapes = ShapeRenderer()
         batch = SpriteBatch()
@@ -109,8 +110,8 @@ class GateGame(
         if (run.state == RunState.RUNNING) {
             val dir = input.direction()
             if (input.consumeDodge()) run.dodge(dir.x, dir.y)
-            if (input.consumeBash()) run.bash()
-            if (input.consumeSlam()) run.slam()
+            if (input.consumeBash()) run.useSkill(0)
+            if (input.consumeSlam()) run.useSkill(1)
             run.step(dt, dir.x, dir.y)
             run.drainEvents().forEach(::onEvent)
             if (run.state != RunState.RUNNING) endTimer = if (run.state == RunState.DEAD) 2.2f else 1.4f
@@ -258,8 +259,13 @@ class GateGame(
             val col = if (f.kind == FoeKind.SKIRMISHER) SKIRMISHER else BRUTE
             val rise = if (f.state == FoeState.SPAWNING) 1f - (f.timer / Foe.SPAWN_TIME).coerceIn(0f, 1f) else 1f
             val r = f.radius * (0.4f + 0.6f * rise)
-            // Glow, coloured outline, dark core.
-            shapes.setColor(col.r, col.g, col.b, 0.18f * rise)
+            // Glow, coloured outline, dark core. Stillness tints the glow cyan; Hunter's Mark adds a red halo.
+            if (f.marked > 0f) {
+                shapes.setColor(DANGER.r, DANGER.g, DANGER.b, 0.45f)
+                shapes.circle(f.x, f.y, r * 2.1f, 24)
+            }
+            val glow = if (f.slowed > 0f) CYAN else col
+            shapes.setColor(glow.r, glow.g, glow.b, (if (f.slowed > 0f) 0.4f else 0.18f) * rise)
             shapes.circle(f.x, f.y, r * 1.7f, 24)
             shapes.setColor(col.r, col.g, col.b, rise)
             body(f, r)
@@ -453,7 +459,7 @@ class GateGame(
         private val current = Vector2()
         private val out = Vector2()
         private val knob = Vector2()
-        private val buttons = listOf(Button("DODGE"), Button("BASH"), Button("SLAM"))
+        private val buttons = listOf(Button("DODGE"), Button(config.skill1.short), Button(config.skill2.short))
         private var dodge = false
         private var bash = false
         private var slam = false
@@ -546,10 +552,10 @@ class GateGame(
             val dt = Gdx.graphics.deltaTime
             val cooldowns = floatArrayOf(
                 h.dodgeIn / run.derived.dodgeCooldown,
-                h.bashIn / Moves.BASH_COOLDOWN,
-                h.slamIn / Moves.SLAM_COOLDOWN,
+                h.skillIn[0] / run.skills[0].cooldown,
+                h.skillIn[1] / run.skills[1].cooldown,
             )
-            val affordable = booleanArrayOf(true, h.energy >= Moves.BASH_COST, h.energy >= Moves.SLAM_COST)
+            val affordable = booleanArrayOf(true, h.energy >= run.skills[0].cost, h.energy >= run.skills[1].cost)
             buttons.forEachIndexed { i, b ->
                 b.pressed -= dt
                 val cd = cooldowns[i]
