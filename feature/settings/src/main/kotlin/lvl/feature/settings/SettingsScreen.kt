@@ -70,6 +70,8 @@ class SettingsViewModel @Inject constructor(
     fun unit(u: WeightUnit) = viewModelScope.launch { settings.setUnit(u) }
     fun rest(seconds: Int?) = viewModelScope.launch { settings.setRestSeconds(seconds) }
     fun focus(on: Boolean) = viewModelScope.launch { settings.setFocusMode(on) }
+    fun sound(on: Boolean) = viewModelScope.launch { settings.setSound(on) }
+    fun music(on: Boolean) = viewModelScope.launch { settings.setMusic(on) }
 
     /** At least one training day stays selected: an empty week would turn every day into a rest day by accident. */
     fun toggleDay(d: DayOfWeek) = viewModelScope.launch {
@@ -197,6 +199,12 @@ fun SettingsScreen(
         Panel(Modifier.fillMaxWidth()) {
             SwitchRow("Focus mode", settings.focusMode, vm::focus)
             Hint("A plain tracker: hides quests, Essence and rewards. Your stats keep growing in the background.")
+        }
+
+        SectionLabel("Gate sound")
+        Panel(Modifier.fillMaxWidth()) {
+            SwitchRow("Sound effects", settings.soundOn, vm::sound)
+            SwitchRow("Music", settings.musicOn, vm::music)
         }
 
         SectionLabel("Your data")

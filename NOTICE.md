@@ -50,3 +50,9 @@ License 1.1; see [core/designsystem/OFL-fonts.txt](core/designsystem/OFL-fonts.t
 
 The `game` modules use [libGDX](https://libgdx.com/) and [gdx-ai](https://github.com/libgdx/gdx-ai) (enemy
 pathfinding) under the Apache License 2.0.
+
+## Game audio
+
+Every sound effect and both music loops in `game/src/main/assets/audio/` are synthesized from code by
+[tools/audio/make_audio.py](tools/audio/make_audio.py) and are part of lvl under the AGPL-3.0. No third-party
+audio is bundled.

@@ -39,6 +39,9 @@ data class Settings(
     /** Optional, for the health base formulas (max heart rate, fitness categories). Never leaves the phone. */
     val birthYear: Int? = null,
     val sex: Sex? = null,
+    /** Gate sound effects and music. */
+    val soundOn: Boolean = true,
+    val musicOn: Boolean = true,
 ) {
     fun profile(today: LocalDate) = Profile(age = birthYear?.let { today.year - it }?.takeIf { it in 10..110 }, sex = sex)
 
@@ -71,6 +74,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val unanswered = intPreferencesKey("reminders_unanswered")
         val birthYear = intPreferencesKey("birth_year")
         val sex = stringPreferencesKey("sex")
+        val soundOn = booleanPreferencesKey("sound_on")
+        val musicOn = booleanPreferencesKey("music_on")
     }
 
     val settings: Flow<Settings> = context.store.data.map { p ->
@@ -85,6 +90,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             onboarded = p[Keys.onboarded] ?: false,
             birthYear = p[Keys.birthYear],
             sex = p[Keys.sex]?.let { runCatching { Sex.valueOf(it) }.getOrNull() },
+            soundOn = p[Keys.soundOn] ?: true,
+            musicOn = p[Keys.musicOn] ?: true,
         )
     }
 
@@ -96,6 +103,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
 
     suspend fun setTrainingDays(days: Set<DayOfWeek>) = edit { it[Keys.days] = days.sorted().joinToString(",") { d -> d.value.toString() } }
     suspend fun setFocusMode(on: Boolean) = edit { it[Keys.focus] = on }
+    suspend fun setSound(on: Boolean) = edit { it[Keys.soundOn] = on }
+    suspend fun setMusic(on: Boolean) = edit { it[Keys.musicOn] = on }
     suspend fun setReminder(on: Boolean, minutes: Int) = edit { it[Keys.reminderOn] = on; it[Keys.reminderMinutes] = minutes.coerceIn(0, 24 * 60 - 1) }
     suspend fun setOnboarded(done: Boolean) = edit { it[Keys.onboarded] = done }
     suspend fun setBirthYear(year: Int?) = edit { if (year == null) it.remove(Keys.birthYear) else it[Keys.birthYear] = year }

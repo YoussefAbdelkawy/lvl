@@ -86,6 +86,17 @@ class SettingsFlowTest {
     }
 
     @Test
+    fun gateSoundSwitchesSave() {
+        openSettings()
+        compose.onNodeWithText("Sound effects").performScrollTo().performClick()
+        compose.onNodeWithText("Music").performScrollTo().performClick()
+        waitForSettings { !it.soundOn && !it.musicOn }
+        val s = runBlocking { settings.current() }
+        assertThat(s.soundOn).isFalse()
+        assertThat(s.musicOn).isFalse()
+    }
+
+    @Test
     fun theLastTrainingDayCannotBeRemoved() {
         runBlocking { settings.setTrainingDays(setOf(DayOfWeek.MONDAY)) }
         openSettings()

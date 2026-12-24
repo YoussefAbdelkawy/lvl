@@ -15,6 +15,7 @@ import lvl.core.data.GearRepository
 import lvl.core.data.GearState
 import lvl.core.data.HunterRepository
 import lvl.core.data.QuestRepository
+import lvl.core.data.SettingsRepository
 import lvl.core.stats.Armory
 import lvl.core.stats.BoardGate
 import lvl.core.stats.GateBoard
@@ -34,6 +35,8 @@ data class GatesState(
     val levels: Map<Stat, Int> = emptyMap(),
     /** Today's Gate Board, rolled from the date and your Power Rating. */
     val board: List<BoardGate> = emptyList(),
+    val sound: Boolean = true,
+    val music: Boolean = true,
 ) {
     /** The two skills a run gets from the worn Weapon and Relic. */
     val skills get() = gear.armory.skills(levels)
@@ -57,19 +60,23 @@ class GatesViewModel @Inject constructor(
     quests: QuestRepository,
     private val gearRepo: GearRepository,
     private val clock: Clock,
+    settings: SettingsRepository,
 ) : ViewModel() {
-    val state = combine(hunter.observeState(), quests.observeBoard(), gearRepo.observe()) { h, board, gear ->
+    val state = combine(hunter.observeState(), quests.observeBoard(), gearRepo.observe(), settings.settings) { h, board, gear, prefs ->
         val stats = gateStats(h, gear.armory)
         // The board re-rolls at local midnight.
         val day = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
-        GatesState(stats, board.essence, gear, h.level, h.stats.mapValues { it.value.level }, GateBoard.today(day, GateBoard.power(stats)))
+        GatesState(
+            stats, board.essence, gear, h.level, h.stats.mapValues { it.value.level }, GateBoard.today(day, GateBoard.power(stats)),
+            sound = prefs.soundOn, music = prefs.musicOn,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GatesState())
 
     fun config(gate: BoardGate): RunConfig {
         val st = state.value
         val s = st.stats
         val (skill1, skill2) = st.skills
-        return RunConfig(gate.seed, s[0], s[1], s[2], s[3], s[4], skill1, skill2, gate.rank, gate.threats, st.difficulty(gate.rank), gate.format)
+        return RunConfig(gate.seed, s[0], s[1], s[2], s[3], s[4], skill1, skill2, gate.rank, gate.threats, st.difficulty(gate.rank), gate.format, st.sound, st.music)
     }
 
     fun finish(result: RunResult) {

@@ -63,6 +63,9 @@ class GateGame(
     private var reported = false
     private var shake = 0f
     private var clock = 0f
+    private var freeze = 0f
+    private var warned = emptySet<Int>()
+    private val audio = GateAudio(config.sound, config.music)
 
     override fun create() {
         run = GateRun(
@@ -80,6 +83,8 @@ class GateGame(
         camera.position.set(run.hunter.x, run.hunter.y, 0f)
         Gdx.input.inputProcessor = input
         startedAt = TimeUtils.millis()
+        audio.load()
+        audio.music("gate")
     }
 
     override fun resize(width: Int, height: Int) {
@@ -111,15 +116,43 @@ class GateGame(
         drawHud()
     }
 
+    private fun useSkill(slot: Int) {
+        val before = run.hunter.skillIn[slot]
+        run.useSkill(slot)
+        if (run.hunter.skillIn[slot] > before) {
+            val heavy = run.skills[slot] == lvl.core.stats.Skill.GROUND_SLAM || run.skills[slot] == lvl.core.stats.Skill.CLEAVE
+            audio.play(if (heavy) "boom" else "skill")
+        }
+    }
+
+    /** A soft warning sound the moment an enemy starts winding up an attack. */
+    private fun warnTelegraphs() {
+        val winding = run.foes.filter { it.state == FoeState.WIND }.map { it.id }.toSet()
+        if ((winding - warned).isNotEmpty()) audio.play("warn", volume = 0.6f)
+        warned = winding
+    }
+
     private fun update(dt: Float) {
         if (run.state == RunState.RUNNING) {
             val dir = input.direction()
-            if (input.consumeDodge()) run.dodge(dir.x, dir.y)
-            if (input.consumeBash()) run.useSkill(0)
-            if (input.consumeSlam()) run.useSkill(1)
-            run.step(dt, dir.x, dir.y)
+            val h = run.hunter
+            if (input.consumeDodge()) {
+                val before = h.dodgeIn
+                run.dodge(dir.x, dir.y)
+                if (h.dodgeIn > before) audio.play("dodge")
+            }
+            if (input.consumeBash()) useSkill(0)
+            if (input.consumeSlam()) useSkill(1)
+            // Hit-stop: a few frames' pause on crits and kills makes hits land.
+            if (freeze > 0f) freeze -= dt else run.step(dt, dir.x, dir.y)
+            if (h.dashTime > 0f) effects += Effect.Ghost(h.x, h.y)
+            warnTelegraphs()
             run.drainEvents().forEach(::onEvent)
-            if (run.state != RunState.RUNNING) endTimer = if (run.state == RunState.DEAD) 2.2f else 1.4f
+            if (run.state != RunState.RUNNING) {
+                endTimer = if (run.state == RunState.DEAD) 2.2f else 1.4f
+                audio.stopMusic()
+                audio.play(if (run.state == RunState.DEAD) "defeat" else "victory")
+            }
         } else if (endTimer > 0f) {
             endTimer -= dt
             if (endTimer <= 0f && !reported) {
@@ -158,21 +191,50 @@ class GateGame(
                     else -> TEXT
                 }
                 effects += Effect.Number(e.x, e.y, text, color)
+                if (e.amount > 0) audio.play(if (e.crit) "crit" else "hit", pitch = MathUtils.random(0.92f, 1.08f))
+                if (e.crit) freeze = max(freeze, 0.04f)
             }
-            is CombatEvent.Ring -> effects += Effect.Ring(e.x, e.y, e.radius, if (e.danger) DANGER else CYAN)
+            is CombatEvent.Ring -> {
+                effects += Effect.Ring(e.x, e.y, e.radius, if (e.danger) DANGER else CYAN)
+                if (e.danger) {
+                    audio.play("impact")
+                    shake = max(shake, 0.12f)
+                }
+            }
             is CombatEvent.Cone -> effects += Effect.Cone(e.x, e.y, e.angle)
             is CombatEvent.Slash -> effects += Effect.Slash(e.x, e.y)
             is CombatEvent.Text -> effects += Effect.Number(e.x, e.y, e.text, if (e.important) GOLD else CYAN, life = 1.4f)
-            is CombatEvent.FoeDied -> effects += Effect.Ring(e.x, e.y, e.radius * 2f, MUTED)
-            is CombatEvent.HunterHurt -> shake = 0.25f
-            is CombatEvent.RoomLocked -> effects += Effect.Banner("[ SYSTEM ] HOSTILES DETECTED")
-            is CombatEvent.RoomCleared ->
-                if (run.gate.rooms[e.room].role != RoomRole.BOSS) effects += Effect.Banner("[ SYSTEM ] ROOM CLEARED")
-            CombatEvent.PortalOpened -> effects += Effect.Banner("[ SYSTEM ] THE PORTAL IS OPEN")
+            is CombatEvent.FoeDied -> {
+                effects += Effect.Ring(e.x, e.y, e.radius * 2f, MUTED)
+                effects += Effect.Burst(e.x, e.y, e.radius)
+                audio.play("die", pitch = MathUtils.random(0.9f, 1.1f))
+                // Bosses get a longer pause and a big shake.
+                val big = e.radius > 1f
+                freeze = max(freeze, if (big) 0.18f else 0.05f)
+                if (big) shake = max(shake, 0.5f)
+            }
+            is CombatEvent.HunterHurt -> {
+                shake = 0.25f
+                audio.play("hurt")
+            }
+            is CombatEvent.RoomLocked -> {
+                effects += Effect.Banner("[ SYSTEM ] HOSTILES DETECTED")
+                audio.play("lock")
+                if (run.gate.rooms[e.room].role == RoomRole.BOSS) audio.music("boss")
+            }
+            is CombatEvent.RoomCleared -> if (run.gate.rooms[e.room].role != RoomRole.BOSS) {
+                effects += Effect.Banner("[ SYSTEM ] ROOM CLEARED")
+                audio.play("clear")
+            }
+            CombatEvent.PortalOpened -> {
+                effects += Effect.Banner("[ SYSTEM ] THE PORTAL IS OPEN")
+                audio.play("portal")
+                audio.music("gate")
+            }
             // The buff cards are drawn from run.offer.
             CombatEvent.BoonOffered -> Unit
             CombatEvent.Healed -> effects += Effect.Banner("[ SYSTEM ] THE SHRINE RESTORES YOU")
-            CombatEvent.PerfectDodge -> Unit
+            CombatEvent.PerfectDodge -> audio.play("perfect")
         }
     }
 
@@ -293,7 +355,9 @@ class GateGame(
             shapes.circle(f.x, f.y, r * 1.7f, 24)
             shapes.setColor(col.r, col.g, col.b, rise)
             body(f, r)
-            shapes.setColor(PANEL.r, PANEL.g, PANEL.b, rise)
+            // A white flash for a moment after each hit.
+            val inner = if (f.flash > 0f) TEXT else PANEL
+            shapes.setColor(inner.r, inner.g, inner.b, rise)
             body(f, r * 0.72f)
             if (f.elite) {
                 shapes.setColor(GOLD.r, GOLD.g, GOLD.b, rise)
@@ -354,6 +418,22 @@ class GateGame(
                 is Effect.Slash -> {
                     shapes.setColor(TEXT.r, TEXT.g, TEXT.b, 0.6f * (1f - k))
                     shapes.circle(e.x, e.y, 0.4f * (0.5f + k), 16)
+                }
+                is Effect.Burst -> {
+                    // Shards flying out of a dead enemy.
+                    shapes.setColor(TEXT.r, TEXT.g, TEXT.b, 0.8f * (1f - k))
+                    val dist = e.radius + k * (0.8f + e.radius)
+                    e.angles.forEach { a ->
+                        val px = e.x + MathUtils.cos(a) * dist
+                        val py = e.y + MathUtils.sin(a) * dist
+                        val sz = 0.12f * (1f - k) + 0.03f
+                        shapes.rect(px - sz / 2, py - sz / 2, sz, sz)
+                    }
+                }
+                is Effect.Ghost -> {
+                    // A fading after-image while dashing.
+                    shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.35f * (1f - k))
+                    shapes.circle(e.x, e.y, Moves.HUNTER_RADIUS * (1f - 0.3f * k), 20)
                 }
                 is Effect.Number, is Effect.Banner -> Unit
             }
@@ -489,6 +569,11 @@ class GateGame(
         batch.end()
     }
 
+    private fun pick(index: Int) {
+        run.choose(index)
+        audio.play("boon")
+    }
+
     /** Where the three Tower buff cards sit, stacked in the middle of the screen. */
     private fun boonCards(w: Float, h: Float): List<Rectangle> {
         val cw = w * 0.84f
@@ -504,6 +589,7 @@ class GateGame(
     }
 
     override fun dispose() {
+        audio.dispose()
         shapes.dispose()
         batch.dispose()
         font.dispose()
@@ -518,6 +604,10 @@ class GateGame(
         class Slash(val x: Float, val y: Float) : Effect(0.15f)
         class Number(val x: Float, val y: Float, val text: String, val color: Color, life: Float = 0.8f) : Effect(life)
         class Banner(val text: String) : Effect(1.8f)
+        class Burst(val x: Float, val y: Float, val radius: Float) : Effect(0.45f) {
+            val angles = FloatArray(10) { it * MathUtils.PI2 / 10 + MathUtils.random(-0.25f, 0.25f) }
+        }
+        class Ghost(val x: Float, val y: Float) : Effect(0.2f)
     }
 
     /** Floating stick on the left, three skill buttons on the right; keyboard for the emulator. */
@@ -547,7 +637,7 @@ class GateGame(
                 tmp.set(screenX.toFloat(), screenY.toFloat(), 0f)
                 hud.unproject(tmp)
                 boonCards(hud.viewportWidth, hud.viewportHeight).indexOfFirst { it.contains(tmp.x, tmp.y) }
-                    .takeIf { it >= 0 }?.let(run::choose)
+                    .takeIf { it >= 0 }?.let(::pick)
                 stickPointer = -1
                 return true
             }
@@ -587,9 +677,9 @@ class GateGame(
         override fun keyDown(keycode: Int): Boolean {
             if (run.offer != null) {
                 when (keycode) {
-                    Input.Keys.NUM_1 -> run.choose(0)
-                    Input.Keys.NUM_2 -> run.choose(1)
-                    Input.Keys.NUM_3 -> run.choose(2)
+                    Input.Keys.NUM_1 -> pick(0)
+                    Input.Keys.NUM_2 -> pick(1)
+                    Input.Keys.NUM_3 -> pick(2)
                     else -> return false
                 }
                 return true

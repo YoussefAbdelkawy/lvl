@@ -25,6 +25,8 @@ data class RunConfig(
     val threats: List<Threat> = DEFAULT_THREATS,
     val difficulty: Float = 1f,
     val format: GateFormat = GateFormat.GATE,
+    val sound: Boolean = true,
+    val music: Boolean = true,
 ) {
     fun toIntent(context: Context) = Intent(context, GameActivity::class.java)
         .putExtra(SEED, seed)
@@ -34,6 +36,8 @@ data class RunConfig(
         .putExtra(THREATS, threats.map { it.name }.toTypedArray())
         .putExtra(DIFFICULTY, difficulty)
         .putExtra(FORMAT, format.name)
+        .putExtra(SOUND, sound)
+        .putExtra(MUSIC, music)
 
     companion object {
         private const val SEED = "lvl.game.seed"
@@ -43,6 +47,8 @@ data class RunConfig(
         private const val THREATS = "lvl.game.threats"
         private const val DIFFICULTY = "lvl.game.difficulty"
         private const val FORMAT = "lvl.game.format"
+        private const val SOUND = "lvl.game.sound"
+        private const val MUSIC = "lvl.game.music"
 
         /** The M2 gate: Skirmishers and Brutes. */
         val DEFAULT_THREATS = listOf(Threat.SKIRMISHER, Threat.BRUTE)
@@ -60,6 +66,8 @@ data class RunConfig(
                 skill(0, Skill.SHIELD_BASH), skill(1, Skill.GROUND_SLAM),
                 rank, threats, intent.getFloatExtra(DIFFICULTY, 1f).coerceIn(0.85f, 1.15f),
                 GateFormat.entries.firstOrNull { it.name == intent.getStringExtra(FORMAT) } ?: GateFormat.GATE,
+                intent.getBooleanExtra(SOUND, true),
+                intent.getBooleanExtra(MUSIC, true),
             )
         }
     }

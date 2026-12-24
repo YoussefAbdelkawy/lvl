@@ -18,7 +18,7 @@ class RunContractTest {
     fun configSurvivesTheIntent() {
         val config = RunConfig(
             seed = 42, str = 1, vit = 2, agi = 3, sta = 4, sense = 5, skill1 = Skill.PIERCING_LUNGE, skill2 = Skill.STILLNESS,
-            rank = 'C', threats = listOf(Threat.SWARM, Threat.CASTER), difficulty = 0.91f, format = GateFormat.HUNT,
+            rank = 'C', threats = listOf(Threat.SWARM, Threat.CASTER), difficulty = 0.91f, format = GateFormat.HUNT, sound = false, music = false,
         )
         val intent = contract.createIntent(ApplicationProvider.getApplicationContext(), config)
         assertThat(intent.component?.className).isEqualTo(GameActivity::class.java.name)
