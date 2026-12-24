@@ -178,7 +178,7 @@ internal fun ExerciseCardDeck(
         val card = cards.getOrNull(page) ?: return@HorizontalPager
         val current = state.settledPage == page
         Box(Modifier.fillMaxSize().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
-            FlipCard(card, current, page in revealed, { onRevealed(page) }, { onEdit(page) }, Modifier.widthIn(max = 340.dp).heightIn(max = 500.dp).fillMaxSize())
+            FlipCard(card, current, page in revealed, { onRevealed(page) }, { onEdit(page) }, Modifier.widthIn(max = 340.dp).heightIn(max = 540.dp).fillMaxSize())
         }
     }
 }
@@ -206,7 +206,7 @@ private fun FlipCard(card: CardFace, current: Boolean, revealed: Boolean, onReve
             cameraDistance = 14f * density
         }.then(if (current) Modifier.glow(color, CARD_CORNER) else Modifier),
     ) {
-        if (turn.value > 90f) CardBack(Modifier.fillMaxSize()) else CardFront(card, color, onEdit, Modifier.fillMaxSize())
+        if (turn.value > 90f) CardBack(Modifier.fillMaxSize()) else CardFront(card, color, playing = current && turn.value == 0f, onEdit, Modifier.fillMaxSize())
     }
 }
 
@@ -220,12 +220,12 @@ private fun CardBack(modifier: Modifier) {
 }
 
 @Composable
-private fun CardFront(card: CardFace, color: Color, onEdit: () -> Unit, modifier: Modifier) {
+private fun CardFront(card: CardFace, color: Color, playing: Boolean, onEdit: () -> Unit, modifier: Modifier) {
     val name = card.exercise?.name ?: "No match yet"
     Surface(modifier, shape = CardShape, color = LvlColors.Panel, border = BorderStroke(1.dp, color)) {
         Column {
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                CardArt(card.exercise, color, Modifier.fillMaxSize())
+                CardArt(card.exercise, color, playing, Modifier.fillMaxSize())
                 Text(
                     (card.exercise?.primary?.firstOrNull()?.group?.label ?: "Unknown").uppercase(),
                     Modifier.padding(16.dp).background(LvlColors.Background.copy(alpha = 0.8f), CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -257,13 +257,13 @@ private fun CardFront(card: CardFace, color: Color, onEdit: () -> Unit, modifier
 
 /** The picture part of a card. */
 @Composable
-private fun CardArt(exercise: Exercise?, color: Color, modifier: Modifier) {
+private fun CardArt(exercise: Exercise?, color: Color, playing: Boolean, modifier: Modifier) {
     Box(
         modifier.background(Brush.verticalGradient(listOf(color.copy(alpha = 0.28f), LvlColors.Panel))),
         contentAlignment = Alignment.Center,
     ) {
         if (exercise == null) Text("?", style = MaterialTheme.typography.displayLarge, color = color, textAlign = TextAlign.Center)
-        else Emblem(color, Modifier.size(120.dp))
+        else CardPicture(exercise, playing, Modifier.fillMaxSize()) { Emblem(color, Modifier.size(120.dp)) }
     }
 }
 

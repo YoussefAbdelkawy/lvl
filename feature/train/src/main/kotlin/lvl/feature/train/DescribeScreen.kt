@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +56,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
+import lvl.core.designsystem.ExerciseThumb
 import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.glow
 import lvl.core.model.Exercise
@@ -262,7 +265,13 @@ private fun EditCardDialog(
                 }
                 if (others.isNotEmpty()) Text("Did you mean", Modifier.padding(top = 8.dp), color = LvlColors.Muted, style = MaterialTheme.typography.labelLarge)
                 others.forEach { e ->
-                    TextButton({ onSwap(e.id) }, Modifier.fillMaxWidth()) { Text(e.name, Modifier.fillMaxWidth()) }
+                    Row(
+                        Modifier.fillMaxWidth().clickable(role = Role.Button) { onSwap(e.id) }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        ExerciseThumb(e.id, e.name, size = 48.dp)
+                        Text(e.name, Modifier.weight(1f), color = LvlColors.Accent)
+                    }
                 }
                 OutlinedButton(onSearch, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Search all exercises") }
             }

@@ -71,6 +71,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Exercise pictures and videos
+
+The files in `core/designsystem/src/main/assets/exercise_media/` come from two projects. `tools/exercise-media/clips.txt`
+says which file came from which.
+
+- [free-exercise-3d](https://github.com/webmatehq/free-exercise-3d) (source `f3d`), public domain (CC0 1.0).
+- [Zfour Motion](https://github.com/pedrohrod/zfour-motion) (source `zf`), Copyright (c) 2026 Zfour, MIT License. The athlete
+  is `Sports_Male_04` from the [Microsoft Rocketbox avatar library](https://github.com/microsoft/Microsoft-Rocketbox),
+  Copyright (c) 2020 Microsoft, MIT License. The MIT terms are the ones printed under MuscleMap above.
+
 ## Fonts
 
 Rajdhani (Indian Type Foundry) and Inter (Rasmus Andersson) are bundled under the SIL Open Font
