@@ -12,7 +12,7 @@ offline-first and AGPL-3.0, so the media must be bundled and free to redistribut
 | Source | Media | Licence | Verdict |
 |---|---|---|---|
 | [free-exercise-3d](https://github.com/webmatehq/free-exercise-3d) | 139 looping videos and stills, worked muscles in red | CC0 | **Main source** |
-| [Zfour Motion](https://github.com/pedrohrod/zfour-motion) | 105 looping videos and stills | MIT | **Fills gaps** (19 exercises) |
+| [Zfour Motion](https://github.com/pedrohrod/zfour-motion) | 105 looping videos and stills | MIT | **Fills gaps** (20 exercises) |
 | [Everkinetic](https://github.com/everkinetic/data) | two-pose drawings, no video | CC BY-SA 4.0 | Not used: pictures only |
 | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) | two photos each | Unlicense, but other projects report the photos were scraped | Rejected |
 | wger | few videos, mixed licences per file | CC BY-SA | Rejected: needs a network, patchy |
