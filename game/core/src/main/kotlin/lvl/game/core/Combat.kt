@@ -23,6 +23,8 @@ data class Derived(
     val skillPower: Float,
     /** Multiplies damage against armoured enemies. Low STR bounces off Brutes. */
     val armorBreak: Float,
+    /** Multiplies how long a Caster's blast takes to land. SENSE reads enemy tells (spec §5). */
+    val tellTime: Float = 1f,
 ) {
     companion object {
         fun of(s: HunterStats) = Derived(
@@ -34,21 +36,23 @@ data class Derived(
             energyRegen = 6f + s.sta.coerceAtLeast(0) * 0.7f,
             skillPower = 1f + s.sense.coerceAtLeast(0) * 0.02f,
             armorBreak = min(1.3f, 0.45f + s.str.coerceAtLeast(0) * 0.03f),
+            tellTime = min(1.5f, 1f + s.sense.coerceAtLeast(0) * 0.012f),
         )
     }
 }
 
 /**
  * How hard a gate rank hits. E is tuned so a brand-new hunter (all stats near 0) can clear it with some care;
- * C matches the demo's numbers. B to S arrive in later phases.
+ * C is a little above the demo's numbers, so each rank is a real step (GateBoard.recommended). B to S arrive in
+ * later phases.
  */
 val GateRank.foeHealth: Float
     get() = when (this) {
         GateRank.E -> 1.0f
         GateRank.D -> 0.75f
-        GateRank.C -> 1f
-        GateRank.B -> 1.4f
-        GateRank.A -> 2f
+        GateRank.C -> 1.3f
+        GateRank.B -> 1.7f
+        GateRank.A -> 2.3f
         GateRank.S -> 3f
     }
 
@@ -64,8 +68,8 @@ val GateRank.foeDamage: Float
     get() = when (this) {
         GateRank.E -> 0.5f
         GateRank.D -> 0.8f
-        GateRank.C -> 1f
-        GateRank.B -> 1.3f
+        GateRank.C -> 1.15f
+        GateRank.B -> 1.4f
         GateRank.A -> 1.7f
         GateRank.S -> 2.3f
     }

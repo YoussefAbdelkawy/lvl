@@ -31,8 +31,11 @@ import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
 import lvl.core.designsystem.formatClock
+import lvl.core.stats.Badge
+import lvl.core.stats.BoardGate
 import lvl.core.stats.EquipSlot
 import lvl.core.stats.Forge
+import lvl.core.stats.GateBoard
 import lvl.core.stats.GearItem
 import lvl.core.stats.Rarity
 import lvl.core.stats.Skill
@@ -57,13 +60,17 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
     ) {
         item {
             GlowPanel(Modifier.fillMaxWidth()) {
-                SectionLabel("E-rank Gate · test build")
+                SectionLabel("Gate Board · test build")
+                Text("Power Rating ${state.power}", style = MaterialTheme.typography.titleLarge)
                 val s = state.stats
                 Text("STR ${s[0]} · VIT ${s[1]} · AGI ${s[2]} · STA ${s[3]} · SENSE ${s[4]}", color = LvlColors.Muted)
                 Text("Skills: ${state.skills.first.label} · ${state.skills.second.label}")
                 Text("Essence ${state.essence} · Shards ${armory.shards}", color = LvlColors.Gold)
-                Button({ game.launch(vm.config(System.currentTimeMillis())) }, Modifier.fillMaxWidth()) { Text("Enter the Gate") }
+                Text("New gates every day at midnight.", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
             }
+        }
+        items(state.board, key = { "gate-" + it.seed }) { gate ->
+            BoardGateCard(gate, state) { game.launch(vm.config(gate)) }
         }
         state.gear.lastRun?.let { run -> item { LastRun(run) } }
         item {
@@ -99,12 +106,40 @@ fun GatesScreen(onHealthCheck: () -> Unit, vm: GatesViewModel = hiltViewModel())
     }
 }
 
+/** One gate on the board: rank, badge against your Power Rating, and the enemy families it mixes. */
+@Composable
+private fun BoardGateCard(gate: BoardGate, state: GatesState, onEnter: () -> Unit) {
+    val badge = gate.badge(state.power)
+    val color = when (badge) {
+        Badge.GREEN -> LvlColors.Green
+        Badge.YELLOW -> LvlColors.Gold
+        Badge.RED -> LvlColors.Red
+    }
+    Panel(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("${gate.rank}-rank Gate", style = MaterialTheme.typography.titleMedium)
+            Text(badge.label, color = color, style = MaterialTheme.typography.labelLarge)
+        }
+        Text(gate.threats.joinToString(" · ") { "${it.label} (${it.counter.name})" }, color = LvlColors.Muted)
+        gate.threats.forEach { Text(it.hint, color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall) }
+        if (badge != Badge.GREEN) {
+            Text(
+                "Ready at Power ${GateBoard.recommended(gate.rank)}. You can still try it.",
+                color = color,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (gate.seed in state.cleared) Text("Cleared today", color = LvlColors.Green, style = MaterialTheme.typography.bodySmall)
+        Button(onEnter, Modifier.fillMaxWidth()) { Text("Enter ${gate.rank}-rank Gate") }
+    }
+}
+
 @Composable
 private fun LastRun(run: RunRecord) {
     Panel(Modifier.fillMaxWidth()) {
         SectionLabel("Last run")
         if (run.cleared) {
-            Text("Cleared in ${formatClock(run.durationMillis / 1000)} · +${run.shards} Shards")
+            Text("${run.rank}-rank cleared in ${formatClock(run.durationMillis / 1000)} · +${run.shards} Shards")
             run.drops.forEach { ItemText(it, hunterLevel = null, levels = null) }
         } else {
             Text("You fell. Only that run's loot is lost; your training and gear are safe.", color = LvlColors.Muted)

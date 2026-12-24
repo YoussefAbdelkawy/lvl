@@ -98,6 +98,8 @@ sealed interface Event {
         val drops: List<GearDrop> = emptyList(),
         val shards: Int = 0,
         val at: Long,
+        /** The Gate Board gate this run was, when it came from the board (M6). Older runs have none. */
+        val gateSeed: Long? = null,
     ) : Event
 
     @Serializable @SerialName("gear_equipped")

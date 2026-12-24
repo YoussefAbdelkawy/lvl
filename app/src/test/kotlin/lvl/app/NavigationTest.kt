@@ -3,6 +3,7 @@ package lvl.app
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -33,10 +34,12 @@ class NavigationTest {
     }
 
     @Test
-    fun gatesTabShowsTheTestGate() {
+    fun gatesTabShowsTheGateBoard() {
         compose.awaitApp()
         compose.onNodeWithText("Gates").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Enter the Gate").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Enter the Gate").assertIsDisplayed()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Gate Board · test build").fetchSemanticsNodes().isNotEmpty() }
+        // A brand-new hunter's board is all E-rank gates.
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Enter E-rank Gate").fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText("Enter E-rank Gate").onFirst().assertIsDisplayed()
     }
 }

@@ -13,8 +13,13 @@ Each milestone ships as its own PRs and ends with something Master can play from
 | M3 | Look and feel | Sprites, hit flashes, screen shake, telegraph rings, SFX and music | Art pack, KTX assets, shapedrawer, texture atlas, LDtk-drawn room chunks |
 | M4 ✓ | Rewards | Clear screen with loot; gear with % stats; Essence; losing loot on death | `RunResult` carries loot; Room tables for gear and Essence in `:core:data` |
 | M5 ✓ | Skills from stats | Skill unlocks driven by STR/VIT/AGI/STA/SENSE; 2–3 equipped skills | Small ability system (cost, cooldown, targeting, effects) |
-| M6 | Gate Board and ranks | Daily board of 3–5 gates, E–C ranks with green/yellow/red badges against Power Rating; Caster and Swarm enemies | Board generator, rank scaling, adaptive difficulty 0.85–1.15× |
+| M6 ✓ | Gate Board and ranks | Daily board of 3–5 gates, E–C ranks with green/yellow/red badges against Power Rating; Caster and Swarm enemies | Board generator, rank scaling, adaptive difficulty 0.85–1.15× |
 | M7 | Hunt and Tower formats, Awakening | One-big-monster Hunt (~4 min); Tower floors; the 3-minute tutorial gate after the first workout | Format rules on top of the generator |
+
+## M6 notes
+
+The Gate Board, ranks E to C against Power Rating, Swarm and Caster enemies, and hidden adaptive difficulty;
+see ADR 0018.
 
 ## M5 notes
 
