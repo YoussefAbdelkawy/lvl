@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.MathUtils
+import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.math.Vector3
 import com.badlogic.gdx.utils.TimeUtils
@@ -168,6 +169,8 @@ class GateGame(
             is CombatEvent.RoomCleared ->
                 if (run.gate.rooms[e.room].role != RoomRole.BOSS) effects += Effect.Banner("[ SYSTEM ] ROOM CLEARED")
             CombatEvent.PortalOpened -> effects += Effect.Banner("[ SYSTEM ] THE PORTAL IS OPEN")
+            // The buff cards are drawn from run.offer.
+            CombatEvent.BoonOffered -> Unit
             CombatEvent.Healed -> effects += Effect.Banner("[ SYSTEM ] THE SHRINE RESTORES YOU")
             CombatEvent.PerfectDodge -> Unit
         }
@@ -372,6 +375,8 @@ class GateGame(
         val h = run.hunter
 
         shapes.projectionMatrix = hud.combined
+        // A SpriteBatch turns blending off when it ends; the HUD's see-through layers need it back on.
+        Gdx.gl.glEnable(GL20.GL_BLEND)
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         if (run.slowMotion > 0f) {
             shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.06f)
@@ -406,6 +411,17 @@ class GateGame(
             shapes.setColor(0f, 0f, 0f, 0.55f)
             shapes.rect(0f, 0f, w, hgt)
         }
+        run.offer?.let { offer ->
+            // Tower: dim the floor and show the three buffs as cards.
+            shapes.setColor(BG.r, BG.g, BG.b, 0.85f)
+            shapes.rect(0f, 0f, w, hgt)
+            boonCards(w, hgt).forEach { r ->
+                shapes.color = PANEL
+                shapes.rect(r.x, r.y, r.width, r.height)
+                shapes.setColor(CYAN.r, CYAN.g, CYAN.b, 0.9f)
+                shapes.rect(r.x, r.y, r.width, 3f * d)
+            }
+        }
         shapes.end()
 
         batch.projectionMatrix = hud.combined
@@ -436,7 +452,8 @@ class GateGame(
                     font.setColor(e.color.r, e.color.g, e.color.b, 1f - k)
                     centered(font, e.text, tmp.x, tmp.y)
                 }
-                is Effect.Banner -> {
+                // Banners would sit on top of the Tower buff cards.
+                is Effect.Banner -> if (run.offer == null) {
                     font.setColor(CYAN.r, CYAN.g, CYAN.b, 1f - k * k)
                     centered(font, e.text, w / 2, bannerY)
                     bannerY -= font.lineHeight * 1.4f
@@ -457,7 +474,28 @@ class GateGame(
             }
             RunState.RUNNING -> Unit
         }
+        run.offer?.let { offer ->
+            font.color = CYAN
+            centered(font, "[ SYSTEM ]  FLOOR CLEARED", w / 2, hgt * 0.7f)
+            font.color = MUTED
+            centered(font, "Choose a buff for the rest of this climb", w / 2, hgt * 0.7f - font.lineHeight * 1.3f)
+            boonCards(w, hgt).zip(offer).forEach { (r, boon) ->
+                font.color = GOLD
+                centered(font, boon.title.uppercase(), r.x + r.width / 2, r.y + r.height * 0.68f)
+                font.color = MUTED
+                centered(font, boon.text, r.x + r.width / 2, r.y + r.height * 0.36f)
+            }
+        }
         batch.end()
+    }
+
+    /** Where the three Tower buff cards sit, stacked in the middle of the screen. */
+    private fun boonCards(w: Float, h: Float): List<Rectangle> {
+        val cw = w * 0.84f
+        val ch = h * 0.13f
+        val gap = h * 0.025f
+        val top = h * 0.62f
+        return (0..2).map { i -> Rectangle((w - cw) / 2, top - (i + 1) * ch - i * gap, cw, ch) }
     }
 
     private fun centered(f: BitmapFont, text: String, x: Float, y: Float) {
@@ -505,6 +543,14 @@ class GateGame(
         override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
             val x = screenX.toFloat()
             val y = Gdx.graphics.height - screenY.toFloat()
+            if (run.offer != null) {
+                tmp.set(screenX.toFloat(), screenY.toFloat(), 0f)
+                hud.unproject(tmp)
+                boonCards(hud.viewportWidth, hud.viewportHeight).indexOfFirst { it.contains(tmp.x, tmp.y) }
+                    .takeIf { it >= 0 }?.let(run::choose)
+                stickPointer = -1
+                return true
+            }
             buttons.forEachIndexed { i, b ->
                 if (b.contains(x, y)) {
                     when (i) {
@@ -539,6 +585,15 @@ class GateGame(
             touchUp(screenX, screenY, pointer, button)
 
         override fun keyDown(keycode: Int): Boolean {
+            if (run.offer != null) {
+                when (keycode) {
+                    Input.Keys.NUM_1 -> run.choose(0)
+                    Input.Keys.NUM_2 -> run.choose(1)
+                    Input.Keys.NUM_3 -> run.choose(2)
+                    else -> return false
+                }
+                return true
+            }
             when (keycode) {
                 Input.Keys.SPACE -> dodge = true
                 Input.Keys.J -> bash = true

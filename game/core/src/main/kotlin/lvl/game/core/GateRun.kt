@@ -24,6 +24,9 @@ sealed interface CombatEvent {
     data class FoeDied(val x: Float, val y: Float, val radius: Float) : CombatEvent
     data class RoomLocked(val room: Int) : CombatEvent
     data class RoomCleared(val room: Int) : CombatEvent
+
+    /** A Tower floor is done: [GateRun.offer] holds three buffs to pick from. */
+    data object BoonOffered : CombatEvent
     data object PerfectDodge : CombatEvent
     data object Healed : CombatEvent
     data object PortalOpened : CombatEvent
@@ -64,7 +67,9 @@ class GateRun(
     /** Hidden adaptive difficulty within the rank, 0.85 to 1.15: scales enemy health and damage. */
     val difficulty: Float = 1f,
 ) {
-    val derived = Derived.of(stats)
+    /** What the stats do in this fight; Tower buffs change it as the run goes. */
+    var derived = Derived.of(stats)
+        private set
     val hunter = Hunter(gate.start.x + 0.5f, gate.start.y + 0.5f, derived)
     val foes = mutableListOf<Foe>()
     var state = RunState.RUNNING
@@ -135,7 +140,7 @@ class GateRun(
         val skill = skills.getOrNull(slot) ?: return
         if (state != RunState.RUNNING || h.skillIn[slot] > 0f || h.energy < skill.cost) return
         h.energy -= skill.cost
-        h.skillIn[slot] = skill.cooldown
+        h.skillIn[slot] = skill.cooldown * (if (Boon.ECHO in boons) 0.75f else 1f)
         val power = derived.damage * derived.skillPower
         when (skill) {
             Skill.SHIELD_BASH -> {
@@ -237,6 +242,8 @@ class GateRun(
     /** Advance by [realDt] seconds of wall time with the stick at (moveX, moveY), each in -1..1. */
     fun step(realDt: Float, moveX: Float, moveY: Float) {
         if (state != RunState.RUNNING) return
+        // The run waits while a Tower buff is being picked.
+        if (offer != null) return
         if (slowMotion > 0f) slowMotion -= realDt
         val dt = realDt * (if (slowMotion > 0f) Moves.SLOW_MO_SCALE else 1f)
         time += dt
@@ -286,6 +293,9 @@ class GateRun(
         val dead = foes.filter { !it.alive }
         dead.forEach { events += CombatEvent.FoeDied(it.x, it.y, it.radius) }
         kills += dead.size
+        if (Boon.BLOODLUST in boons && dead.isNotEmpty()) {
+            h.hp = min(derived.maxHp.toFloat(), h.hp + derived.maxHp * 0.03f * dead.size)
+        }
         foes.removeAll(dead.toSet())
 
         activeRoom?.let { room ->
@@ -293,6 +303,10 @@ class GateRun(
                 clearedRooms += room.index
                 activeRoom = null
                 events += CombatEvent.RoomCleared(room.index)
+                if (gate.format == GateFormat.TOWER && room.role != RoomRole.BOSS) {
+                    offer = Boon.entries.filter { it !in boons }.shuffled(rng).take(3)
+                    events += CombatEvent.BoonOffered
+                }
                 if (room.role == RoomRole.BOSS) {
                     events += CombatEvent.PortalOpened
                     events += CombatEvent.Text(gate.portal.x + 0.5f, gate.portal.y + 1.5f, "GATE CLEARED", important = true)
@@ -344,6 +358,24 @@ class GateRun(
         }
     }
 
+    /** Tower buffs taken so far, and the three on offer after a floor (null while fighting). */
+    val boons = mutableListOf<Boon>()
+    var offer: List<Boon>? = null
+        private set
+
+    /** Take buff [index] of the current offer and carry on climbing. */
+    fun choose(index: Int) {
+        val boon = offer?.getOrNull(index) ?: return
+        offer = null
+        boons += boon
+        derived = boon.apply(derived)
+        if (boon == Boon.SECOND_HEART) hunter.hp = min(derived.maxHp.toFloat(), hunter.hp + derived.maxHp * 0.3f)
+        events += CombatEvent.Text(hunter.x, hunter.y + 1.5f, boon.title.uppercase(), important = true)
+    }
+
+    /** Tower floors get 8% tougher each floor up. */
+    private fun floorScale(room: Room) = if (gate.format == GateFormat.TOWER) 1f + 0.08f * (room.index - 1).coerceAtLeast(0) else 1f
+
     private val others = threats.filter { it != FoeKind.BRUTE && !it.boss }.ifEmpty { listOf(FoeKind.SKIRMISHER) }
 
     private fun other() = if (others.size == 1) others[0] else others[rng.nextInt(others.size)]
@@ -352,7 +384,7 @@ class GateRun(
         val points = room.spawns.shuffled(rng)
         fun add(kind: FoeKind, p: Point, elite: Boolean = false) {
             val awakening = if (gate.format == GateFormat.AWAKENING) AWAKENING_HEALTH else 1f
-            val scale = (if (kind.boss) gate.rank.bossHealth else gate.rank.foeHealth) * difficulty * awakening
+            val scale = (if (kind.boss) gate.rank.bossHealth else gate.rank.foeHealth) * difficulty * awakening * floorScale(room)
             val hp = (kind.health * scale * (if (elite) 1.3f else 1f)).roundToInt()
             if (kind == FoeKind.SWARM) {
                 // A pack rises around the spawn point.
@@ -402,7 +434,8 @@ class GateRun(
             if (f.timer <= 0f) f.state = FoeState.MOVE
             return
         }
-        val dmg = gate.rank.foeDamage * difficulty * (if (gate.format == GateFormat.AWAKENING) AWAKENING_HEALTH else 1f)
+        val dmg = gate.rank.foeDamage * difficulty * (if (gate.format == GateFormat.AWAKENING) AWAKENING_HEALTH else 1f) *
+            (activeRoom?.let { floorScale(it) } ?: 1f)
         when (f.kind) {
             FoeKind.SKIRMISHER -> when (f.state) {
                 FoeState.MOVE ->

@@ -14,10 +14,11 @@ enum class Threat(val label: String, val counter: Stat, val hint: String) {
     CASTER("Casters", Stat.SENSE, "Hang back and drop blasts on you. SENSE gives you longer to see them coming."),
 }
 
-/** Gate formats (spec §8). Tower, Survival and the Crimson Rift come later. */
+/** Gate formats (spec §8). Survival and the Crimson Rift come later. */
 enum class GateFormat(val label: String, val blurb: String) {
     GATE("Gate", "Six rooms: fights, a shrine, an elite room and the Warden."),
     HUNT("Hunt", "One warm-up room, then a long fight with a Behemoth."),
+    TOWER("Tower", "5 to 7 floors, each tougher. Pick 1 of 3 buffs after every floor."),
     AWAKENING("Awakening", "Your first Gate: a short guided run that ends with a first gear drop."),
 }
 
@@ -83,12 +84,17 @@ object GateBoard {
             val fillTop = if (badge(RANKS[topIndex], power) == Badge.RED) greenIndex else topIndex
             while (size > this.size) add(RANKS[rng.nextInt(fillTop + 1)])
         }.sortedBy { RANKS.indexOf(it) }
-        // Most days one gate is a Hunt.
+        // Most days one gate is a Hunt and one is a Tower; the rest are classic Gates.
         val huntAt = if (rng.nextFloat() < 0.7f) rng.nextInt(ranks.size) else -1
+        val towerAt = if (rng.nextFloat() < 0.6f) rng.nextInt(ranks.size).takeIf { it != huntAt } ?: -1 else -1
         return ranks.mapIndexed { i, rank ->
             val count = if (rng.nextFloat() < 0.4f) 3 else 2
             val threats = Threat.entries.shuffled(rng).take(count).sortedBy { it.ordinal }
-            val format = if (i == huntAt) GateFormat.HUNT else GateFormat.GATE
+            val format = when (i) {
+                huntAt -> GateFormat.HUNT
+                towerAt -> GateFormat.TOWER
+                else -> GateFormat.GATE
+            }
             BoardGate(seed = abs(epochDay * 1_000_003 + i * 7_777 + 1) + 1, rank = rank, threats = threats, format = format)
         }
     }

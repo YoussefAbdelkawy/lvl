@@ -21,6 +21,67 @@ class FormatTest {
     }
 
     @Test
+    fun aTowerHas5To7Floors() {
+        val floors = (1L..30L).map { seed ->
+            val roles = GateGenerator.generate(seed, format = GateFormat.TOWER).rooms.map { it.role }
+            assertThat(roles.first()).isEqualTo(RoomRole.ENTRANCE)
+            assertThat(roles.takeLast(2)).containsExactly(RoomRole.ELITE, RoomRole.BOSS).inOrder()
+            roles.size - 1
+        }
+        assertThat(floors.toSet()).containsExactly(5, 6, 7)
+    }
+
+    @Test
+    fun clearingATowerFloorPausesForAPickOf3Buffs() {
+        val run = GateRun(GateGenerator.generate(2, format = GateFormat.TOWER), HunterStats(10, 10, 10, 10, 10))
+        val floor = run.gate.rooms[1]
+        run.hunter.x = floor.bounds.x + floor.bounds.width / 2f
+        run.hunter.y = floor.bounds.y + floor.bounds.height / 2f
+        run.step(1 / 60f, 0f, 0f)
+        run.foes.forEach { it.hp = 0 }
+        run.step(1 / 60f, 0f, 0f)
+        val offer = checkNotNull(run.offer)
+        assertThat(offer).hasSize(3)
+        assertThat(offer.toSet()).hasSize(3)
+        // Time stands still until you pick.
+        val t = run.time
+        run.step(1f, 1f, 0f)
+        assertThat(run.time).isEqualTo(t)
+        val damage = run.derived.damage
+        val pick = offer.indexOf(Boon.SHARPENED).takeIf { it >= 0 }
+        run.choose(pick ?: 0)
+        assertThat(run.offer).isNull()
+        assertThat(run.boons).hasSize(1)
+        if (pick != null) assertThat(run.derived.damage).isWithin(1e-3f).of(damage * 1.2f)
+    }
+
+    @Test
+    fun buffsDoWhatTheySay() {
+        val d = Derived.of(HunterStats(10, 10, 10, 10, 10))
+        assertThat(Boon.SECOND_HEART.apply(d).maxHp).isEqualTo((d.maxHp * 1.1f).toInt())
+        assertThat(Boon.FLEET.apply(d).speed).isWithin(1e-3f).of(d.speed * 1.15f)
+        assertThat(Boon.FOCUS.apply(d).energyRegen).isWithin(1e-3f).of(d.energyRegen * 1.35f)
+        assertThat(Boon.KEEN_EYE.apply(d).critChance).isWithin(1e-3f).of(d.critChance + 0.1f)
+        assertThat(Boon.SHATTER.apply(d).armorBreak).isWithin(1e-3f).of(d.armorBreak * 1.3f)
+        val run = GateRun(GateGenerator.generate(2, format = GateFormat.TOWER), HunterStats(10, 10, 10, 10, 10))
+        run.boons += Boon.ECHO
+        run.hunter.energy = Moves.MAX_ENERGY
+        run.useSkill(1)
+        assertThat(run.hunter.skillIn[1]).isWithin(1e-3f).of(run.skills[1].cooldown * 0.75f)
+    }
+
+    @Test
+    fun aTowerClimbsAtTheRanksPowerRating() {
+        // Bot results, Dec 2026, 8 seeds, always taking the first buff on offer: E at 30 clears 5 in about 86 s, D at
+        // 60 clears 8 in about 57 s, C at 120 clears 8 in about 46 s. The longest format, as the spec intends.
+        listOf(Triple(GateRank.E, 30, 5), Triple(GateRank.D, 60, 7), Triple(GateRank.C, 120, 7)).forEach { (rank, power, need) ->
+            val s = power / 5
+            val cleared = (1L..8L).count { bot.autopilot(GateRun(GateGenerator.generate(it, rank, GateFormat.TOWER), HunterStats(s, s, s, s, s))).state == RunState.CLEARED }
+            assertWithMessage("$rank Tower at $power").that(cleared).isAtLeast(need)
+        }
+    }
+
+    @Test
     fun aHuntEndsWithTheBehemothWhoCallsItsPackTwice() {
         val run = GateRun(GateGenerator.generate(4, format = GateFormat.HUNT), HunterStats(12, 12, 12, 12, 12), threats = listOf(FoeKind.SWARM, FoeKind.CASTER))
         val boss = run.gate.rooms.last()

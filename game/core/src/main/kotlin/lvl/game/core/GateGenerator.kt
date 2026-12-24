@@ -16,9 +16,16 @@ import lvl.core.stats.GateFormat
 object GateGenerator {
     val BEATS = listOf(RoomRole.ENTRANCE, RoomRole.FIGHT, RoomRole.CHOICE, RoomRole.FIGHT, RoomRole.ELITE, RoomRole.BOSS)
 
-    /** Each format's beats. A Hunt is a warm-up room and the big monster; the Awakening is short and guided. */
-    fun beats(format: GateFormat): List<RoomRole> = when (format) {
+    /**
+     * Each format's beats. A Hunt is a warm-up room and the big monster; the Awakening is short and guided; a Tower
+     * is 5 to 7 floors (fights, then an elite floor and the Warden) with a buff to pick after each.
+     */
+    fun beats(format: GateFormat, seed: Long = 0): List<RoomRole> = when (format) {
         GateFormat.GATE -> BEATS
+        GateFormat.TOWER -> {
+            val floors = 5 + Math.floorMod(seed, 3L).toInt()
+            listOf(RoomRole.ENTRANCE) + List(floors - 2) { RoomRole.FIGHT } + listOf(RoomRole.ELITE, RoomRole.BOSS)
+        }
         GateFormat.HUNT -> listOf(RoomRole.ENTRANCE, RoomRole.FIGHT, RoomRole.BOSS)
         GateFormat.AWAKENING -> listOf(RoomRole.ENTRANCE, RoomRole.FIGHT, RoomRole.FIGHT, RoomRole.BOSS)
     }
@@ -30,7 +37,7 @@ object GateGenerator {
 
     fun generate(seed: Long, rank: GateRank = GateRank.E, format: GateFormat = GateFormat.GATE): Gate {
         val rng = Random(seed)
-        val beats = beats(format)
+        val beats = beats(format, seed)
         val cells = walk(rng, beats.size)
         val templates = beats.map { RoomTemplates.forRole(it).random(rng) }
         // Each grid column is as wide as its widest room plus GAP, each row as tall as its tallest, so corridors

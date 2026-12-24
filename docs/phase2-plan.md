@@ -14,11 +14,11 @@ Each milestone ships as its own PRs and ends with something Master can play from
 | M4 ✓ | Rewards | Clear screen with loot; gear with % stats; Essence; losing loot on death | `RunResult` carries loot; Room tables for gear and Essence in `:core:data` |
 | M5 ✓ | Skills from stats | Skill unlocks driven by STR/VIT/AGI/STA/SENSE; 2–3 equipped skills | Small ability system (cost, cooldown, targeting, effects) |
 | M6 ✓ | Gate Board and ranks | Daily board of 3–5 gates, E–C ranks with green/yellow/red badges against Power Rating; Caster and Swarm enemies | Board generator, rank scaling, adaptive difficulty 0.85–1.15× |
-| M7 | Hunt and Tower formats, Awakening | One-big-monster Hunt (~4 min); Tower floors; the 3-minute tutorial gate after the first workout | Format rules on top of the generator |
+| M7 ✓ | Hunt and Tower formats, Awakening | One-big-monster Hunt (~4 min); Tower floors; the 3-minute tutorial gate after the first workout | Format rules on top of the generator |
 
 ## M7 notes
 
-Hunt and the Awakening are in (ADR 0019). Tower waits on Master's call about what happens between floors.
+Hunt, Tower (with 1-of-3 buffs between floors, Master's call on Dec 24) and the Awakening are in; see ADR 0019.
 
 ## M6 notes
 
