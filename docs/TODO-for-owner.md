@@ -30,6 +30,9 @@ Collected while building Phase 1. Each item says what I did instead, so nothing 
   equip them and watch the stats at the top rise. Tap Forge on an item to refine or reroll it with
   Essence from your workouts. Weapons and Relics carry a skill; the Skills list shows what each needs.
   The Gates tab is now a daily Gate Board: green gates you're ready for, yellow ones are risky, red ones are too strong (you can still try). Tell Claude what felt too easy, too hard or awkward.
+- [ ] **Describe a workout:** Train → *Describe a workout*, tap the microphone and say a real plan, in a quiet room and
+  then in the gym with music on. Tell Claude which exercises it heard wrong. The app ships the smallest speech model
+  (45 MB); a better one is 142 MB.
 - [ ] **Exercise videos:** open Train, then the exercise library. Pictures should scroll smoothly, and tapping one should play its
   video within a moment. Try it from *Add exercise* in a plan too. The videos can't be played in the automatic tests.
 - [ ] **First run:** uninstall, install, and go through onboarding. At the end Android should ask for notifications

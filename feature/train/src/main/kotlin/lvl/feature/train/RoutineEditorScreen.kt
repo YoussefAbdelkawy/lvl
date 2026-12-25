@@ -44,6 +44,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import lvl.core.designsystem.ExercisePreviewDialog
 import lvl.core.designsystem.ExerciseThumb
 import lvl.core.designsystem.LvlColors
@@ -70,6 +72,9 @@ fun RoutineEditorScreen(
     pickedExercise: StateFlow<String?>,
     onPickExercise: () -> Unit,
     onPickConsumed: () -> Unit,
+    described: StateFlow<String?>,
+    onDescribe: () -> Unit,
+    onDescribedConsumed: () -> Unit,
     onDone: () -> Unit,
     vm: RoutineEditorViewModel = hiltViewModel(),
 ) {
@@ -85,6 +90,14 @@ fun RoutineEditorScreen(
         if (routine == null) return@LaunchedEffect
         vm.addExercise(targetDay, id)
         onPickConsumed()
+    }
+
+    val planned by described.collectAsStateWithLifecycle()
+    LaunchedEffect(planned, routine != null) {
+        val json = planned ?: return@LaunchedEffect
+        if (routine == null) return@LaunchedEffect
+        vm.addPlanned(targetDay, Json.decodeFromString(ListSerializer(PlannedExercise.serializer()), json))
+        onDescribedConsumed()
     }
 
     val r = routine ?: return
@@ -119,6 +132,7 @@ fun RoutineEditorScreen(
                 onMove = { by -> vm.edit { it.copy(days = it.days.move(dayIndex, by)) } },
                 onRemove = { vm.edit { it.copy(days = it.days.filterIndexed { j, _ -> j != dayIndex }) } },
                 onAddExercise = { targetDay = dayIndex; onPickExercise() },
+                onDescribe = { targetDay = dayIndex; onDescribe() },
             )
         }
         item {
@@ -156,6 +170,7 @@ private fun DayEditor(
     onMove: (Int) -> Unit,
     onRemove: () -> Unit,
     onAddExercise: () -> Unit,
+    onDescribe: () -> Unit,
 ) {
     Panel(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -187,7 +202,10 @@ private fun DayEditor(
                 onToggleSuperset = { onEdit { it.toggleSuperset(i) } },
             )
         }
-        OutlinedButton(onAddExercise, Modifier.fillMaxWidth()) { Text("Add exercise") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onAddExercise, Modifier.weight(1f)) { Text("Add exercise") }
+            OutlinedButton(onDescribe, Modifier.weight(1f)) { Text("Describe it") }
+        }
     }
 }
 
@@ -284,15 +302,21 @@ internal fun NumberField(label: String, value: String, modifier: Modifier = Modi
     )
 }
 
-internal fun summary(pe: PlannedExercise, tracking: Tracking, unit: WeightUnit): String {
+internal fun summary(pe: PlannedExercise, tracking: Tracking, unit: WeightUnit): String =
+    if (pe.sets.isEmpty()) "No sets" else "${setsSummary(pe, tracking, unit)} · rest ${pe.restSeconds}s"
+
+/** "4 × 8 reps @ 60 kg", or "3 × 12/10/8 reps" when the sets differ. */
+internal fun setsSummary(pe: PlannedExercise, tracking: Tracking, unit: WeightUnit): String {
     val working = pe.sets.count { it.type != SetType.WARMUP }
+    val reps = pe.sets.filter { it.type != SetType.WARMUP }.ifEmpty { pe.sets }.map { it.reps?.toString() ?: "?" }
+        .let { if (it.distinct().size == 1) it.first() else it.joinToString("/") }
     val first = pe.sets.firstOrNull { it.type != SetType.WARMUP } ?: pe.sets.firstOrNull() ?: return "No sets"
     val what = when (tracking) {
-        Tracking.WEIGHT_REPS -> "${first.reps ?: "?"} reps" + (first.weightKg?.let { " @ ${formatNumber(unit.fromKg(it))} ${unit.label}" } ?: "")
-        Tracking.REPS -> "${first.reps ?: "?"} reps"
+        Tracking.WEIGHT_REPS -> "$reps reps" + (first.weightKg?.let { " @ ${formatNumber(unit.fromKg(it))} ${unit.label}" } ?: "")
+        Tracking.REPS -> "$reps reps"
         Tracking.TIME -> "${first.seconds ?: "?"} s"
         Tracking.CARDIO -> "${(first.seconds ?: 0) / 60} min"
         Tracking.DISTANCE -> "${first.meters ?: "?"} m"
     }
-    return "$working × $what · rest ${pe.restSeconds}s"
+    return "$working × $what"
 }

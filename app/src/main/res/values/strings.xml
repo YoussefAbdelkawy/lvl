@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">lvl</string>
-    <string name="privacy_summary">lvl has no account, no server, no analytics and no ads. Steps, workouts, heart rate, sleep, heart rate variability and resting heart rate are read from Health Connect only to raise your stats, set your daily buffs and fill your daily quests. Nothing is uploaded or shared. You can revoke access any time in Health Connect, and delete all data in Settings.</string>
+    <string name="privacy_summary">lvl has no account, no server, no analytics and no ads. Steps, workouts, heart rate, sleep, heart rate variability and resting heart rate are read from Health Connect only to raise your stats, set your daily buffs and fill your daily quests. When you describe a workout by voice, it is turned into text on this phone and the sound is not kept. Nothing is uploaded or shared. You can revoke access any time in Health Connect, and delete all data in Settings.</string>
 </resources>

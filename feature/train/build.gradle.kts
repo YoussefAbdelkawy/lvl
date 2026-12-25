@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.lvl.android.feature)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -7,5 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:stats"))
+    implementation(project(":core:speech"))
     implementation(libs.androidx.activity.compose)
 }

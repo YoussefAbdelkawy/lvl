@@ -13,6 +13,9 @@ submitting; Play changes the questions now and then._
 
 Because the answer to the first question is "No", the data-type sections stay empty.
 
+**Microphone (`RECORD_AUDIO`):** used only while the user dictates a workout. The audio is turned into text on the device,
+kept in memory only, and never transmitted, so it does not count as collected either.
+
 ## Health Connect declaration (separate Play Console form)
 
 Health Connect access needs its own declaration. Draft answers:

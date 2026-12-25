@@ -39,6 +39,7 @@ import lvl.core.data.Settings
 import lvl.core.data.SettingsRepository
 import lvl.core.data.StarterRoutine
 import lvl.core.data.StarterRoutines
+import lvl.core.designsystem.GlowPanel
 import lvl.core.designsystem.LvlColors
 import lvl.core.designsystem.Panel
 import lvl.core.designsystem.SectionLabel
@@ -69,6 +70,7 @@ class TrainViewModel @Inject constructor(
 @Composable
 fun TrainScreen(
     onOpenRoutine: (Long) -> Unit,
+    onDescribe: () -> Unit,
     onOpenLibrary: () -> Unit,
     onOpen: (route: String) -> Unit,
     vm: TrainViewModel = hiltViewModel(),
@@ -93,6 +95,12 @@ fun TrainScreen(
             Text("No routines yet. Start from a classic split or build your own.", color = LvlColors.Muted)
         }
         items(routines, key = { it.id }) { r -> RoutineCard(r) { onOpenRoutine(r.id) } }
+        item {
+            GlowPanel(Modifier.fillMaxWidth(), onClick = onDescribe) {
+                Text("Describe a workout", style = MaterialTheme.typography.titleMedium)
+                Text("Say or type what you want to do. You get the exercises and sets as cards.", color = LvlColors.Muted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { templates = true }, modifier = Modifier.weight(1f)) { Text("From a template") }
